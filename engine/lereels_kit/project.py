@@ -282,14 +282,15 @@ def open_stage(job, raw_board: dict | None = None, raw_look: dict | None = None)
 def judge(opened: Opened) -> Review:
     """Script and storyboard together: what must be fixed, what must be asked, and advice."""
     heard = joined([w["t"] for w in opened.take["words"]]) + " " + " ".join(n["alt"] for n in opened.take["notes"])
-    more = review(opened.board, opened.stage, heard + " " + spoken_words(opened.plan.cues), [*opened.take.get("terms", []), *opened.board.raw.get("confirmed", [])])
+    # A glossary helps with spelling. It is not approval for new screen text.
+    more = review(opened.board, opened.stage, heard + " " + spoken_words(opened.plan.cues), opened.board.raw.get("confirmed", []))
     both = Review(opened.review.stop + more.stop, opened.review.ask + more.ask, opened.review.tips + more.tips)
     return both
 
 
 def account(opened: Opened) -> tuple[list[Item], list[str]]:
     """The receipt: every text on the screen with its place in the recording, and the captions that correct what was heard."""
-    known = [*opened.take.get("terms", []), *opened.board.raw.get("confirmed", [])]
+    known = opened.board.raw.get("confirmed", [])
     return trace(opened.board, Recording(opened.take, opened.lines, opened.board.tongue), known), corrected(opened.lines, opened.take)
 
 

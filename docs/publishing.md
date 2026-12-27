@@ -4,7 +4,7 @@
 
 # Publish your finished video
 
-[Back to LeReels](../README.md) · **English** · [繁體中文](zh-TW/publishing.md)
+[Editing guide](review.md) · **English** · [繁體中文](zh-TW/publishing.md)
 
 **Start in the app if you just want to share a video.** The optional API route below is for creators with their own developer access. Both start with an MP4 you have watched and approved. Exporting does not post it.
 
@@ -22,7 +22,9 @@ Use the app for custom covers, scheduling where available or other settings outs
 
 ## Check the file locally
 
-After [installation](../README.md#set-it-up), run from the repository root. First launch may install dependencies. These checks do not contact a platform. Use the sample for practice only.
+Run from the folder containing `engine/`. First launch may install dependencies. With permission, run `engine/lereels doctor --lang en` after setup (use `zh` for Mandarin). These checks do not contact a platform.
+
+**Full download:** The sample below is for practice only. **Plugin copy:** There is no sample video. Replace `examples/coffee/reel.mp4` in the commands below with a quoted path to a local MP4 you can use. Keep the file outside the plugin. For setup guidance alone, omit the file and `--rehearse`.
 
 Choose one line to practice. For Instagram, enter a caption and then `/end` on its own line. Wait for the Feed and AI disclosure questions and answer each separately. Look for “Rehearsal complete. Nothing sent or saved.” Remove `--rehearse` for a file check alone.
 

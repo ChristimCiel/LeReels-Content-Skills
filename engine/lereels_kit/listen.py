@@ -109,17 +109,28 @@ def _stage_model(name: str, packed: Path, staged: Path) -> None:
         raise Problem(f"{packed.name} is incomplete. Please run setup again.")
 
 
+def require_curl() -> str:
+    curl = shutil.which("curl")
+    if not curl:
+        raise Problem(
+            "Downloading speech models requires `curl`. Install it with `brew install curl` on macOS "
+            "or `sudo apt install curl` on Ubuntu or Debian, then retry setup."
+        )
+    return curl
+
+
 def download_models(language: str, say=print) -> None:
     """Check both extracted files before publishing either. A failed setup is safe to retry."""
-    for name in missing_models(language):
+    missing = missing_models(language)
+    if not missing:
+        return
+    curl = require_curl()
+    for name in missing:
         model, folder = MODELS[name], model_folder(name)
         if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
             raise Problem(f"Cannot safely install {name} here. Choose a separate LEREELS_HOME and run setup again.")
         folder.parent.mkdir(parents=True, exist_ok=True)
         say(f"Downloading {model['file']} ({model['megabytes']} MB)")
-        curl = shutil.which("curl")
-        if not curl:
-            raise Problem("`curl` is needed to download the speech models")
         with tempfile.TemporaryDirectory(prefix=".download-", dir=folder.parent) as tmp:
             packed, staged = Path(tmp) / (model["file"] + ".tar.bz2"), Path(tmp) / "ready"
             done = subprocess.run(

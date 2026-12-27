@@ -62,7 +62,7 @@
 
 從綠色的 **Code** 選單下載 ZIP，解壓縮後，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
 
-請先安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。
+下載語音模型需要 `curl`。另請安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。
 
 **依口播語言選一列**，先安裝，再檢查。下列容量只計語音模型，另需下載相依套件。
 
@@ -75,11 +75,11 @@
 
 ### 搭配 AI 助理
 
-先請助理讀取 [AGENTS.md](../../AGENTS.md)。**原始素材、專案與安裝資料夾請分開。** 外掛管理器可能把安裝來源整份複製到快取。用未改動的下載檔執行下列指令，依清單建立外掛副本。請使用尚未建立的資料夾。
+先請助理讀取 [AGENTS.md](../../AGENTS.md)。**原始素材、專案與安裝資料夾請分開。** 外掛管理器可能把安裝來源整份複製到快取。完成安裝後，用引擎環境的 Python 從未改動的下載檔依清單建立外掛副本。請使用尚未建立的資料夾。即使只裝了 `uv`、系統沒有 `python3`，也能執行。
 
 ```sh
 umask 077
-python3 -I engine/plugin_copy.py "$HOME/lereels-plugin"
+"${LEREELS_HOME:-$HOME/.lereels}/env/bin/python" -I engine/plugin_copy.py "$HOME/lereels-plugin"
 ```
 
 Claude Code 可執行 `claude --plugin-dir "$HOME/lereels-plugin"`。若使用 Codex，接著執行下列指令，再開啟新對話。
@@ -137,19 +137,24 @@ codex plugin add lereels@lereels-content-skills
 | 英語 | `engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel` |
 | 華語 | `engine/lereels listen docs/zh-TW/take.mp4 --lang zh --out coffee.reel` |
 
-**2. 逐句核對。** 執行 `engine/lereels proofread coffee.reel --json`，查看逐字稿、其他辨識結果和錯字建議，原稿會保持不變。沒有標記的句子也要聽。已安裝本機語音模型時，可用 `engine/lereels proofread coffee.reel --relisten 001,003 --json` 重聽指定片段，請換成報告裡的來源編號。
+**2. 逐句核對。** 執行 `engine/lereels proofread coffee.reel --json`，看過 `repairs` 裡的修正建議後，執行一次 `engine/lereels proofread coffee.reel --save-as proof`。這會建立 `coffee.reel/proof.txt`，保留原始 `script.txt`。對照原音，只改副本，保留的行不要改編號。
 
-下方指令使用原稿，建立分鏡前請先釐清備註欄中的 `?`。也可以直接請助理接手這個專案，助理會建立校稿副本，例如 `proof.txt`，從建立分鏡到輸出都會加上 `--name proof`。
+- **英語試剪** · 5.2 秒只刪「Um」。剪掉 9.7 秒起說到一半的「First, dial your kettle」，保留 12.0 秒開始的完整說明。
+- **華語試剪** · 沒有標記也可能出錯。核對 0.7 秒的「手沖咖啡」、16.6 秒的「調到92度」、24.7 秒的「悶蒸」和 26.2 秒的「注水」。這支範例可從 7.1 秒剪掉自介與重講的片段，保留 15.0 秒起完整的第一步。別猜 7.1 秒的人名用字。
+
+要重聽可用 `engine/lereels proofread coffee.reel --name proof --relisten 001,003 --json`，請換成報告裡的來源編號。只刪已釐清的備註。保留的行若仍有 `?` 備註，先向講者確認，切勿填入 `confirmed` 跳過檢查。
+
+**接續校稿**時，執行 `engine/lereels proofread coffee.reel --name proof --json` 核對修改，或請助理接手這份副本。若已有 `proof.json`，跳過建立分鏡，從 `check` 繼續。
 
 **3. 建立分鏡。** 核對完逐字稿後執行下列指令。
 
 ```sh
-engine/lereels plan coffee.reel --energy calm --goal remember &&
-engine/lereels check coffee.reel &&
-engine/lereels preview coffee.reel
+engine/lereels plan coffee.reel --name proof --energy calm --goal remember &&
+engine/lereels check coffee.reel --name proof &&
+engine/lereels preview coffee.reel --name proof
 ```
 
-若 `check` 出現 `FIX`，先修正指定的字幕或場景，再重跑 `check` 和 `preview`。打開 `coffee.reel/preview.jpg` 查看分鏡順序，再用 `coffee.reel/receipt.jpg` 核對畫面上的標題和標籤。英文示範片裡，講者確實說了「92 degrees」，開場白「Stop blaming the beans」則是剪輯時新增的文案。
+若 `check` 出現 `FIX`，先修正 `proof.txt` 的字幕或 `proof.json` 的場景，再重跑 `check` 和 `preview`。打開 `coffee.reel/proof-preview.jpg` 查看分鏡順序，再用 `coffee.reel/proof-receipt.jpg` 核對畫面上的標題和標籤。英文示範片裡，講者確實說了「92 degrees」，開場白「Stop blaming the beans」則是剪輯時新增的文案。
 
 ![中文示範片的分鏡圖，標示各場景的時間、字幕與特效。](images/storyboard.jpg)
 
@@ -158,28 +163,28 @@ engine/lereels preview coffee.reel
 **4. 覆核後輸出。** 向講者確認存疑的細節，並[檢查字幕與構圖](#字幕與構圖)。剪接、畫面文字都確認後，再輸出成片。
 
 ```sh
-engine/lereels render coffee.reel
+engine/lereels render coffee.reel --name proof
 ```
 
-到 `coffee.reel/` 查看 `reel.mp4`（1080 × 1920 成片）、`reel.srt`（字幕）、`reel-cover.jpg`（封面）和 `reel-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
+到 `coffee.reel/` 查看 `proof.mp4`（1080 × 1920 成片）、`proof.srt`（字幕）、`proof-cover.jpg`（封面）和 `proof-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
 
 ### 試做另一個開場
 
 複製腳本、分鏡、畫風和隨機種子。請用尚未使用的版本名稱，例如 `b`。
 
 ```sh
-engine/lereels variant coffee.reel --name b
+engine/lereels variant coffee.reel --from proof --name b
 ```
 
 修改 `coffee.reel/b.json` 的開場文案，再比較、檢查並預覽新版本。
 
 ```sh
-engine/lereels compare coffee.reel --name b &&
+engine/lereels compare coffee.reel --from proof --name b &&
 engine/lereels check coffee.reel --name b &&
 engine/lereels preview coffee.reel --name b
 ```
 
-比較結果會列出改過的畫面文字。省略 `--name b` 就能切回原版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
+比較結果會列出改過的畫面文字。改用 `--name proof` 就能切回初剪版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
 
 ## 字幕與構圖
 
@@ -189,9 +194,9 @@ engine/lereels preview coffee.reel --name b
 
 | 需要的成品 | 辨識並核對腳本後，接著做什麼 |
 |---|---|
-| 配原始錄音或影片的 SRT | 保留所有段落和原順序，執行 `engine/lereels srt coffee.reel --pace original`。播放原始檔時載入 `captions.srt` 即可，不必建立分鏡或輸出影片。 |
-| 只加字幕的影片 | 開新專案試剪時，把範例的分鏡指令換成 `engine/lereels plan coffee.reel --captions`。預設保留停頓，檢查並預覽後再輸出。核對表沿用預覽時的 `receipt.jpg`。 |
-| 配剪輯成片的 SRT | 使用與 `reel.mp4` 一起輸出的 `reel.srt`，時間軸才會和剪輯結果一致。 |
+| 配原始錄音或影片的 SRT | 使用未刪剪的 `script.txt`，保留所有段落和原順序，執行 `engine/lereels srt coffee.reel --pace original`。播放原始檔時載入 `captions.srt` 。若要校正文字，請用未刪剪的副本，指令加上對應的 `--name`。 |
+| 只加字幕的影片 | 開新專案，在 `proof.txt` 保留所有段落和原順序。執行 `engine/lereels plan coffee.reel --name proof --captions`。預設保留停頓，檢查並預覽後再輸出。後續指令都加上 `--name proof`，核對表沿用預覽時的 `proof-receipt.jpg`。 |
+| 配剪輯成片的 SRT | 使用與 `proof.mp4` 一起輸出的 `proof.srt`，時間軸才會和剪輯結果一致。 |
 
 **用手機檢查。** 以 1080 × 1920 畫面左上角為原點，重要文字和圖像盡量放在 **x = 60–1020、y = 150–1540** 內。相關標籤沿同一側或中線對齊。新分鏡預設啟用[安全區](../../docs/review.md#review-the-frame)，舊分鏡保留原配置，可在副本中加入 `"safe_area": true` 試用。Instagram Reels、YouTube Shorts 和 TikTok 的按鈕、帳號與說明欄位置會變動，安全區無法保證完全避開遮擋。發佈前請在目標 App 預覽，特別留意文字移動和轉場。
 

@@ -2,6 +2,11 @@
 
 ## 0.5.0 · Unreleased
 
+- Check for curl before fetching models and keep FFmpeg setup instructions in the selected recording language.
+- Walk through corrections on a copy of the coffee lesson. Build the audio-only example from its own transcript.
+- Include rehearsal instructions for plugin copies without sample media. Replan effect changes on a separate version.
+- Rename the modified pixel font to Tile Eleven. Its glyphs, spacing and attribution stay the same.
+- Keep spelling hints separate from approval of new names and amounts on screen.
 - Read the whole recording before cutting. Check the main point and its limits against the retained passages. Revisit uncertain words in context with the installed speech models.
 - Use `proofread` to inspect a transcript or start a separate working script. Keep the original text and timing. Flag disputed figures, negatives and passages that only one recognizer heard.
 - Break captions at punctuation and pauses. Use at most seven Chinese characters or seven English words per cue, aiming for six English words or fewer when space is tight.

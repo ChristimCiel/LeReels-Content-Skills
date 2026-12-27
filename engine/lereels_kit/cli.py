@@ -91,26 +91,35 @@ def _tell(review, plan) -> None:
 def _doctor(language: str | None = None) -> int:
     from . import listen, media
 
+    missing = {code: listen.missing_models(code) for code in listen.PAIRS}
+    ready = [code for code, models in missing.items() if not models]
+    target = language or (ready[0] if len(ready) == 1 else None)
     fine = True
     print(f"LeReels Content Skills {__version__}, Python {sys.version.split()[0]}, {os.cpu_count()} cores")
     try:
         print(f"ok       FFmpeg: {media.ffmpeg()}")
         if "libx264" not in media.run("-encoders").stdout.decode("utf-8", "replace"):
-            fine = False
-            print("MISSING  this FFmpeg cannot write H.264 (libx264). Run `engine/lereels setup --ffmpeg` for a copy that can.")
+            raise media.FFmpegProblem("This FFmpeg cannot write H.264 (libx264).")
     except Problem as problem:
         fine = False
-        print(f"MISSING  {problem}")
-    missing = {code: listen.missing_models(code) for code in listen.PAIRS}
-    ready = [code for code, models in missing.items() if not models]
+        failure = problem if isinstance(problem, media.FFmpegProblem) else media.FFmpegProblem(str(problem))
+        print(f"MISSING  {failure.guidance(target)}")
+    models_ready = language in ready if language else bool(ready)
+    if not models_ready:
+        try:
+            listen.require_curl()
+        except Problem as problem:
+            print(f"MISSING  {problem}")
     for code, models in missing.items():
         size, name = listen.megabytes(models), listen.SPOKEN[code]
         if not size:
             print(f"ok       speech models for {name}")
         else:
-            label = "MISSING" if not ready or language == code else "optional"
-            print(f"{label}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx): `engine/lereels setup --lang {code}`")
-    fine = fine and (language in ready if language else bool(ready))
+            required = language == code if language else not ready
+            label = "MISSING" if required else "optional"
+            command = f": `engine/lereels setup --lang {code}`" if fine and (required or not language) else ""
+            print(f"{label}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx){command}")
+    fine = fine and models_ready
     available = ", ".join(listen.SPOKEN[code] for code in ready)
     print(f"READY for {available}" if fine else "Ask the person before installing anything, and tell them the size.")
     return 0 if fine else 1
@@ -120,12 +129,12 @@ def _setup(language: str, ffmpeg: bool) -> int:
     from . import listen, media
     from .project import own_mark
 
+    listen.download_models(language)
     if ffmpeg:
         mark = media.home() / "own-ffmpeg"
         mark.parent.mkdir(parents=True, exist_ok=True)
         mark.touch()
         print("A private FFmpeg will be used from the next command on.")
-    listen.download_models(language)
     own_mark()
     print(f"The speech models for {listen.SPOKEN[language]} are ready.")
     return 0
@@ -133,12 +142,16 @@ def _setup(language: str, ffmpeg: bool) -> int:
 
 def _listen(args) -> int:
     from .listen import check_language
+    from .media import FFmpegProblem
     from .project import start
 
     if args.lang != "auto":
         check_language(args.lang)
     terms = [t.strip() for t in re.split(r"[,，、]", args.terms or "") if t.strip()]
-    project = start(args.file, args.out, terms, args.lang, args.photo)
+    try:
+        project = start(args.file, args.out, terms, args.lang, args.photo)
+    except FFmpegProblem as problem:
+        raise Problem(problem.guidance(args.lang)) from None
     print(f"NEXT: use `engine/lereels proofread {quote(str(project.folder))} --json` to read the whole take. Check even lines without a ? mark. Deleting a line cuts it.")
     return 0
 
@@ -585,7 +598,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("doctor").add_argument("--lang", choices=list(PAIRS), help="Require the models for this language.")
     for name in ("sounds", "selftest"):
         commands.add_parser(name)
-    fetch = commands.add_parser("setup")
+    fetch = commands.add_parser("setup", description="Download missing speech models with curl. Installed models can be reused offline.")
     fetch.add_argument("--lang", choices=list(PAIRS), default="en")
     fetch.add_argument("--ffmpeg", action="store_true")
     commands.add_parser("effects").add_argument("name", nargs="?")

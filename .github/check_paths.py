@@ -1,6 +1,7 @@
 # Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
 """Keep generated projects, private files and binary additions out of routine changes."""
 
+import hashlib
 import re
 import subprocess
 import sys
@@ -16,6 +17,10 @@ AREAS = {
     "engine": {".py", ".toml", ".sh", ".md"},
 }
 SPECIAL = {".github/CODEOWNERS", "engine/lereels", "engine/uv.lock", "engine/requirements.txt"}
+# Reviewed name-table update. No other font, mode, size or byte change qualifies.
+PIXEL = "engine/assets/fonts/pixel.ttf"
+OLD_PIXEL_SHA256 = "d08b3ac931196b8b5efc8140e639eac131b6fd8e43488788ed9124a14ae27b03"
+NEW_PIXEL_SHA256 = "58736c903fbea29f7253e74164b59e5f2079def6fcf38afe96344a4ba49ee45b"
 PRIVATE_VALUE = re.compile(
     rb"(?:ya29\.|GOCSPX-|THAA|IGAA|AIza|ghp_|github_pat_)[a-zA-Z0-9._-]{20,}"
     rb"|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
@@ -37,12 +42,26 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
+def matches_font(rev, size, digest):
+    if not git("ls-tree", rev, "--", PIXEL).startswith(b"100644 blob "):
+        return False
+    blob = f"{rev}:{PIXEL}"
+    return (int(git("cat-file", "-s", blob)) == size
+            and hashlib.sha256(git("cat-file", "blob", blob)).hexdigest() == digest)
+
+
+def reviewed_font(base, head):
+    return matches_font(base, 1461436, OLD_PIXEL_SHA256) and matches_font(head, 1461524, NEW_PIXEL_SHA256)
+
+
 def main(base, head):
     names = git("diff", "--no-renames", "--diff-filter=ACMT", "--name-only", "-z", base, head)
     for raw in names.split(b"\0"):
         if not raw:
             continue
         name = raw.decode("utf-8", "replace")
+        if name == PIXEL and reviewed_font(base, head):
+            continue
         if not allowed(name) or not git("ls-tree", head, "--", name).startswith((b"100644 ", b"100755 ")):
             raise SystemExit("Unexpected path or file type. Review changed files locally.")
         blob = f"{head}:{name}"

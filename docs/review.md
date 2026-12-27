@@ -8,6 +8,8 @@ Pick one English or Mandarin recording with audible speech. For a folder or mult
 
 ## Review captions and timing
 
+Use `listen --terms` for spelling hints only. A matching term does not confirm a new name or amount on screen. Check it against the recording. Only mark an exception as confirmed after the creator approves that wording.
+
 Play the recording with [script.txt](../skills/reel/references/script.md) open. Check every phrase, especially names, amounts, units and negations. A `?` in the note column flags uncertain recognition. A `?` in the caption belongs to the spoken question.
 
 Start a new cue at every punctuation break, even when editing manually. `Wait, is it bitter? Try again!` becomes `Wait` → `is it bitter?` → `Try again!`. Keep marks inside `it's`, `3.5`, `1,200` and `2:30`. Aim for 6 English words per cue, with a maximum of 7. Use at most 7 Chinese characters per cue. [Split sooner](../skills/captions/SKILL.md) when a viewer would have to rush.
@@ -32,9 +34,11 @@ Preview the final MP4 on a phone with the destination app's controls visible. In
 
 For landscape footage, new plans preserve the full image inside each picture window. Check words at both edges and any small inset. If a closer view would help, ask first and try `--framing crop` on a new plan. Existing storyboards keep their framing. Switching the board's `framing` between `fit` and `crop` requires a new review.
 
+These examples start from the tutorial's named edit. For an unnamed original, omit `--from proof` in both commands.
+
 ```sh
-engine/lereels variant coffee.reel --name alternate
-engine/lereels compare coffee.reel --name alternate
+engine/lereels variant coffee.reel --from proof --name alternate
+engine/lereels compare coffee.reel --from proof --name alternate
 ```
 
 The new version starts with copies of the script, board and look, including the visual and sound seeds. It shares the recording and referenced media. Keep those files unchanged. Edit one effect in `alternate.json`. Run the comparison again, then inspect the affected scene.
@@ -51,11 +55,13 @@ Use short names such as `intro2`. Avoid names such as `draft`, `reel`, `captions
 
 ## Save a look locally
 
-After the person agrees, run `engine/lereels keep coffee.reel`. The next style sheet in that project offers it first. Use `--look mine` when planning or `engine/lereels keep coffee.reel --forget` to remove that preference. The current edit stays intact. For another project, explicitly select a copy of the desired look with `--look FILE`. A previous global `~/.lereels/look.json` remains untouched and is no longer applied automatically.
+After the person agrees, run `engine/lereels keep coffee.reel` (add `--name proof` for the tutorial edit). The next style sheet in that project offers it first. Use `--look mine` when planning or `engine/lereels keep coffee.reel --forget` to remove that preference. The current edit stays intact. For another project, explicitly select a copy of the desired look with `--look FILE`. A previous global `~/.lereels/look.json` remains untouched and is no longer applied automatically.
+
+Check contrast again on the new footage. Pause on light and dark backgrounds, especially where a label crosses hair or a solid object. If a number blends into the picture, change the text or backing color on a copy, then preview again. A passing layout check cannot tell you that every word is visible.
 
 ## Check before automating
 
-The plain `check` command is interactive. An exit code of zero can include questions. For unattended work use `engine/lereels check coffee.reel --json`. Keep the report local. It can contain quotations and corrected captions.
+The plain `check` command is interactive. An exit code of zero can include questions. For unattended work use `engine/lereels check coffee.reel --name proof --json`. Omit `--name proof` for the unnamed original. Keep the report local. It can contain quotations and corrected captions.
 
 | Status | Exit | Next step |
 |---|---|---|

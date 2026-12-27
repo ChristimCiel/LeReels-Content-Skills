@@ -43,13 +43,32 @@ Search for `"made"` in `board.json` to see how they are built from layers. Times
 
 **[Download the finished video](voice-only/reel.mp4?raw=true)** (2 MB, half size, with sound)
 
-To render it yourself, take the sound of the same take and the two files in `voice-only`. From the top folder of this repository:
+For a fresh audio-only cut, [set up English](../../README.md#set-it-up) and make sure `ffmpeg` is on your PATH. From the repository root, use unused names for the audio and project. The files in `voice-only/` show the original design. Don't copy the old script, board or look into a fresh transcription.
 
 ```sh
-ffmpeg -i examples/coffee/take.mp4 -vn -c:a copy voice.m4a
-engine/lereels listen voice.m4a
-cp examples/coffee/script.txt examples/coffee/voice-only/board.json examples/coffee/voice-only/look.json voice.reel/
-engine/lereels render voice.reel
+ffmpeg -n -i examples/coffee/take.mp4 -vn -c:a copy voice.m4a &&
+engine/lereels listen voice.m4a --lang en --out voice.reel &&
+engine/lereels proofread voice.reel --json
+```
+
+Review `repairs`, then run `engine/lereels proofread voice.reel --save-as proof` once. In `voice.reel/proof.txt`, check the [English cuts by time](../../README.md#render-the-sample). Resolve any open notes against the recording. Keep the complete instruction at 12.0 s.
+
+```sh
+engine/lereels proofread voice.reel --name proof --json
+```
+
+After checking the copy, make the storyboard. If it already exists, resume at `check`.
+
+```sh
+engine/lereels plan voice.reel --name proof --energy calm --goal remember &&
+engine/lereels check voice.reel --name proof &&
+engine/lereels preview voice.reel --name proof
+```
+
+Review `voice.reel/proof-preview.jpg` and `voice.reel/proof-receipt.jpg`. After any changes, check and preview again. Render only after approving the edit and wording.
+
+```sh
+engine/lereels render voice.reel --name proof
 ```
 
 "Dial your kettle to 92" has a word in it that also belongs to a radio. That one word, dial, turned the whole video into an old hi-fi set.

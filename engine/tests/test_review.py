@@ -72,6 +72,22 @@ class ReviewFlow(unittest.TestCase):
         self.assertTrue(any("999999" in issue for issue in data["blocked"]))
         self.status(1, "blocked", "--reviewed", data["revision"])
 
+    def test_spelling_hints_never_confirm_unspoken_names_or_figures(self):
+        self.assertEqual(self.call("plan", "--energy", "calm")[0], 0)
+        take = self.folder / ".work/take.json"
+        take.write_text(json.dumps({**json.loads(take.read_text("utf-8")), "terms": ["Velqora", "999999"]}), "utf-8")
+        for label in ("Velqora", "999999"):
+            with self.subTest(label=label):
+                self.change_title(label)
+                blocked = self.status(1, "blocked")
+                self.assertTrue(any(label.lower() in issue.lower() for issue in blocked["blocked"]))
+                self.assertTrue(any(x["text"] == label and x["kind"] == "new" for x in blocked["receipt"]))
+                self.status(1, "blocked", "--reviewed", blocked["revision"])
+                self.change_title(label, confirmed=True)
+                explicit = self.status(3, "needs_review")
+                self.assertTrue(any(x["text"] == label and x["kind"] == "confirmed" for x in explicit["receipt"]))
+                self.assertFalse(explicit["reviewed"])
+
     def test_media_changes_invalidate_approval(self):
         self.call("plan", "--captions")
         rev = self.status(0, "pass")["revision"]

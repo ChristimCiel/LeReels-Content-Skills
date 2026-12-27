@@ -44,12 +44,14 @@ If the receipt lists lines they did not say, ask this on the same card. Quote th
 > These lines are on the screen, but you didn't say them: "Stop blaming the beans", "Hotter is better?" Do you stand behind them?
 > **Yes, keep them** / **Use my own words** / **Change some of them**
 
-In the examples, replace `proof` with the active version. Omit `--from proof` for an unnamed plan.
+For each change, run `lereels variant FOLDER --from proof --name b` with an unused name and edit only the copy. Replace `proof` with the active version. Omit `--from proof` in both variant and compare for an unnamed source.
 
-- **Another style**. Copy first with `lereels variant FOLDER --from proof --name b` using an unused name. Run `lereels looks FOLDER --name b --again 1 --hook "the opening they chose"` on the copy. With permission, replan only that copy using `--name b --force`. Carry the chosen words and custom effects over.
-- **Change one scene**: ask which one and how. Use `lereels variant FOLDER --from proof --name b` with an unused name. Edit only the copy, then show that scene with `lereels frames FOLDER 6 --name b` for scene six.
-- **More or fewer effects**: make a variant as above and change `energy` in `b.json`. Recheck the copy. Include `--name b` in every subsequent check, preview and approved export.
-- **Use my own words**: the receipt shows the closest thing they said. Shorten that without changing what it means, and check again.
+- **Another style**. Run `lereels looks FOLDER --name b --again 1 --hook "the opening they chose"`. With permission, replan the copy using the selected `--look` and `--name b --force`.
+- **Change one scene**. Ask which one and how. Show the edit with `lereels frames FOLDER 6 --name b` for scene six.
+- **More or fewer effects**. Changing `energy` alone leaves existing effects in place. Ask before replacing the copied storyboard. For more effects with a recall goal and normal pace, run `lereels plan FOLDER --name b --energy high --goal remember --pace normal --force`. For fewer, try `--energy calm`. Use the actual goal, pace, framing and opening. After replanning, restore chosen wording and custom effects.
+- **Use my own words**. Shorten the closest spoken line on the receipt without changing its meaning.
+
+Run `lereels compare FOLDER --from proof --name b` and verify the requested change. Check and preview with `--name b`, then show the storyboard and receipt again. Export that version only after approval.
 
 After three rounds, decide the remaining style details. Still ask for any missing permissions, content decisions or approval to replace work or export.
 

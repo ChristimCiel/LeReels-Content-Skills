@@ -62,7 +62,7 @@ When the speaker says “92 degrees,” a thermometer rises. Keep that idea, cha
 
 Download the code as a ZIP from the green **Code** menu. Unzip the copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
 
-You need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default.
+Install `curl` for model downloads. You also need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default.
 
 **Choose one language.** Run the two commands in that row in order. Download sizes exclude dependencies.
 
@@ -75,11 +75,11 @@ If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup comman
 
 ### Use an AI assistant
 
-Ask your assistant to read [AGENTS.md](AGENTS.md). **Keep recordings and projects outside the installation folders.** Plugin managers may cache the entire source. From an unmodified download, stage only the listed plugin files into an unused folder.
+Ask your assistant to read [AGENTS.md](AGENTS.md). **Keep recordings and projects outside the installation folders.** Plugin managers may cache the entire source. After setup, use the installed interpreter to copy only the listed plugin files from a clean download into an unused folder. This works with `uv` even without a system `python3`.
 
 ```sh
 umask 077
-python3 -I engine/plugin_copy.py "$HOME/lereels-plugin"
+"${LEREELS_HOME:-$HOME/.lereels}/env/bin/python" -I engine/plugin_copy.py "$HOME/lereels-plugin"
 ```
 
 For Claude Code, run `claude --plugin-dir "$HOME/lereels-plugin"`. For Codex, continue in the same terminal, then start a new session.
@@ -137,19 +137,24 @@ You can try the bundled lesson without an AI assistant. The [prepared edit](exam
 | English | `engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel` |
 | Mandarin | `engine/lereels listen docs/zh-TW/take.mp4 --lang zh --out coffee.reel` |
 
-**2. Check the words.** Run `engine/lereels proofread coffee.reel --json` to see the transcript, alternatives and suggested spelling fixes without changing the script. Check unflagged lines too. With the local speech models installed, try `engine/lereels proofread coffee.reel --relisten 001,003 --json` using IDs from your report.
+**2. Check the words.** Run `engine/lereels proofread coffee.reel --json`. Review the proposed `repairs`, then run `engine/lereels proofread coffee.reel --save-as proof` once. This creates `coffee.reel/proof.txt` and leaves `script.txt` intact. Play the take alongside the copy. Edit only the copy, keeping the IDs of retained lines.
 
-The commands below use the original script. Resolve any `?` notes before planning. To delegate, ask your assistant to finish the edit from this project. It works on a named copy, for example `proof.txt`, and includes `--name proof` from planning through export.
+- **English cut** · Trim just “Um” around 5.2 s. Remove the false start “First, dial your kettle” at 9.7 s. Keep the complete instruction starting at 12.0 s.
+- **Mandarin cut** · Even unflagged lines can be wrong. Check 「手沖咖啡」 at 0.7 s, 「調到92度」 at 16.6 s, 「悶蒸」 at 24.7 s and 「注水」 at 26.2 s. For this sample edit, you can cut the introduction and restart from 7.1 s up to the complete first step at 15.0 s. Don't guess the name at 7.1 s.
+
+For another reading, use `engine/lereels proofread coffee.reel --name proof --relisten 001,003 --json` with IDs from your report. Clear only resolved notes. If a `?` note remains on a retained line, ask the speaker before proceeding. Never add `confirmed` to bypass a check.
+
+**Resume** with `engine/lereels proofread coffee.reel --name proof --json`. Review the edited lines or ask your assistant to continue from this copy. If `proof.json` already exists, skip planning and resume at `check`.
 
 **3. Make a storyboard.** Run these commands once the transcript is ready.
 
 ```sh
-engine/lereels plan coffee.reel --energy calm --goal remember &&
-engine/lereels check coffee.reel &&
-engine/lereels preview coffee.reel
+engine/lereels plan coffee.reel --name proof --energy calm --goal remember &&
+engine/lereels check coffee.reel --name proof &&
+engine/lereels preview coffee.reel --name proof
 ```
 
-If `check` reports `FIX`, correct the named line or scene, then repeat `check` and `preview`. Open `coffee.reel/preview.jpg` to see the sequence. Use `coffee.reel/receipt.jpg` to compare titles and labels against the recording. In the prepared English example, “92 degrees” comes from the speaker. “Stop blaming the beans” is an editorial suggestion.
+If `check` reports `FIX`, correct the line in `proof.txt` or the scene in `proof.json`, then repeat `check` and `preview`. Open `coffee.reel/proof-preview.jpg` to see the sequence. Use `coffee.reel/proof-receipt.jpg` to compare titles and labels against the recording. In the prepared English example, “92 degrees” comes from the speaker. “Stop blaming the beans” is an editorial suggestion.
 
 ![Nine scenes in the coffee storyboard with timing, captions and effects.](docs/images/storyboard.jpg)
 
@@ -158,28 +163,28 @@ If `check` reports `FIX`, correct the named line or scene, then repeat `check` a
 **4. Export after review.** Confirm uncertain details with the speaker and [check the frame](#captions-and-framing). When the cut and on-screen wording are approved, run the final render.
 
 ```sh
-engine/lereels render coffee.reel
+engine/lereels render coffee.reel --name proof
 ```
 
-In `coffee.reel/`, open `reel.mp4` (1080 × 1920), `reel.srt` (captions), `reel-cover.jpg` (cover) and `reel-receipt.jpg` (text review). Check the render report for audio, frame and timing issues.
+In `coffee.reel/`, open `proof.mp4` (1080 × 1920), `proof.srt` (captions), `proof-cover.jpg` (cover) and `proof-receipt.jpg` (text review). Check the render report for audio, frame and timing issues.
 
 ### Try a different opening
 
 Copy the edit with the same script, look and seeds. Use an unused name such as `b`.
 
 ```sh
-engine/lereels variant coffee.reel --name b
+engine/lereels variant coffee.reel --from proof --name b
 ```
 
 Edit the opening text in `coffee.reel/b.json`, then compare and review the copy.
 
 ```sh
-engine/lereels compare coffee.reel --name b &&
+engine/lereels compare coffee.reel --from proof --name b &&
 engine/lereels check coffee.reel --name b &&
 engine/lereels preview coffee.reel --name b
 ```
 
-The comparison shows changed on-screen text. Use the original again by omitting `--name b`. See [editing and review](docs/review.md) for version names, saved styles and `check --json`.
+The comparison shows changed on-screen text. Return to the first cut with `--name proof`. See [editing and review](docs/review.md) for version names, saved styles and `check --json`.
 
 ## Captions and framing
 
@@ -189,9 +194,9 @@ A cue is one timed line. Aim for **6 English words** per cue, with a maximum of 
 
 | Goal | After transcribing and checking the script |
 |---|---|
-| SRT for the original | Keep all rows in order. Run `engine/lereels srt coffee.reel --pace original`. Load `captions.srt` alongside the take. No storyboard or render is needed. |
-| Video with captions only | In a fresh project, replace the sample's plan command with `engine/lereels plan coffee.reel --captions`. Pauses stay by default. Check and preview before rendering. The receipt stays with the preview as `receipt.jpg`. |
-| SRT for the edited video | Use `reel.srt` beside the corresponding `reel.mp4`. Its timing follows the cut. |
+| SRT for the original | Use the uncut `script.txt`, with all rows in order. Run `engine/lereels srt coffee.reel --pace original`. Load `captions.srt` alongside the take. For corrections, use an uncut named copy and add its `--name` to the command. |
+| Video with captions only | In a fresh project, keep every row in `proof.txt` in order. Run `engine/lereels plan coffee.reel --name proof --captions`. Pauses stay by default. Check and preview before rendering. Use `--name proof` throughout. The preview includes `proof-receipt.jpg`. |
+| SRT for the edited video | Use `proof.srt` beside the corresponding `proof.mp4`. Its timing follows the cut. |
 
 **Check on a phone.** On a 1080 × 1920 frame, keep important text and graphics inside **x = 60–1020, y = 150–1540**, measured from the top left. Align related labels along one edge or center line. New plans use this [safe area](docs/review.md#review-the-frame). For older boards, try `"safe_area": true` on a copy. Inspect moving text and transitions in the destination app. Instagram Reels, YouTube Shorts and TikTok controls vary, so these margins cannot guarantee visibility.
 
