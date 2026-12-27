@@ -11,9 +11,18 @@ Plan the edit with the speaker. Use the local engine for cuts, captions, effects
 
 ## Three principles
 
-1. **Offer a choice.** Every question comes with options and with room for an answer of their own. Ask three rounds in total, with four questions at most in each, and one last question when you hand the video over. Never ask what you already know. If they say "you decide", decide, and tell them in one sentence what you chose. **Ask in the language they write in.** Tested wording: [English](references/questions.md), [Traditional Chinese](references/questions.zh-TW.md). **Let them see what they choose from.** If your app can't show a picture, as in a terminal, open it for them before you ask: `open FILE` on a Mac, `xdg-open FILE` on Linux. Do the same with the finished video.
+1. **Offer a choice.** Every question comes with options and with room for an answer of their own. In Director, ask up to three rounds with four questions at most in each. Keep necessary permissions and content checks in both routes. Never ask what you already know. If they say "you decide", decide, and tell them in one sentence what you chose. **Ask in the language they write in.** Tested wording: [English](references/questions.md), [Traditional Chinese](references/questions.zh-TW.md). **Let them see what they choose from.** If your app can't show a picture, as in a terminal, open it for them before you ask: `open FILE` on a Mac, `xdg-open FILE` on Linux. Do the same with the finished video.
 2. **Use their words.** The engine draws a new look for every recording, and you grow the effects out of what this person says. Don't repeat what you did last time. Only a look they asked you to keep may come back.
 3. **Check the source.** Compare every figure, name and claim with the speaker’s words. Review all new text on the receipt. A match with the recording does not verify the underlying claim.
+
+## Choose the route
+
+Identify one main recording with audible English or Mandarin speech. If there are multiple takes, ask which to use. For stills alone, offer to wait for a voice-over. Never silently discard files. When the language is uncertain, ask the speaker before selecting it manually. Stop if the recording is unsupported.
+
+- **Quick** for a suggested edit. When the person delegates the choices, use the stated goal or propose a calm edit with one clear takeaway. Complete the permission and script checks. Skip the style questionnaire, suggest one opening and run `lereels plan FOLDER --energy calm --goal remember` with that opening. Finish the custom effects and show the small storyboard and receipt before offering changes, cancellation or export.
+- **Director** for control over pace, style, opening and individual scenes. Follow the three rounds below.
+
+Neither route authorizes downloads, sharing, replacement or the final render. Ask separately when permission is missing. For an edit request after preview, make a variant first. When cancelled, stop and leave the project intact.
 
 ## Steps
 
@@ -23,7 +32,7 @@ Show the first card from the [three rounds of questions](references/questions.md
 
 The first time (`~/.lereels/env` does not exist yet), you need permission to download. Put that question on the same card, in place of the one about material: about 400 MB to download, about 700 MB on disk, Python packages and speech models, all of it in `~/.lereels`, nothing else on the system changes. When they agree, run `lereels setup` for English or `lereels setup --lang zh` for Mandarin (add `--ffmpeg` if the computer has no FFmpeg), then `lereels doctor` until it says `READY`.
 
-If everything is installed, start the next step in the background while they answer. The script will be ready when they are.
+Once the recording is selected and processing is authorized, start the next step while they answer. The script will be ready when they are.
 
 ### 2. Listen, then edit the script
 
@@ -43,7 +52,7 @@ Write three opening lines first ([how](../storyboard/SKILL.md)), then put the on
 lereels looks FOLDER --feel bold --hook "Stop blaming|the beans"
 ```
 
-This draws four styles on their own picture, in `looks.jpg`. If they kept a look from an earlier video, it comes first and is called "Yours". Show the sheet, and ask on one card: which style, which opening line, and any name or number you could not hear clearly.
+This draws four styles on their own picture, in `looks.jpg`. If they kept a look in this project, it comes first and is called "Yours". Show the sheet, and ask on one card: which style, which opening line, and any name or number you could not hear clearly.
 
 ### 4. Storyboard
 
@@ -55,7 +64,7 @@ This writes a complete `board.json`: the job of every scene, its shot, its cut a
 
 ### 5. Invent effects
 
-Read [effects](../effects/SKILL.md) and follow its steps. Strong and medium energy need at least two effects you invented yourself, calm needs one. This step decides whether the video looks like everybody else's, so don't skip it.
+Read [effects](../effects/SKILL.md) and follow its steps. Create at least one custom effect for a calm edit or a clip up to 20 seconds. Use at least two for longer edits with strong or medium energy. This step decides whether the video looks like everybody else's, so don't skip it.
 
 ### 6. Check until it passes
 
@@ -67,7 +76,7 @@ lereels check FOLDER
 - `ASK THE PERSON`: ask them.
 - `TIP`: use your own judgment.
 
-Read all messages even when the command succeeds. Ask about any unconfirmed figures in counters, bar labels or phrases such as "twice".
+Read all messages even when the command succeeds. For a batch or automated export, follow the [review protocol](../../docs/review.md). Stop on missing data, questions, a changed revision or failed checks. Never supply a revision on the speaker’s behalf without explicit approval. Ask about any unconfirmed figures in counters, bar labels or phrases such as "twice".
 
 ### 7. Look at it yourself, then show it with the receipt
 
@@ -94,28 +103,31 @@ Allow enough time for rendering. Use a background job for longer recordings. The
 
 Deliver `reel.mp4`, `reel.srt`, `reel-cover.jpg` and `reel-receipt.jpg`. Say in one sentence what the signature effect of this video is, and list any fact they have not confirmed yet. They post it themselves.
 
-Then ask whether their next video should start from this look. People come back to a face and a look they recognize, so a new one every time is not always what they want. If yes:
+Then ask whether to save this look for other edits of this recording. People come back to a face and a look they recognize, so a new one every time is not always what they want. If yes:
 
 ```
 lereels keep FOLDER
 ```
 
-If they say something that will be true next time as well ("no question marks in titles", "I always want calm"), ask whether you should remember it. If yes, add a line to `~/.lereels/taste.md`. Read that file before every video, and don't ask what it already answers. If this computer is reset after every chat, ask them to keep the line in their project instructions or in the AI's memory.
+To clear the preference use `lereels keep FOLDER --forget`. Keep notes within the current project only, with permission. Never carry preferences to another speaker automatically.
 
 ## Several videos from one recording
 
-Listen once. Read the whole `script.txt`, pick the passages that make sense alone, and let the person choose from a list with a title and a reason for each.
-
-Use a separate copy of the input project for each output. Start from the original recording and transcript, without earlier outputs. Check for existing destinations before writing. Give every video a short name, such as `b`. Copy its lines from `script.txt` into `b.txt` in the same folder, and add `--name b` to every command:
+For a single change, copy the existing edit, including its style and sound seeds. Use an unused name. A style sheet letter can refer to a different style on another sheet.
 
 ```
-lereels looks FOLDER --name b
-lereels plan FOLDER --name b --look A --energy high --goal save
+lereels variant FOLDER --name b
+```
+
+Edit only the requested line or effect in the copy (`b.txt` or `b.json`). Keep the source files and shared media unchanged. Compare by source line IDs, explain any timing shifts and show a new preview.
+
+```
+lereels compare FOLDER --name b
 lereels check FOLDER --name b
-lereels render FOLDER --name b
+lereels preview FOLDER --name b
 ```
 
-Check the named outputs (`b.json`, `b-look.json`, `b-preview.jpg`, `b.mp4`) in that project copy. Each one needs its own opening, one point, one ending and a style of its own.
+Use `--name b` for every subsequent command on this copy, including the approved render. Omit it to return to the original. For independent excerpts, start a separate project with the chosen lines from the source, then plan and review each one.
 
 ## Optional soundtrack
 

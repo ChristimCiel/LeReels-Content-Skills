@@ -1,0 +1,141 @@
+# Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
+"""Exercise the CLI against generated speech timings without sending or storing a report."""
+
+import json
+import unittest
+from unittest import mock
+
+import test_project
+
+from lereels_kit.versions import referenced_assets
+
+
+class ReviewFlow(unittest.TestCase):
+    def setUp(self):
+        fixture = test_project.Several()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        self.call, self.folder = fixture.lereels, fixture.folder
+        self.board = self.folder / "board.json"
+
+    def status(self, code, word, *flags):
+        actual, text = self.call("check", "--json", *flags)
+        data = json.loads(text)
+        self.assertEqual((actual, data["status"], data["schema"]), (code, word, 1), text)
+        return data
+
+    def change_title(self, text, **fields):
+        board = json.loads(self.board.read_text("utf-8"))
+        board["free"] = True  # Isolate content policy from the synthetic draft’s visual style.
+        board["scenes"][0]["effects"][0] = {"use": "slam", "text": text, **fields}
+        self.board.write_text(json.dumps(board), "utf-8")
+
+    def test_error_and_clean_check(self):
+        self.status(2, "error")
+        self.assertEqual(self.call("plan", "--captions")[0], 0)
+        data = self.status(0, "pass")
+        self.assertFalse(data["reviewed"])
+        self.assertEqual(data["receipt"], [])
+        self.board.write_text("invalid", "utf-8")
+        self.status(2, "error")
+
+    def test_speaker_must_review_every_change(self):
+        self.assertEqual(self.call("plan", "--energy", "calm")[0], 0)
+        self.change_title("醫生推薦")
+        data = self.status(3, "needs_review")
+        self.assertTrue(any(x["kind"] == "new" for x in data["receipt"]))
+        rev = data["revision"]
+        self.assertTrue(self.status(0, "pass", "--reviewed", rev)["reviewed"])
+        self.assertEqual(self.call("variant", "--name", "edited")[0], 0)
+        self.status(3, "needs_review", "--reviewed", rev, "--name", "edited")
+        self.assertIn("No differences", self.call("compare", "--name", "edited")[1])
+        self.change_title("新的結尾", confirmed=True)
+        changed = self.status(3, "needs_review", "--reviewed", rev)
+        self.assertNotEqual(rev, changed["revision"])
+        self.assertIn("Lines", self.call("compare", "--name", "edited")[1])
+        with mock.patch("lereels_kit.render.video") as video:
+            self.assertEqual(self.call("render", "--strict")[0], 3)
+            self.assertEqual(self.call("render", "--reviewed", rev)[0], 3)
+            video.assert_not_called()
+
+    def test_review_cannot_bypass_a_block(self):
+        self.call("plan", "--energy", "calm")
+        self.change_title("$999999")
+        data = self.status(1, "blocked")
+        self.assertTrue(any("999999" in issue for issue in data["blocked"]))
+        self.status(1, "blocked", "--reviewed", data["revision"])
+
+    def test_media_changes_invalidate_approval(self):
+        self.call("plan", "--captions")
+        rev = self.status(0, "pass")["revision"]
+        with (self.folder / ".work/sound.npy").open("ab") as sound:
+            sound.write(b"changed")
+        self.status(3, "needs_review", "--reviewed", rev)
+        data = {"scenes": [{"effects": [{"use": "photo", "file": "still.png"}, {"layers": [{"image": "drawing.png"}]}]}], "music": "audio.wav"}
+        self.assertEqual(set(referenced_assets(data)), {"still.png", "drawing.png", "audio.wav"})
+
+    def test_verification_failure_preserves_previous_delivery(self):
+        self.call("plan", "--captions")
+        final = self.folder / "reel.mp4"
+        final.write_bytes(b"previous")
+        with mock.patch("lereels_kit.render.video"), mock.patch("lereels_kit.render.cover"), mock.patch("lereels_kit.verify.video") as verify:
+            verify.return_value.bad = ["unusable"]
+            self.assertNotEqual(self.call("render")[0], 0)
+        self.assertEqual(final.read_bytes(), b"previous")
+        self.assertFalse(final.with_suffix(".srt").exists())
+
+    def test_explicit_look_and_working_files_must_be_readable(self):
+        self.call("plan", "--captions")
+        self.status(2, "error", "--look", str(self.folder / "nowhere.json"))
+        take = self.folder / ".work/take.json"
+        original = take.read_bytes()
+        take.write_text(json.dumps({**json.loads(original), "size": [540, 960]}), "utf-8")
+        self.status(2, "error")
+        take.write_bytes(original)
+        photo = self.folder / ".work/photo.png"
+        photo.touch()
+        self.status(2, "error")
+        photo.unlink()
+        (self.folder / ".work/sound.npy").write_bytes(b"")
+        self.status(2, "error")
+
+    def test_a_note_cannot_silently_change_a_negative_to_a_positive(self):
+        self.call("plan", "--captions")
+        script = self.folder / "script.txt"
+        text = script.read_text("utf-8")
+        self.assertIn("不是豆子的問題", text)
+        for note in ("not confirmed", "unconfirmed", "not OK", "OK?"):
+            with self.subTest(note=note):
+                script.write_text(text.replace("不是豆子的問題", "是豆子的問題 | " + note), "utf-8")
+                self.status(1, "blocked")
+        script.write_text(text.replace("不是豆子的問題", "是豆子的問題 | confirmed"), "utf-8")
+        data = self.status(3, "needs_review")
+        self.assertIn("003", " ".join(data["review"]))
+
+    def test_string_false_is_not_an_approval(self):
+        self.call("plan", "--energy", "calm")
+        self.change_title("$999999", confirmed="false")
+        self.status(2, "error")
+        self.board.write_text('{"confirmed": "false", "scenes": []}', "utf-8")
+        self.status(2, "error")
+
+    def test_compare_warns_about_downstream_reseed_after_a_split(self):
+        self.call("plan", "--energy", "calm")
+        board = json.loads(self.board.read_bytes())
+        board["scenes"] = [{"lines": ids, "shot": "none"} for ids in ("001-003", "004-006", "007-009")]
+        self.board.write_text(json.dumps(board), "utf-8")
+        self.assertEqual(self.call("variant", "--name", "split")[0], 0)
+        board["scenes"][:1] = [{"lines": ids, "shot": "none"} for ids in ("001", "002-003")]
+        (self.folder / "split.json").write_text(json.dumps(board), "utf-8")
+        code, message = self.call("compare", "--name", "split")
+        self.assertEqual(code, 0, message)
+        self.assertIn("004-006 changed", message)
+
+    def test_failed_receipt_does_not_replace_a_good_preview(self):
+        self.call("plan", "--energy", "calm")
+        self.change_title("測試")
+        preview = self.folder / "preview.jpg"
+        preview.write_bytes(b"old")
+        with mock.patch("lereels_kit.render.receipt", side_effect=OSError("disk full")):
+            self.assertEqual(self.call("preview")[0], 2)
+        self.assertEqual(preview.read_bytes(), b"old")

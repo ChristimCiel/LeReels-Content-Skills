@@ -370,5 +370,6 @@ class Sheet:
 
 
 def image(pixels: np.ndarray) -> skia.Image:
-    """RGBA pixels as something the canvas can draw. The pixels are shared, so they must not change afterwards."""
-    return skia.Image.fromarray(np.ascontiguousarray(pixels), colorType=skia.kRGBA_8888_ColorType, copy=False)
+    """Borrow contiguous RGBA pixels for an immediate draw. Keep the array alive until the draw finishes."""
+    # A temporary contiguous buffer would die on return, so let Skia own that case.
+    return skia.Image.fromarray(np.ascontiguousarray(pixels), colorType=skia.kRGBA_8888_ColorType, copy=not pixels.flags.c_contiguous)

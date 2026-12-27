@@ -1,20 +1,61 @@
-# LeReels Content Skills
+<h1 align="center">
+  <img src=".claude-plugin/icon.png" width="82" alt="LeReels"><br>
+  LeReels Content&nbsp;Skills
+</h1>
 
-[繁體中文](docs/zh-TW/README.md) · [![Version 0.3.1](https://img.shields.io/badge/version-0.3.1-6d4aff)](CHANGELOG.md)
+<p align="center">
+  <b>Turn one take into a captioned Reel.</b><br>
+  Use Claude Code or Codex to preview cuts, captions and effects before export.
+</p>
 
-Edit a talking-head video or voice recording into a vertical short. Six skills guide an AI assistant through the edit. The local engine handles transcription, cuts, captions, effects and rendering. You can also [render the sample](#render-the-sample) from the terminal.
+<p align="center">
+  <b>English</b> &nbsp;·&nbsp; <a href="docs/zh-TW/README.md">繁體中文</a> &nbsp;·&nbsp; <a href="#render-the-sample">Sample</a> &nbsp;·&nbsp; <a href="#choose-a-skill">Skills</a>
+</p>
+
+<p align="center">
+  <a href="#set-it-up"><img src="docs/images/button-quickstart.svg" height="48" alt="Quickstart"></a>
+</p>
+
+<p align="center">
+  <a href="examples/coffee/reel.mp4?raw=true"><img src="docs/images/button-demo.svg" height="36" alt="Watch the demo with sound"></a>&nbsp;
+  <a href="#examples"><img src="docs/images/button-examples.svg" height="36" alt="View examples"></a>&nbsp;
+  <a href="#contribute"><img src="docs/images/button-contribute.svg" height="36" alt="Contribute"></a>
+</p>
 
 <p align="center">
   <img src="docs/images/demo.gif" width="560" alt="The original coffee lesson on the left and the edited video on the right. A thermometer rises to 92 degrees as the presenter gives the brewing temperature.">
 </p>
 
-[Original take · 42 seconds](examples/coffee/take.mp4?raw=true) · [Finished video with sound · 30 seconds](examples/coffee/reel.mp4?raw=true)
+<p align="center">
+  <a href="examples/coffee/take.mp4?raw=true">Take · 42 s</a> &nbsp; → &nbsp; <a href="examples/coffee/reel.mp4?raw=true"><b>Reel · 30 s with audio</b></a><br>
+  <sub>Red marks show the cuts. The demo uses an illustrated presenter and synthetic speech.</sub>
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.4.0.svg" alt="Version 0.4.0"></a>
+  <a href="LICENSE.md"><img src="docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
+  <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
+</p>
+
+## Examples
+
+When the speaker says “92 degrees,” a thermometer rises. Keep that idea, change the look, or trace the number back to the recording. Select a card to explore the details.
+
+<p align="center">
+  <a href="examples/coffee/board.json"><img src="docs/images/card-effects.webp" width="31%" alt="Inspect the thermometer effect in the example storyboard"></a>
+  <a href="docs/images/hundred.jpg"><img src="docs/images/card-look.webp" width="31%" alt="Explore 100 opening designs from the same take"></a>
+  <a href="docs/images/receipt.jpg"><img src="docs/images/card-receipt.webp" width="31%" alt="Check the titles against the original words"></a>
+</p>
+
+<p align="center">
+  <a href="docs/images/four-looks.jpg">Four looks</a> &nbsp;·&nbsp; <a href="docs/images/voice-only.jpg">Audio-only storyboard</a> &nbsp;·&nbsp; <a href="examples/coffee/README.md">Inside the edit</a>
+</p>
 
 ## Set it up
 
-Unzip the downloaded copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
+Download the code as a ZIP from the green **Code** menu. Unzip the copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
 
-You need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/lereels engine/test.sh`. The first run downloads dependencies and speech models into `~/.lereels` by default.
+You need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default. Allow about 267 MB for English or 241 MB for Mandarin, plus dependencies.
 
 ```sh
 engine/lereels setup --lang en
@@ -36,9 +77,13 @@ Give the assistant the path to an MP4, MOV, M4A, MP3 or WAV file it can read. A 
 
 > Read AGENTS.md and use the reel skill to edit my-take.mp4. Keep the delivery natural. Show me the storyboard and flag any wording I didn’t say before you render.
 
-Choose the pace, tone and goal, then pick an opening line and a visual style. Check the names, numbers and suggested text before approving the edit.
+Choose **Quick** for a first preview with suggested settings or **Director** to pick the pace, style and opening yourself. Both pause for review. Choose one main recording in English or Mandarin. For photos alone, record a voice-over first.
 
 **Privacy** · Transcription and rendering run locally. Your AI app may send transcripts, preview frames or attached recordings to its provider. For sensitive material, use the local commands and keep those files out of chat.
+
+<p align="center">
+  <a href="AGENTS.md"><img src="docs/images/button-docs.svg" height="36" alt="Read the docs"></a>
+</p>
 
 ## Choose a skill
 
@@ -52,6 +97,13 @@ Choose the pace, tone and goal, then pick an opening line and a visual style. Ch
 | [check](skills/check/SKILL.md) | Review cuts, text, framing and audio. Get a list of issues with timestamps. |
 
 The engine includes 14 art directions, 37 effects and 31 sounds. Compare [four treatments of the same line](docs/images/four-looks.jpg) or watch the [voice-only edit](examples/coffee/voice-only/reel.mp4?raw=true).
+
+<details>
+<summary><b>Troubleshooting and removal</b></summary>
+
+If setup stops, check free space and connectivity, then rerun the same command. An installed model and working environment can be reused offline. To remove the local tools, disable the plugin in your assistant and move the downloaded folder and the dedicated `~/.lereels` directory to the trash. If you set `LEREELS_HOME`, check that location instead. Back up your projects first, including each hidden `.work` folder.
+
+</details>
 
 ## Render the sample
 
@@ -78,8 +130,37 @@ engine/lereels render coffee.reel
 
 In `coffee.reel/`, open `reel.mp4` (1080 × 1920), `reel.srt` (captions), `reel-cover.jpg` (cover) and `reel-receipt.jpg` (text review). Check the render report for audio, frame and timing issues.
 
-For another version, use a separate project folder with `--out` and use that path in every subsequent command. Keep the sample files specific to the coffee recording.
+### Try a different opening
+
+Copy the edit with the same script, look and seeds. Change the first title in `coffee.reel/b.json`, then compare the affected scenes.
+
+```sh
+engine/lereels variant coffee.reel --name b
+```
+
+After editing the title, run both commands.
+
+```sh
+engine/lereels compare coffee.reel --name b
+engine/lereels preview coffee.reel --name b
+```
+
+Use the original again by omitting `--name b`. See [editing and review](docs/review.md) for version names, saved styles and `check --json`.
+
+## Contribute
+
+Start small. Spot an awkward caption break? Share an invented sentence and mark where the line should end. For example, keep **25 grams** on one line.
+
+<p align="center">
+  <a href="CONTRIBUTING.md"><img src="docs/images/button-contribute.svg" height="40" alt="Read the contribution guide"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=01-problem.yml">Report a bug</a> &nbsp;·&nbsp; <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=02-idea.yml">Suggest a change</a> &nbsp;·&nbsp; <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=03-language.yml">Request a language</a>
+</p>
+
+Open an issue first. Please use only the bundled example or invented material. Keep recordings, transcripts, screenshots and logs on your device.
 
 ## Project details
 
-**Version:** 0.3.1 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
+**Version:** 0.4.0 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)

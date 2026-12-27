@@ -11,8 +11,12 @@ description: Checks a talking-head Reel before or after it is rendered. Does the
 
 1. `lereels check FOLDER`: do the captions, figures and names match the recording? Are the hook, the rehooks and the ending there? Does an effect cover the face, the captions or another effect? Is there a stretch where nothing new happens?
 2. `lereels receipt FOLDER`: which words on the screen did the person never say? Show them `receipt.jpg`, and let them read that part before they post.
-3. `lereels render FOLDER`: after rendering, the engine watches and listens to the result. It reports black pictures, frozen pictures, fast flashing, loudness, long pauses, captions that are too short to read, and words lost at a cut.
+3. For an existing export, inspect it without rewriting it. Run `lereels render FOLDER` only if the person approves a new export and any replacement. The engine watches and listens to the result. It reports black pictures, frozen pictures, fast flashing, loudness, long pauses, captions that are too short to read, and words lost at a cut.
 4. Open `reel-cover.jpg`. Then take one picture for every second of `reel.mp4`, put them on one sheet, and look at the whole video yourself.
+
+## Automated checks
+
+Run `lereels check FOLDER --json` on the selected version. Only a complete schema 1 report with status `pass` and exit code 0 may proceed. Stop for `needs_review`, `blocked`, `error` or an unknown result. Show the receipt and confirm proposed wording with the speaker. Do not copy the revision into a command automatically. With explicit permission, use the reviewed revision and `render --strict` as described in [editing and review](../../docs/review.md). Keep reports local.
 
 ## A video made with something else
 

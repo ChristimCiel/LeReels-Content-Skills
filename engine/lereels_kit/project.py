@@ -8,7 +8,6 @@ import hashlib
 import json
 import os
 import platform
-import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -27,34 +26,25 @@ from .receipt import Item, Recording, corrected, trace
 from .script import Review
 from .stage import Reel, Stage, Still
 from .text import joined
+from .versions import Version
 
 
-class Project:
+class Project(Version):
     """The folder of one recording. A further video made from the same recording has a name and files of its own."""
 
     def __init__(self, folder: str | Path, name: str | None = None):
-        if name is not None and (not re.fullmatch(r"[\w-]+", name) or name in ("script", "board", "look", "reel")):
-            raise Problem(f"`--name` is a short name for the video, letters and figures only, not {name}")
-        self.folder, self.name = Path(folder), name
-        self.work = self.folder / ".work"
-        self.take_file = self.work / "take.json"
+        super().__init__(folder, name)
         self.picture = self.work / "picture.mp4"
         self.photo = self.work / "photo.png"
         self.sound = self.work / "sound.npy"
-        self.script = self.folder / (f"{name}.txt" if name else "script.txt")
-        self.board = self.folder / (f"{name}.json" if name else "board.json")
-        self.look = self.file("look.json")
-        self.offers = self.work / self.file("looks.json").name
-
-    def file(self, ending: str) -> Path:
-        """look.json, or b-look.json for the video called b."""
-        return self.folder / (f"{self.name}-{ending}" if self.name else ending)
 
     @classmethod
     def open(cls, folder: str | Path, name: str | None = None) -> Project:
         project = cls(folder, name)
         if not project.take_file.is_file():
             raise Problem(f"{folder} is not a LeReels project. Start one with `lereels listen <recording>`.")
+        with project.lock():
+            project.observe()
         return project
 
     def take(self) -> dict:
@@ -68,7 +58,10 @@ class Project:
         if self.picture.is_file():
             return Reel(self.picture)
         if self.photo.is_file():
-            return Still(cv2.cvtColor(cv2.imread(str(self.photo)), cv2.COLOR_BGR2RGB))
+            photo = cv2.imread(str(self.photo))
+            if photo is None:
+                raise Problem("Cannot read the working portrait. Restore the project from a complete backup.")
+            return Still(cv2.cvtColor(photo, cv2.COLOR_BGR2RGB))
         return None
 
     # ------------------------------------------------------------ looks
@@ -93,7 +86,7 @@ class Project:
 
     def draw_looks(self, count: int, feel: str | None, again: int = 0) -> list[dict]:
         """New looks for this recording, none of them like the ones this person used lately."""
-        take, own = self.take(), kept()
+        take, own = self.take(), kept(self)
         return draw_several(self.seed() + again * 7919, count, self.hues(take), [*recent(self.folder.parent), *([own["direction"]] if own else [])], feel)
 
 
@@ -109,14 +102,14 @@ def own_mark() -> bytes:
     return mark.read_bytes()
 
 
-def kept_file() -> Path:
+def kept_file(project: Project) -> Path:
     """The look a person wants to be known by. It comes first when they choose, and `--look mine` takes it."""
-    return media.home() / "look.json"
+    return project.work / "saved-look.json"
 
 
-def kept() -> dict | None:
+def kept(project: Project) -> dict | None:
     try:
-        return json.loads(kept_file().read_text("utf-8"))
+        return json.loads(kept_file(project).read_text("utf-8"))
     except (OSError, ValueError):
         return None
 
@@ -153,57 +146,57 @@ def remember(direction: str) -> None:
 # ---------------------------------------------------------------- reading a recording
 
 
-def start(recording: str | Path, folder: str | Path | None, terms: list[str], language: str, photo: str | None = None, say=print) -> Project:
-    """Read a recording once: working copy, sound, words, faces and the first script. A sound file works too."""
-    recording = Path(recording).expanduser()
-    info = media.probe(recording)
-    if not info.has_sound:
-        raise Problem(f"{recording.name} has no sound, so there is nothing to transcribe")
-    project = Project(folder or recording.with_suffix(".reel"))
-    if project.script.exists():
-        raise Problem(f"{project.folder} already has a script. Use another folder with --out, or delete it to start again.")
-    if language != "auto":
-        listen.need_models(language)
-    project.work.mkdir(parents=True, exist_ok=True)
+def start(recording: str | Path | list[str], folder: str | Path | None, terms: list[str], language: str, photo: str | None = None, say=print) -> Project:
+    """Check one recording, then prepare its working copy, words, faces and first script together."""
+    from . import preflight
+
+    recording = preflight.primary(recording)
+    target = Path(folder).expanduser() if folder else recording.with_suffix(".reel")
+    info = preflight.inspect(recording, target, photo)
     clock, filmed = time.time(), info.width > 0
-    with ThreadPoolExecutor(1) as beside:  # the picture is prepared while the words are recognised
-        picture = beside.submit(media.working_copy, recording, project.picture, info) if filmed else None
-        sound = media.read_sound(recording)
-        np.save(project.sound, sound)
-        clear = media.read_sound(recording, 16_000)
-        if language == "auto":
-            language = listen.language_of(clear, 16_000)
-        words, notes = listen.transcribe(clear, 16_000, language)
-        voice = Voice(listen.loudness(sound, media.RATE), words)
-        for i, word in enumerate(words):
-            word["b"] = round(voice.end(i), 3)
-        lines, text = script.draft(words, notes, terms)
-        if picture:
-            picture.result()
-    size, found = (media.working_size(info), None) if filmed else ((0, 0), [])
-    if filmed:
-        found = faces.find(project.picture, size)
-    elif photo:
-        size, found = _portrait(Path(photo).expanduser(), project.photo)
+    clear = media.read_sound(recording, 16_000)
+    if language == "auto":
+        language = listen.language_of(clear, 16_000)
+    else:
+        listen.need_models(language)
+    with preflight.staging(target) as staged:
+        project = Project(staged)
+        project.work.mkdir(parents=True, exist_ok=False)
+        with ThreadPoolExecutor(1) as beside:  # the picture is prepared while the words are recognised
+            picture = beside.submit(media.working_copy, recording, project.picture, info) if filmed else None
+            sound = media.read_sound(recording)
+            np.save(project.sound, sound)
+            words, notes = listen.transcribe(clear, 16_000, language)
+            voice = Voice(listen.loudness(sound, media.RATE), words)
+            for i, word in enumerate(words):
+                word["b"] = round(voice.end(i), 3)
+            lines, text = script.draft(words, notes, terms)
+            if picture:
+                picture.result()
+        size, found = (media.working_size(info), None) if filmed else ((0, 0), [])
+        if filmed:
+            found = faces.find(project.picture, size)
+        elif photo:
+            size, found = _portrait(Path(photo).expanduser(), project.photo)
+        take = {
+            "kit": __version__,
+            "recording": recording.name,
+            "seconds": round(len(sound) / media.RATE, 3),
+            "size": size,
+            "language": language,
+            "terms": terms,
+            "words": words,
+            "notes": notes,
+            "lines": lines,
+            "faces": found,
+            "cut": _cuts_out(project, found),
+        }
+        project.take_file.write_text(json.dumps(take, ensure_ascii=False), "utf-8")
+        project.script.write_text(text, "utf-8")
     kind = ", HDR turned into ordinary colour" if info.transfer != "sdr" else ""
     what = f"{info.width}x{info.height} video" if filmed else "sound" + (" with a photo of the speaker" if photo else "")
     say(f"Read {info.seconds:.0f} s of {what} in {time.time() - clock:.0f} s{kind}: {len(words)} words in {listen.SPOKEN[language]}, {len(lines)} lines")
-    take = {
-        "kit": __version__,
-        "recording": recording.name,
-        "seconds": round(len(sound) / media.RATE, 3),
-        "size": size,
-        "language": language,
-        "terms": terms,
-        "words": words,
-        "notes": notes,
-        "lines": lines,
-        "faces": found,
-        "cut": _cuts_out(project, found),
-    }
-    project.take_file.write_text(json.dumps(take, ensure_ascii=False), "utf-8")
-    project.script.write_text(text, "utf-8")
-    return project
+    return Project(target)
 
 
 def _cuts_out(project: Project, found: list) -> bool:
@@ -258,8 +251,11 @@ def open_stage(job, raw_board: dict | None = None, raw_look: dict | None = None)
     project = Project.open(job.folder, job.name)
     take = project.take()
     raw = raw_board if raw_board is not None else load(Path(job.board) if job.board else project.board)
+    project.active_board = raw
     if raw_look is None:
         file = Path(job.look) if job.look else project.look
+        if job.look and not file.is_file():
+            raise Problem(f"There is no look at {file}. Check --look or use the project's own look.")
         raw_look = json.loads(file.read_text("utf-8")) if file.is_file() else draw_look(project.seed(), None, project.hues(take), recent())
     pace = job.pace or raw.get("pace", "tight" if ENERGIES.get(str(raw.get("energy")), raw.get("energy")) == "high" else "normal")
     lines, found, plan = cut_script(project, take, Path(job.script) if job.script else project.script, pace, float(raw.get("tail", 1.2 if raw.get("scenes") and raw.get("rules") != "captions" else 0.0)))
@@ -267,8 +263,11 @@ def open_stage(job, raw_board: dict | None = None, raw_look: dict | None = None)
         raise Problem("No caption matches the recording: " + "; ".join(found.stop[:3]))
     raw_look = {**raw_look, "words": _key_words(plan)}
     look, reel = Look(raw_look), project.reel()
+    if reel is None and any(take.get("size", ())):
+        raise Problem("The picture is missing. Restore the complete project including the .work folder.")
     board = Board(raw, plan.cues, plan.seconds, look, project.folder, reel is not None)
     stage = Stage(take, plan, board, look, reel, project.level(), job.scale)
+    project.unchanged()
     return Opened(project, take, plan, look, board, stage, found, lines)
 
 

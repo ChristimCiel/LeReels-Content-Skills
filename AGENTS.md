@@ -1,16 +1,16 @@
 # Using LeReels Content Skills
 
-LeReels Content Skills edits one spoken recording into a vertical video. Use `engine/lereels` for local processing. Ask before downloading tools or models, sharing user files, or replacing any prior work. Keep each output in a separate project directory.
+LeReels Content Skills edits one spoken recording into a vertical video. Use `engine/lereels` for local processing. Ask before downloading tools or models, sharing user files, or replacing any prior work. Use a fresh project for each recording. For an alternate edit of the same recording, use `variant` with an unused name and keep the original intact.
 
 ## When someone hands you a recording
 
 1. Read [skills/reel/SKILL.md](skills/reel/SKILL.md) and follow it.
-2. **Ask first, then work.** Use multiple choice for energy, feeling, goal and material ([three rounds of questions](skills/reel/references/questions.md)), and leave room for their own answer every time. Never send a wall of questions they have to type answers to. Ask in the language they write in. If your app can't show a picture, as in a terminal, open the file for them before you ask about it: `open FILE` on a Mac, `xdg-open FILE` on Linux.
+2. **Ask first, then work.** Confirm a single primary recording and check the language before styling. Offer Quick for a suggested first preview or Director for more control. In Director, use multiple choice for energy, feeling, goal and material ([three rounds of questions](skills/reel/references/questions.md)), and leave room for their own answer every time. Never send a wall of questions they have to type answers to. Ask in the language they write in. If your app can't show a picture, as in a terminal, open the file for them before you ask about it: `open FILE` on a Mac, `xdg-open FILE` on Linux.
 3. Captions follow the [caption rules](skills/captions/SKILL.md): one short line at a time, about 16 letters or 8 Chinese characters, no commas or full stops. Where they pause, start a new line.
 4. The storyboard follows the [frame](skills/storyboard/SKILL.md): hook, setup, point, rehook, turn, payoff, ending. None of them may be missing.
-5. **Design from the recording.** The built-in effects are only the start. Read [effects](skills/effects/SKILL.md), and invent at least two effects from what this person says that no other video could use. Think of six, throw away the first two, look at the result with `lereels frames`, and make it again if it isn't good enough.
-6. Every video looks different. Don't repeat the style, the opening or the effects of the last one. Only a look the person kept with `lereels keep` may come back.
-7. Show the storyboard together with the **receipt**, the list of every text on the screen and where it was said. Let the person read what they did not say before you render.
+5. **Design from the recording.** The built-in effects are only the start. Read [effects](skills/effects/SKILL.md), and invent effects from the details in the recording. Use at least one for calm edits or clips up to 20 seconds, and at least two for longer edits at higher energy. Think of six, throw away the first two, look at the result with `lereels frames`, and make it again if it isn't good enough.
+6. Every video looks different. Don't repeat the style, the opening or the effects of the last one. Use a saved look within its project only. Ask before importing a look from another project.
+7. Show the storyboard together with the **receipt**, the list of every text on the screen and where it was said. Let the person read what they did not say before you render. For automation, follow the [review protocol](docs/review.md). Changes require a new review.
 
 Don't change the engine to get past a check, and never write `confirmed` for something the person has not confirmed.
 

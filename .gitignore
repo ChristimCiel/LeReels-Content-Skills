@@ -40,3 +40,9 @@ __pycache__/
 !/examples/coffee/voice-only/reel.mp4
 !/docs/zh-TW/take.mp4
 !/docs/zh-TW/reel.mp4
+.work/
+.lereels-*/
+*.npy
+*.onnx
+/frames.jpg
+/saved-look.json

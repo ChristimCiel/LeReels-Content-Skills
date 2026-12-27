@@ -46,4 +46,4 @@ Editing may make somebody clearer, but it may not change what they mean. Take aw
 
 Captions have to be what was really said, so these are stopped: a different figure, a "not" added or removed, a sentence nobody said, a rewrite in other words, a `?` that is still open, and Simplified characters in a Traditional Chinese caption.
 
-If the person tells you about an exception (say they misspoke and want the right year), write `confirmed` in the note column.
+If the person tells you about an exception (say they misspoke and want the right year), write exactly `confirmed` in the note column. In an automated workflow, that note still requires review of the current revision.

@@ -228,7 +228,7 @@ def _big(text: str, room: float, tall: float, most: float, look: Look, font: str
 TITLES = "stack bars block lower tiles couplet contrast cards draw".split()
 
 
-def title(c: Scene, text: str, sub: str = "", at=0, style: str = "", y: float | None = None, **more) -> Made:
+def title(c: Scene, text: str, sub: str = "", at=0, style: str = "", y: float | None = None, beat: float = 0.52, **_) -> Made:
     """The opening line, large. Works best with two short rows and one *emphasised* part.
     style: stack (rows as wide as each other), bars, block (a colour behind the head), lower (across the chest), tiles
     (every character on its own card), couplet (upright, left and right of the face), contrast (one row small, one huge),
@@ -239,7 +239,7 @@ def title(c: Scene, text: str, sub: str = "", at=0, style: str = "", y: float | 
     kind = style or TITLES[c.seed % len(TITLES)]
     rows = text.split("\n")
     if kind == "cards":
-        return _cards(c, rows, t, more)
+        return _cards(c, rows, t, float(beat))
     if kind == "couplet" and (not (c.full or c.cut) or len(rows) != 2 or any(ord(ch) < 0x2E80 and ch not in "*？！ \n" for ch in text) or max(map(len, rows)) > 9):
         kind = "stack"
     if kind == "block" and not c.full or kind == "lower" and not (c.full or c.cut):
@@ -406,9 +406,8 @@ def _couplet(c: Scene, rows: list[str], t: float) -> Made:
     return {"layers": layers, "sounds": [["whoosh", t, 0.7], ["whoosh", t + 0.35, 0.6]]}
 
 
-def _cards(c: Scene, rows: list[str], t: float, more: dict) -> Made:
+def _cards(c: Scene, rows: list[str], t: float, beat: float) -> Made:
     """Every row fills the whole screen for half a second, each on another colour. Then the picture is there."""
-    beat = float(more.get("beat", 0.52))
     beat = min(beat, max(0.3, (c.length - t - 0.5) / len(rows)))
     layers, sounds, fills = [], [], ["accent", "black", "accent2", "card"]
     if c.look["direction"] in ("cinema", "editorial"):
@@ -920,7 +919,7 @@ def photo(c: Scene, file: str, caption: str = "", focus: list | None = None, mar
     t, life = c.time(at), None
     life = c.rest(t, more.get("for"))
     x0, y0, w, h = c.zone if not c.full else (110, 170, 860, max(c.open_top[1], 420))
-    tall = h - (96 if caption else 20)
+    center, tall = x0 + w / 2, h - (96 if caption else 20)
     tilt = 0 if c.look.skin in ("line", "bar", "film", "hud", "glass") else (c.dice.random() - 0.5) * 7
     edge = {"sticker": ("white", 16), "paper": ("white", 22), "comic": ("black", 10), "neon": ("accent", 6), "pixel": ("ink", 10), "retro": ("card", 14), "hud": ("accent", 4)}.get(c.look.skin)
     picture = {"image": file, "size": [w * 0.94, tall], "fit": "contain" if more.get("whole") else "cover", "radius": c.look.radius * 0.7, "shadow": "soft", "in": "none"}
@@ -928,12 +927,12 @@ def photo(c: Scene, file: str, caption: str = "", focus: list | None = None, mar
         picture["focus"] = focus
     if edge:
         picture |= {"stroke": edge[0], "width": edge[1]}
-    layers = [{"group": [picture], "x": 540, "y": y0 + tall / 2 + 8, "rotate": tilt, "at": t, "for": life, "in": "look", "loop": "drift"}]
+    layers = [{"group": [picture], "x": center, "y": y0 + tall / 2 + 8, "rotate": tilt, "at": t, "for": life, "in": "look", "loop": "drift"}]
     if mark:
-        mx, my = 540 + (mark[0] + mark[2] / 2 - 0.5) * w * 0.94, y0 + 8 + (mark[1] + mark[3] / 2) * tall
+        mx, my = center + (mark[0] + mark[2] / 2 - 0.5) * w * 0.94, y0 + 8 + (mark[1] + mark[3] / 2) * tall
         layers.append({"circle": [mark[2] * w * 0.5 + 16, mark[3] * tall * 0.5 + 16], "x": mx, "y": my, "fill": "none", "stroke": "#FF3B30", "width": 11, "rough": 2, "at": t + 0.6, "for": max(0.2, life - 0.6), "in": {"name": "draw", "for": 0.45}})
     if caption:
-        layers.append({"text": caption, "font": "note", "size": 46, "fit": w, "x": 540, "y": y0 + h - 34, "fill": "lit" if c.full else "ink", "at": t + 0.25, "for": max(0.2, life - 0.25), "in": "fade", **({"shadow": {"blur": 10, "alpha": 0.8}} if c.full else {})})
+        layers.append({"text": caption, "font": "note", "size": 46, "fit": w, "x": center, "y": y0 + h - 34, "fill": "lit" if c.full else "ink", "at": t + 0.25, "for": max(0.2, life - 0.25), "in": "fade", **({"shadow": {"blur": 10, "alpha": 0.8}} if c.full else {})})
     return {"layers": layers, "sounds": [["shutter" if not mark else "swish", t, 0.7]] + ([["pen", t + 0.6, 0.6]] if mark else [])}
 
 

@@ -104,7 +104,7 @@ Open the ten stills and be a difficult viewer:
 
 ## The floor
 
-- Strong and medium: at least two effects of your own. Calm: at least one. Every video has a signature.
+- Invent at least one effect for calm edits or clips up to 20 seconds. Longer edits with strong or medium energy need at least two.
 - Two or three effects in a scene, four at most, and only one of them is the star. The others support it (a push, a shake, confetti).
 - Words inside your effects follow the same rules: about 16 letters in a row at most (8 characters in Chinese), no commas or full stops, and only figures and names that were said. Any other text nobody said is listed on the receipt, so use the person's own words where you can.
 - Never draw somebody else's cartoon character, a brand's logo or the likeness of a real person, unless the person gave you the picture.

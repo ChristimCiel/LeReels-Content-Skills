@@ -1,20 +1,61 @@
-# LeReels Content Skills
+<h1 align="center">
+  <img src="../../.claude-plugin/icon.png" width="82" alt="LeReels"><br>
+  LeReels Content&nbsp;Skills
+</h1>
 
-[English](../../README.md) · [![版本 0.3.1](https://img.shields.io/badge/version-0.3.1-6d4aff)](../../CHANGELOG.md)
+<p align="center">
+  <b>把一段口播剪成有字幕的直式短片。</b><br>
+  用 Claude Code 或 Codex 剪輯。輸出前，確認每一幕的字幕和特效。
+</p>
 
-把單人口播影片或錄音剪成直式短影音。六個技能引導 AI 助理安排剪輯流程，本機引擎負責語音辨識、剪接、字幕、特效與輸出。也可以直接在終端機[試剪範例](#試剪範例)。
+<p align="center">
+  <a href="../../README.md">English</a> &nbsp;·&nbsp; <b>繁體中文</b> &nbsp;·&nbsp; <a href="#試剪範例">試剪</a> &nbsp;·&nbsp; <a href="#選擇技能">技能</a>
+</p>
+
+<p align="center">
+  <a href="#本機安裝"><img src="images/button-quickstart.svg" height="48" alt="快速開始"></a>
+</p>
+
+<p align="center">
+  <a href="reel.mp4?raw=true"><img src="images/button-demo.svg" height="36" alt="觀看有聲示範"></a>&nbsp;
+  <a href="#範例集"><img src="images/button-examples.svg" height="36" alt="看範例"></a>&nbsp;
+  <a href="#參與貢獻"><img src="images/button-contribute.svg" height="36" alt="參與貢獻"></a>
+</p>
 
 <p align="center">
   <img src="images/demo.gif" width="560" alt="左邊是手沖咖啡的原始口播，右邊是剪輯後的畫面。講者說到水溫時，溫度計升到 92 度。">
 </p>
 
-[原始口播 · 48 秒](take.mp4?raw=true) · [有聲成片 · 36 秒](reel.mp4?raw=true)
+<p align="center">
+  <a href="take.mp4?raw=true">原始口播 · 48 秒</a> &nbsp; → &nbsp; <a href="reel.mp4?raw=true"><b>有聲成片 · 36 秒</b></a><br>
+  <sub>紅色代表刪剪處。示範採用插畫人物與合成語音。</sub>
+</p>
+
+<p align="center">
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.4.0.svg" alt="Version 0.4.0"></a>
+  <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
+  <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
+</p>
+
+## 範例集
+
+講到「92 度」時，溫度計跟著升起。同一句話可以換個畫風，也能回到錄音核對數字。點選下方圖卡看細節。
+
+<p align="center">
+  <a href="../../examples/coffee/board.json"><img src="images/card-effects.webp" width="31%" alt="查看英文範例的溫度計特效設定"></a>
+  <a href="images/hundred.jpg"><img src="images/card-look.webp" width="31%" alt="比較同一段口播的 100 種開場設計"></a>
+  <a href="images/receipt.jpg"><img src="images/card-receipt.webp" width="31%" alt="核對標題與原始口播"></a>
+</p>
+
+<p align="center">
+  <a href="images/four-looks.jpg">四種畫風</a> &nbsp;·&nbsp; <a href="images/voice-only.jpg">純錄音範例分鏡</a> &nbsp;·&nbsp; <a href="../../examples/coffee/README.md">逐步拆解英文範例</a>
+</p>
 
 ## 本機安裝
 
-解壓縮下載的檔案，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
+從綠色的 **Code** 選單下載 ZIP，解壓縮後，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
 
-請先安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/lereels engine/test.sh`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。
+請先安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。英文模型約 267 MB，華語模型約 241 MB，另需安裝相依套件。
 
 ```sh
 engine/lereels setup --lang en
@@ -36,9 +77,13 @@ codex plugin add lereels@lereels-content-skills
 
 > 先讀 AGENTS.md，用 reel 技能把 my-take.mp4 剪成直式短影音。保留自然的說話節奏。輸出前先給我看分鏡，標出所有我沒說過的文案。
 
-先決定節奏、語氣與影片目標，再挑開場白和畫面風格。核對人名、數字與新增文案後，再同意輸出。
+選 **Quick**，由助理先提一版預覽。選 **Director**，自己決定節奏、畫風與開場。兩種流程都會停下來讓你確認。請選一段英語或華語主錄音或影片，只有照片時先錄旁白。
 
 **隱私** · 語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材時，請直接使用本機指令，避免把這些檔案放進對話。
+
+<p align="center">
+  <a href="../../AGENTS.md"><img src="images/button-docs.svg" height="36" alt="讀文件"></a>
+</p>
 
 ## 選擇技能
 
@@ -52,6 +97,13 @@ codex plugin add lereels@lereels-content-skills
 | [check](../../skills/check/SKILL.md) | 檢查剪接、文字、構圖與音訊，依時間點列出問題。 |
 
 引擎內建 14 個風格方向、37 種特效與 31 種音效。可比較[同一句話的四種畫面](images/four-looks.jpg)，或觀看[純錄音剪成的英文短片](../../examples/coffee/voice-only/reel.mp4?raw=true)。
+
+<details>
+<summary><b>安裝問題與移除方式</b></summary>
+
+安裝中斷時，先檢查硬碟空間與連線，再執行同一條指令。已安裝的模型與環境可離線使用。若要移除，請在助理中停用外掛，再將下載的資料夾與專用的 `~/.lereels` 移到垃圾桶。若設定過 `LEREELS_HOME`，請改查該位置。先備份每個專案，包含隱藏的 `.work` 資料夾。
+
+</details>
 
 ## 試剪範例
 
@@ -78,8 +130,37 @@ engine/lereels render coffee.reel
 
 到 `coffee.reel/` 查看 `reel.mp4`（1080 × 1920 成片）、`reel.srt`（字幕）、`reel-cover.jpg`（封面）和 `reel-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
 
-同一份素材要剪多個版本時，用 `--out` 為每個版本指定不同的專案資料夾，後續指令也要改用對應路徑。咖啡範例的剪輯檔只適用於該段錄音。
+### 試做另一個開場
+
+複製腳本、分鏡、畫風和隨機種子。修改 `coffee.reel/b.json` 的第一個標題，再比較受影響的場景。
+
+```sh
+engine/lereels variant coffee.reel --name b
+```
+
+改完標題後執行這兩條指令。
+
+```sh
+engine/lereels compare coffee.reel --name b
+engine/lereels preview coffee.reel --name b
+```
+
+省略 `--name b` 就能切回原版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
+
+## 參與貢獻
+
+從一個小地方開始。看到字幕斷句不自然，可以寫一句虛構的例句，標示理想斷點。例如讓「25 公克」留在同一行。
+
+<p align="center">
+  <a href="../../CONTRIBUTING.md"><img src="images/button-contribute.svg" height="40" alt="閱讀貢獻指南"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=01-problem.yml">回報問題</a> &nbsp;·&nbsp; <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=02-idea.yml">提出改善建議</a> &nbsp;·&nbsp; <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=03-language.yml">新增語言需求</a>
+</p>
+
+請先開 Issue，僅使用專案範例或虛構素材。原始影音、逐字稿、截圖與完整紀錄請留在本機。
 
 ## 專案資訊
 
-**版本**：0.3.1 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.4.0 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
