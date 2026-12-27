@@ -5,6 +5,9 @@ description: The storyboard and rhythm of a talking-head short video. Writes the
 
 # Storyboard: from the first second to the last
 
+If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
+Ask before any download, including dependencies on first launch. Skip setup for text-only work.
+
 ## Write one sentence first
 
 Reuse the [editorial workflow](../captions/references/editorial.md) from the cut. For a recording, keep the main point and supporting source IDs in view. Test each scene against that point, including what might disprove or qualify it. Preserve necessary context. For a topic alone, label the proposed angle as a draft and never invent a source ID.

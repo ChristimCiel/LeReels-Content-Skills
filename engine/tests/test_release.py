@@ -91,13 +91,24 @@ class Release(unittest.TestCase):
         found = {plugin["version"], market["metadata"]["version"], project["project"]["version"], __version__}
         self.assertEqual(found, {__version__})
         self.assertIn(f"## {__version__}", (ROOT / "CHANGELOG.md").read_text("utf-8"))
+        recovery = (ROOT / "skills/reel/references/install.md").read_text("utf-8")
+        self.assertIn(f"**{__version__}**", recovery)
+        self.assertIn(f'--branch main --single-branch {plugin["repository"]}.git', recovery)
 
     def test_the_apps_can_install_it(self):
         self.assertFalse((ROOT / "bin").exists(), "the Claude app refuses a plugin with a top-level bin folder")
+        repo = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))["repository"]
+        remote = f"{repo}/blob/main/"
+        recovery = "skills/reel/references/install.md"
         for skill in (ROOT / "skills").iterdir():
             text = (skill / "SKILL.md").read_text("utf-8")
             self.assertRegex(text, rf"(?m)\A---\nname: {re.escape(skill.name)}\n")
-            for path in re.findall(r"((?:[\w.-]+/)*references/[\w.-]+\.md)", text):
+            # A user may install one skill without its siblings. Check both recovery paths.
+            self.assertIn(remote + recovery, "\n".join(text.splitlines()[:12]), skill.name)
+            local = re.search(r"\[installation recovery\]\(([^)]+)\)", text)
+            self.assertIsNotNone(local, skill.name)
+            self.assertEqual((skill / local[1]).resolve(), ROOT / recovery)
+            for path in re.findall(r"((?:[\w.-]+/)*references/[\w.-]+\.md)", text.replace(remote, "../../")):
                 reference = (skill / path).resolve()
                 self.assertTrue(reference.is_relative_to(ROOT / "skills") and reference.is_file(), f"{skill.name}: {path}")
 

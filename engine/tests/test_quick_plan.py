@@ -100,6 +100,65 @@ class QuickPlan(unittest.TestCase):
         typed = [e["text"] for s in board["scenes"] for e in s["effects"] if e.get("use") == "typed"]
         self.assertIn(rows[2], typed)
 
+    def test_closing_finds_the_spoken_question_before_an_invitation_without_punctuation(self):
+        for rows, expected in (
+            (["第一步", "先挑地點", "再看天氣", "你平常", "都跑幾公里", "留言告訴我"], "你平常\n都跑幾公里？"),
+            (["Pick a trail", "tie your shoes", "take it easy", "How far", "do you run", "Tell me in the comments"], "How far\ndo you run?"),
+        ):
+            for pause in (0, 0.8):
+                with self.subTest(question=expected, pause=pause):
+                    cues, words, ids = short(rows)
+                    for word in words:
+                        word["p"] = ""
+                    words[-3]["b"] -= pause
+                    board = quick_board(cues, words, ids, sample.scene().look, "calm", "remember", True, 1.0)
+                    effect = board["scenes"][-1]["effects"][0]
+                    self.assertEqual(effect, {"use": "closing", "text": expected, "ask": ""})
+
+    def test_closing_keeps_a_short_question_or_the_actual_conclusion(self):
+        for rows, expected in (
+            (["第一步", "先寫下來", "記得練習", "你呢？"], "你呢？"),
+            (["Start here", "listen", "think again", "Ready?"], "Ready?"),
+            (["第一步", "先停下來", "你幾乎", "就到終點了"], "你幾乎\n就到終點了"),
+            (["Start here", "listen", "Never skip", "the warmup"], "Never skip\nthe warmup"),
+        ):
+            cues, words, ids = short(rows)
+            if not rows[-1].endswith(("?", "？")):
+                words[-2]["p"] = ""
+            raw = quick_board(cues, words, ids, sample.scene().look, "calm", "remember", False, 1.0)
+            self.assertEqual(raw["scenes"][-1]["effects"][0]["text"], expected)
+
+    def test_closing_does_not_drag_an_unrelated_negative_into_the_question(self):
+        cues, words, ids = short(["第一步", "先放涼", "就不苦了", "你平常", "喝幾杯？", "留言告訴我"])
+        words[-3]["p"] = ""
+        raw = quick_board(cues, words, ids, sample.scene().look, "calm", "remember", True, 1.0)
+        self.assertEqual(raw["scenes"][-1]["effects"][0]["text"], "你平常\n喝幾杯？")
+
+    def test_closing_never_turns_a_warning_into_an_instruction(self):
+        for warning in (
+            ["我不建議", "你現在就離職"],
+            ["請勿分享", "account details with strangers"],
+            ["這並不表示", "你可以亂花錢"],
+            ["如果你不確定", "就先別簽約"],
+            ["不要", "告訴別人", "你的密碼"],
+            ["Do not enter your password", "on a public computer"],
+            ["Never under any circumstances", "use your phone while driving"],
+            ["Never", "under any circumstances", "enter this building", "without a guide"],
+        ):
+            for pause in (0, 0.8):
+                with self.subTest(warning=warning, pause=pause):
+                    rows = ["Intro", "Check first", *warning]
+                    cues, words, ids = short(rows)
+                    for w in words[2:]:
+                        w["p"] = ""
+                    words[2]["b"] -= pause
+                    raw = quick_board(cues, words, ids, sample.scene().look, "calm", "remember", True, 1.0)
+                    title = raw["scenes"][-1]["effects"][0]["text"]
+                    if title or len("".join(warning)) < 16:
+                        self.assertEqual(units(title), units(" ".join(warning)))
+                    self.assertLessEqual(len(title.splitlines()), 3)
+                    self.assertEqual([c.text for c in cues[2:]], warning)
+
     def test_two_lines_keep_the_title_and_ending(self):
         cues, words, ids = short(["A quiet moment", "take it in"])
         cues[0].t1 = cues[1].t0 = 3.0

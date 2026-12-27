@@ -15,7 +15,7 @@ from .cut import Cue, find
 from .languages import Language, spoken_in
 from .looks import DIRECTIONS, TURNS, Look
 from .script import common, length, three_rows, two_rows, word_spans
-from .text import is_han, names, numbers, units
+from .text import is_han, names, negations, numbers, units
 
 # In which shots an effect of the first draft looks its best.
 FITS = {
@@ -333,6 +333,62 @@ def _quick_rehook(cues: list[Cue], a: int, b: int, tongue: Language) -> str:
     return two_rows(phrase) if length(phrase) <= 13 else key_word(part)
 
 
+def _closing(cues: list[Cue], ends: set[int], tongue: Language, stops: set[int]) -> str:
+    """Keep the last thought, even when a spoken invitation has a scene to itself."""
+    rows = [c.text.replace("*", "") for c in cues]
+    zh = tongue.code == "zh"
+    end = len(rows)
+    prompts = {ask.lower() for ask in tongue.asks.values() if ask}
+    for i in range(max(1, end - 2), end):
+        tail = tongue.join(rows[i:]).lower().rstrip("!！")
+        if tail in prompts or re.fullmatch(r"(?:告訴我|歡迎留言|留言給我|(?:tell me|let me know)(?: below| in the comments)?)", tail):
+            end = i
+            break
+
+    # A breath can bisect a question or warning. Never use a pronoun alone
+    # to discard the first clause ("I don't recommend / you do this").
+    wh = r"^(?:what|which|how|where|why|who|when)\b"
+    subject = r"^(?:你|妳|您|大家)"
+    start = end - 1
+    while start > 0:
+        before = rows[start - 1]
+        if start - 1 in stops or before.endswith(("?", "？", "!", "！")):
+            break
+        prefix = re.fullmatch(subject + r"(?:們)?(?:平時|平常|通常|一般|會)?", before) if zh else re.match(wh, before, re.I)
+        dependent = negations(before) or re.search(r"勿|並非|除非|只有|如果|要是|\b(?:if|unless|except|only|avoid)\b", before, re.I)
+        if not dependent and not prefix:
+            if start - 1 in ends:
+                break
+            # A speaker can go directly from a statement into a question
+            # and invitation, with no punctuation detected at all.
+            if end < len(rows):
+                tail = tongue.join(rows[start:end])
+                if zh and re.match(subject + r".*(?:哪|幾(?!乎)|多少|什麼|怎麼|嗎|呢)", tail):
+                    break
+                if not zh and (re.match(wh, tail, re.I) or tongue.question.match(tail)):
+                    break
+        start -= 1
+        if start < end - 3:
+            return ""  # Leave a long sentence in the timed captions.
+    phrase = tongue.join(rows[start:end])
+    if not phrase.endswith(("?", "？", "!", "！")):
+        if zh and (re.search(r"[嗎呢]$", phrase) or (end < len(rows) and re.match(subject + r".*(?:哪|幾(?!乎)|多少|什麼|怎麼)", phrase))):
+            rows[end - 1] += "？"
+        elif not zh and (tongue.question.match(phrase) or re.match(wh + r".+\b(?:do|did|would|can|are|is)\s+\S", phrase, re.I)):
+            rows[end - 1] += "?"
+    parts = rows[start:end]
+    if len(parts) in (2, 3) and max(map(length, parts)) <= 10:
+        return "\n".join(parts)
+    phrase = tongue.join(parts)
+    for wrap in (two_rows, three_rows):
+        title = wrap(phrase)
+        if all(length(row) <= 10 for row in title.splitlines()):
+            return title
+    # A suffix on its own can reverse the advice. Keep the closing motion
+    # and spoken captions rather than displaying a partial quotation.
+    return ""
+
+
 def quick_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: Look, energy: str, goal: str, has_picture: bool, tail: float, outline: bool = True, hook: str | None = None) -> dict:
     """Build the editable preview. Keep the unillustrated layout for look sheets and self-test fixtures."""
     board = first_board(cues, words, ids, look, energy, goal, has_picture, tail, outline, hook, quick=True)
@@ -405,10 +461,8 @@ def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: 
                 wishes.append({"use": opening[2]})
                 used[opening[2]] = used.get(opening[2], 0) + 1
         elif role == "closing":
-            late = [c.text.replace("*", "") for c in cues[int(len(cues) * 0.6) + 1 :]]
-            asked = [j for j, r in enumerate(late) if re.search("[？?]", r)]
-            last = "\n".join(late[max(0, asked[-1] - 1) : asked[-1] + 1]) if asked and tongue.code == "zh" else _asked(late, tongue, {e - int(len(cues) * 0.6) - 1 for e in ends})
-            wishes.append({"use": "closing", "text": last if length(last) > 5 else two_rows(key_word(cues[: max(6, n)], 6)), "ask": tongue.asks[goal]})
+            stops = sentence_ends(cues, words, ids, rests=False)
+            wishes.append({"use": "closing", "text": _closing(cues, ends, tongue, stops), "ask": tongue.asks[goal]})
         elif role == "rehook":
             asked = _asked(rows, tongue, {e - a for e in ends})
             if length(asked) < 4:
@@ -598,13 +652,13 @@ def openings(cues: list[Cue], ends: set[int] | None = None) -> list[str]:
     return list(dict.fromkeys([_quick_hook(cues, ends).replace("*", ""), *asked, *[two_rows(_short(t, 14)) for t in [*figure, " ".join(text[:2])]]]))[:3]
 
 
-def sentence_ends(cues: list[Cue], words: list[dict], ids: dict[str, dict]) -> set[int]:
+def sentence_ends(cues: list[Cue], words: list[dict], ids: dict[str, dict], *, rests: bool = True) -> set[int]:
     """The captions with which a sentence ends in the recording: at a full stop, or where the speaker rests."""
 
     def over(k: int) -> bool:
         if k + 1 < len(cues) and cues[k + 1].id == cues[k].id:
             return False
         after = ids[cues[k].id.split("+")[-1]]["to"]
-        return words[after - 1]["p"][:1] in tuple("。？！.?!") or after >= len(words) or words[after]["a"] - words[after - 1]["b"] > 0.7
+        return words[after - 1]["p"][:1] in tuple("。？！.?!") or after >= len(words) or (rests and words[after]["a"] - words[after - 1]["b"] > 0.7)
 
     return {k for k in range(len(cues)) if over(k)}

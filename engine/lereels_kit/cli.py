@@ -89,6 +89,14 @@ def _tell(review, plan) -> None:
         print(f"OK: {plan.seconds:.1f} s of video from {whole:.1f} s of recording, {len(plan.cues)} captions. Verify readability in playback.")
 
 
+def _rebuild_environment() -> str:
+    folder = Path(os.environ.get("LEREELS_HOME") or Path.home() / ".lereels") / "env"
+    return (
+        f"Ask before downloading packages. Rename only `{folder}` to an unused backup name, "
+        "then run `engine/lereels doctor` with the same `--lang` to rebuild it. Keep the models and projects."
+    )
+
+
 def _doctor(language: str | None = None) -> int:
     from . import listen, media
 
@@ -98,12 +106,17 @@ def _doctor(language: str | None = None) -> int:
     fine = True
     print(f"LeReels Content Skills {__version__}, Python {sys.version.split()[0]}, {os.cpu_count()} cores")
     try:
-        print(f"ok       FFmpeg: {media.ffmpeg()}")
-        if "libx264" not in media.run("-encoders").stdout.decode("utf-8", "replace"):
+        ffmpeg = media.ffmpeg()
+        if not re.search(rb"\blibx264\b", media.run("-encoders").stdout):
             raise media.FFmpegProblem("This FFmpeg cannot write H.264 (libx264).")
-    except Problem as problem:
+        print(f"ok       FFmpeg: {ffmpeg}")
+    except (Problem, OSError, RuntimeError) as problem:
         fine = False
-        failure = problem if isinstance(problem, media.FFmpegProblem) else media.FFmpegProblem(str(problem))
+        failure = problem if isinstance(problem, media.FFmpegProblem) else media.FFmpegProblem(f"Cannot use FFmpeg: {problem}.")
+        if os.environ.get("LEREELS_FFMPEG"):
+            print("FIX      Correct or unset `LEREELS_FFMPEG` before retrying. It overrides the private copy.")
+        elif (media.home() / "own-ffmpeg").is_file():
+            print(f"FIX      Private FFmpeg is unavailable. {_rebuild_environment()}")
         print(f"MISSING  {failure.guidance(target)}")
     models_ready = language in ready if language else bool(ready)
     if not models_ready:
@@ -608,10 +621,25 @@ def main(argv: list[str] | None = None) -> int:
 
         return publish.main(argv[1:])
 
-    from .board import ENERGY
-    from .effects import _ASKS
-    from .languages import ENERGIES
-    from .listen import PAIRS
+    try:
+        from .board import ENERGY
+        from .effects import _ASKS
+        from .languages import ENERGIES
+        from .listen import PAIRS
+
+        # A previous installation can still have a ready marker after losing a package.
+        # Check the libraries loaded lazily during transcription and proofreading too.
+        if argv[:1] == ["doctor"]:
+            import warnings
+            from importlib import import_module
+
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                for module in ("sherpa_onnx", "jieba.posseg", "opencc", "pypinyin"):
+                    import_module(module)
+    except (ImportError, OSError) as error:
+        print(f"STOP: Cannot load a required Python package: {error}. {_rebuild_environment()}")
+        return 1 if argv[:1] == ["doctor"] else 2
 
     parser = argparse.ArgumentParser(prog="lereels", usage=STEPS.partition("usage: ")[2], add_help=True)
     commands = parser.add_subparsers(dest="command")

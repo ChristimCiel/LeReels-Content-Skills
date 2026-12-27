@@ -5,7 +5,8 @@
 
 <p align="center">
   <b>把一段口播剪成有字幕的直式短片。</b><br>
-  用 Claude Code、Codex 或本機指令，剪輯華語與英語口播。
+  用 Claude Code、Codex 或本機指令，剪輯華語與英語口播。<br>
+  <sub>公開預覽版 · 無須連結社群帳號。</sub>
 </p>
 
 <p align="center">
@@ -13,15 +14,39 @@
 </p>
 
 <p align="center">
-  <a href="#本機安裝"><img src="images/button-quickstart.svg" height="48" alt="快速開始"></a><br>
-  <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/archive/refs/heads/main.zip"><b>下載 ZIP</b></a> &nbsp;·&nbsp; <sub>公開預覽版 · 先用內附的咖啡教學試剪，無須連結社群帳號。</sub>
-</p>
-
-<p align="center">
+  <a href="#安裝外掛"><img src="images/button-quickstart.svg" height="48" alt="快速開始"></a>&nbsp;
   <a href="reel.mp4?raw=true"><img src="images/button-demo.svg" height="36" alt="觀看有聲示範"></a>&nbsp;
   <a href="#範例集"><img src="images/button-examples.svg" height="36" alt="看範例"></a>&nbsp;
   <a href="#參與貢獻"><img src="images/button-contribute.svg" height="36" alt="參與貢獻"></a>
 </p>
+
+## 安裝外掛
+
+**選一個助理**，在終端機貼上對應的一行指令，執行一次即可。Windows 請使用 WSL。已安裝可直接[檢查或更新外掛](#外掛支援)。
+
+**Claude Code** · 需 2.1.292 以上 · 已用 2.1.358 測試安裝
+
+```sh
+claude plugin install lereels --marketplace ChristimCiel/LeReels-Content-Skills
+```
+
+**Codex CLI** · 需支援 `codex plugin` · 已用 0.172.0-alpha.2 測試安裝
+
+```sh
+codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin add lereels@lereels-content-skills
+```
+
+在素材所在的資料夾執行 `claude` 或 `codex`，**開啟新對話**。把下方訊息的檔名和語言換成你的，再貼給助理。
+
+```text
+用 LeReels 把這段華語口播 my-take.mp4 剪成有字幕的直式短片。開場由你決定，保留我的說法。輸出前先給我看分鏡，標出我沒說過的文案。
+```
+
+請準備**一段華語或英語口播**，可用 MP4、MOV、M4A、MP3 或 WAV。只有照片時，先錄一段旁白。
+
+首次使用時，助理會先徵求同意，再自動下載本機工具與語音模型（單一語言合計約 400 MB），並確認該語言的模型可用。**無須另下載 ZIP。**
+
+語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材或試剪咖啡教學時，可選擇[手動安裝](#本機安裝)，全程使用本機指令。
 
 <p align="center">
   <img src="images/demo.gif" width="560" alt="左邊是手沖咖啡的原始口播，右邊是剪輯後的畫面。講者說到水溫時，溫度計升到 92 度。">
@@ -33,7 +58,7 @@
 </p>
 
 <p align="center">
-  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.1.svg" alt="Version 0.5.1"></a>
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.2.svg" alt="Version 0.5.2"></a>
   <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
@@ -59,48 +84,13 @@
   <a href="images/four-looks.jpg">四種畫風</a> &nbsp;·&nbsp; <a href="images/voice-only.jpg">純錄音範例分鏡</a> &nbsp;·&nbsp; <a href="../../examples/coffee/README.md">逐步拆解英文範例</a>
 </p>
 
-## 本機安裝
-
-本機流程已在 Linux 驗證。使用 macOS、WSL、Claude Code 或 Codex 時，請先用範例確認安裝與匯出，再處理自己的素材。
-
-從綠色的 **Code** 選單下載 ZIP，解壓縮後，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
-
-下載語音模型需要 `curl`。另請安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。
-
-**依口播語言選一列**，先安裝，再檢查。下列容量只計語音模型，另需下載相依套件。
-
-| 口播語言 | 安裝 | 檢查 |
-|---|---|---|
-| 英語 · 267 MB | `engine/lereels setup --lang en` | `engine/lereels doctor --lang en` |
-| 華語 · 241 MB | `engine/lereels setup --lang zh` | `engine/lereels doctor --lang zh` |
-
-若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次相同語言的檢查。確認 `READY` 後面有你的錄音語言，就可以[試剪範例](#試剪範例)，或接著設定 AI 助理。
-
-### 搭配 AI 助理
-
-先請助理讀取 [AGENTS.md](../../AGENTS.md)。**原始素材、專案與安裝資料夾請分開。** 外掛管理器可能把安裝來源整份複製到快取。完成安裝後，用引擎環境的 Python 從未改動的下載檔依清單建立外掛副本。請使用尚未建立的資料夾。即使只裝了 `uv`、系統沒有 `python3`，也能執行。
-
-```sh
-umask 077
-"${LEREELS_HOME:-$HOME/.lereels}/env/bin/python" -I engine/plugin_copy.py "$HOME/lereels-plugin"
-```
-
-Claude Code 可執行 `claude --plugin-dir "$HOME/lereels-plugin"`。若使用 Codex，接著執行下列指令，再開啟新對話。
-
-```sh
-codex plugin marketplace add "$HOME/lereels-plugin" &&
-codex plugin add lereels@lereels-content-skills
-```
-
-提供助理可讀取的 MP4、MOV、M4A、MP3 或 WAV 檔案路徑。橫式影片做成直式初稿時，預設保留完整寬度。
-
-> 先讀 AGENTS.md，用 reel 把 my-take.mp4 剪成直式短片。主張和開場由你決定，保留我的說法。輸出前先給我看分鏡，標出我沒說過的文案。
+## 搭配 AI 助理
 
 助理會[擔任編導、撰寫畫面文案並校對字幕](../../skills/captions/references/editorial.md)。它會先聽完整段，找出原話支持的一個主張，保留必要的前提與例外，再對照原音逐句校稿。所有修改都在副本上完成。重聽後仍有影響意思的疑點，才會集中問你一次，你用平常的說法回答就好。
 
-選 **Quick**，直接看初剪。選 **Director**，自己決定節奏、畫風，並從同一主張的三種開場中選一種。兩種流程都會在輸出前請你確認。只做原片字幕時，每段原話和順序都會保留。請選一段英語或華語錄音或影片，只有照片時先錄旁白。
+選 **Quick**，直接看初剪。選 **Director**，自己決定節奏、畫風，並從同一主張的三種開場中選一種。兩種流程都會在輸出前請你確認。只做原片字幕時，每段原話和順序都會保留。橫式影片做成直式初稿時，預設保留完整寬度。
 
-**隱私** · 語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材時，請直接使用本機指令，避免把這些檔案放進對話。
+**原始素材與專案請放在外掛和原始碼資料夾以外。** 外掛管理器可能把安裝來源整份複製到快取。
 
 <p align="center">
   <a href="../../AGENTS.md"><img src="images/button-docs.svg" height="36" alt="讀文件"></a>
@@ -120,14 +110,52 @@ codex plugin add lereels@lereels-content-skills
 
 引擎內建 14 個風格方向、37 種特效與 31 種音效。可比較[同一句話的四種畫面](images/four-looks.jpg)，或觀看[純錄音剪成的英文短片](../../examples/coffee/voice-only/reel.mp4?raw=true)。
 
+## 外掛支援
+
+- **找不到指令或技能？** 用 `claude plugin list` 或 `codex plugin list` 確認 `lereels@lereels-content-skills` 已啟用。如果 CLI 不支援安裝指令或選項，請更新 CLI 或改用[手動安裝](#本機安裝)。
+- **用過 `npx skills add`？** 這種方式可能只複製技能，缺少剪輯引擎。把[修復指南](../../skills/reel/references/install.md)交給助理，它會先找版本相符的本機副本，找不到才徵求同意，將完整套件下載到專案以外的資料夾。無須另裝外掛。
+- **從本機副本切換？** Claude Code 啟動時請移除 `--plugin-dir` 參數。Codex 請先用 `codex plugin marketplace list --json` 檢查來源。僅在 `lereels-content-skills` 指向原本的本機副本時，才執行 `codex plugin remove lereels@lereels-content-skills` 移除舊外掛，再用 `codex plugin marketplace remove lereels-content-skills` 移除舊來源。接著執行一次[安裝指令](#安裝外掛)。
+- **安裝中斷？** 請 LeReels 依口播語言執行 `doctor`，檢查硬碟空間、網路連線與 `~/.lereels` 的寫入權限。缺少語音模型時，只需補裝該語言。若 Python 套件損毀，請先將 `env` 資料夾更名備份再重建，保留原有模型與專案。
+
 <details>
-<summary><b>安裝問題與移除方式</b></summary>
+<summary><b>更新從 GitHub 安裝的外掛，或移除外掛</b></summary>
 
-安裝中斷時，先檢查硬碟空間與連線，再執行同一條指令。已安裝的模型與環境可離線使用。若要移除，請在助理中停用外掛，再將下載的資料夾與專用的 `~/.lereels` 移到垃圾桶。若設定過 `LEREELS_HOME`，請改查該位置。先備份每個專案，包含隱藏的 `.work` 資料夾。
+只執行所用助理的更新指令，完成後開啟新對話。
 
-在共用電腦請使用獨立的系統帳號。移除 Codex 安裝快取可執行 `codex plugin remove lereels@lereels-content-skills`。確認沒有工作執行後，再檢查外掛副本、舊版快取與專案旁的隱藏 `.lereels-*` 暫存。刪除本機發佈紀錄會一併移除防重送保護。
+**Claude Code**
+
+```sh
+claude plugin marketplace update lereels-content-skills && claude plugin update lereels@lereels-content-skills
+```
+
+**Codex CLI**
+
+```sh
+codex plugin marketplace upgrade lereels-content-skills && codex plugin add lereels@lereels-content-skills
+```
+
+若要移除外掛，執行 `claude plugin uninstall lereels@lereels-content-skills` 或 `codex plugin remove lereels@lereels-content-skills`。所有工作停止後，先備份每個專案，包含隱藏的 `.work` 資料夾。若要一併移除本機工具，將專用的 `~/.lereels`（或自訂的 `LEREELS_HOME`）及下載的原始碼移到垃圾桶。刪除本機發佈紀錄會一併移除防重送保護。
+
+共用電腦請使用獨立的系統帳號。檢查舊版外掛快取與專案旁的隱藏 `.lereels-*` 資料夾是否仍有暫存檔。
 
 </details>
+
+## 本機安裝
+
+**手動安裝原始碼。** [下載 ZIP](https://github.com/ChristimCiel/LeReels-Content-Skills/archive/refs/heads/main.zip) 並解壓縮，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾，在這裡開啟終端機。**本頁所有 `engine/lereels` 指令都在這個資料夾執行。** 使用外掛時，助理會代為執行。
+
+本機流程已在 Linux 驗證。使用 macOS 或 WSL 時，請先用範例確認能順利匯出，再處理自己的素材。Windows 請使用 WSL。
+
+下載語音模型需要 `curl`。另請安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。
+
+**依口播語言選一列**，先安裝，再檢查。下列容量只計語音模型，另需下載相依套件。
+
+| 口播語言 | 安裝 | 檢查 |
+|---|---|---|
+| 英語 · 267 MB | `engine/lereels setup --lang en` | `engine/lereels doctor --lang en` |
+| 華語 · 241 MB | `engine/lereels setup --lang zh` | `engine/lereels doctor --lang zh` |
+
+若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次相同語言的檢查。確認 `READY` 後面有你的錄音語言，就可以[試剪範例](#試剪範例)。
 
 ## 試剪範例
 
@@ -143,7 +171,7 @@ codex plugin add lereels@lereels-content-skills
 **2. 逐句核對。** 執行 `engine/lereels proofread coffee.reel --json`，看過 `repairs` 裡的修正建議後，執行一次 `engine/lereels proofread coffee.reel --save-as proof`。這會建立 `coffee.reel/proof.txt`，保留原始 `script.txt`。對照原音，只改副本，保留的行不要改編號。
 
 - **英語試剪** · 5.2 秒只刪「Um」。剪掉 9.7 秒起說到一半的「First, dial your kettle」，保留 12.0 秒開始的完整說明。
-- **華語試剪** · 沒有標記也可能出錯。核對 0.7 秒的「手沖咖啡」、16.6 秒的「調到92度」、24.7 秒的「悶蒸」和 26.2 秒的「注水」。這支範例可從 7.1 秒剪掉自介與重講的片段，保留 15.0 秒起完整的第一步。別猜 7.1 秒的人名用字。
+- **華語試剪** · 沒有標記也可能出錯。核對 0.7 秒的「手沖咖啡」、16.6 秒的「調到92度」、24.7 秒的「悶蒸」和 26.2 秒的「注水」。這支範例可從 7.1 秒剪掉自介與重講的片段，保留 15.0 秒起完整的第一步。別猜 7.1 秒的人名用字。重聽 44.1 秒的提問，將問號放在「都用幾度的水？」句末。
 
 要重聽可用 `engine/lereels proofread coffee.reel --name proof --relisten 001,003 --json`，請換成報告裡的來源編號。只刪已釐清的備註。保留的行若仍有 `?` 備註，先向講者確認，切勿填入 `confirmed` 跳過檢查。
 
@@ -201,6 +229,8 @@ engine/lereels preview coffee.reel --name b
 
 ## 字幕與構圖
 
+把前後兩句連起來讀。比較、並列或條件句放得下就保留完整語意。例如「很多人以為／水越燙越香」、「水太燙／就會又苦又澀」。片尾再聽一次原音，確認標題接得上最後的提問。
+
 一次顯示一行字幕。**中文每行最多 7 字，英文以 6 個單字為目標，最多 7 個**。手機看起來太擠就提早斷行。手動編輯也一樣，每遇到斷句標點就換下一則字幕。問號、驚嘆號留在前一句，保留 `it's`、`3.5`、`1,200`、`2:30` 內的符號。
 
 > 「苦嗎？先別換豆子，試試降溫！」→ `苦嗎？` → `先別換豆子` → `試試降溫！`
@@ -250,4 +280,4 @@ engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 
 ## 專案資訊
 
-**版本**：0.5.1 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.5.2 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)

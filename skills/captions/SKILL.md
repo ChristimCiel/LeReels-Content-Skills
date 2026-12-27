@@ -5,6 +5,9 @@ description: Captions in English or Traditional Chinese. Transcribes a video or 
 
 # Captions people can read at a glance
 
+If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
+Ask before any download, including dependencies on first launch. Skip setup for text-only work.
+
 Use the [editorial workflow](references/editorial.md) once per edit. When handling captions alone, introduce just the proofreading task in the creator's language. Let the full recording guide terminology and break points while retaining every speaker's actual words.
 
 ## The rules
@@ -36,6 +39,8 @@ Preserve punctuation inside a word or number. Keep contractions (`it's`), hyphen
 |---|---|
 | most people blame the / beans | most people / blame the beans |
 | set your water to 92 / degrees | set your water / to 92 degrees |
+
+Before planning, read each cue with the one before and after it. Check the last word as the old cue disappears and the first word as the new one arrives. Move the break if it splits a comparison, a condition from its verb or a negative from its target. A correction after a breath can be a short cue of its own, as in `the better / that’s wrong`. Preserve the source order, pauses and any deliberate breaks. Check the same transitions in the rendered captions and SRT.
 
 ### 4. Write what is said
 

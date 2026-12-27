@@ -13,11 +13,17 @@ import cv2
 
 from . import Problem, media
 
+_VOICE_OVER = "Record a voice-over first, then choose one photo and use `lereels listen AUDIO --photo PICTURE`."
+
 
 def primary(files: str | Path | list[str]) -> Path:
     """A folder or a list of clips needs a decision from the person who supplied it."""
     if isinstance(files, (str, Path)):
         files = [files]
+    if len(files) > 1:
+        paths = (Path(file).expanduser() for file in files)
+        if all(path.is_file() and cv2.haveImageReader(str(path)) for path in paths):
+            raise Problem(f"Photos alone have no speech. {_VOICE_OVER}")
     if len(files) != 1 or Path(files[0]).expanduser().is_dir():
         raise Problem(
             "Choose one primary recording. Pass one local video or audio file to `lereels listen FILE`. "
@@ -40,7 +46,7 @@ def _available(folder: Path) -> None:
 def inspect(recording: Path, folder: Path, photo: str | None) -> media.Info:
     _available(folder)
     if cv2.haveImageReader(str(recording)):
-        raise Problem("A photo needs a voice-over. Record one first, then use `lereels listen AUDIO --photo PICTURE`.")
+        raise Problem(_VOICE_OVER)
     info = media.probe(recording)
     if not info.has_sound:
         raise Problem("The video has no audio track. Choose a recording with audible speech.")

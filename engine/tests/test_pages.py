@@ -1,12 +1,13 @@
 # Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
 """The pages people read first: every link and picture is there, and every translation says the same as the front page."""
 
+import json
 import re
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
 
-from lereels_kit import __version__, effects, sounds
+from lereels_kit import __version__, effects, listen, sounds
 from lereels_kit.looks import DIRECTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,6 +99,38 @@ class Pages(unittest.TestCase):
             text = re.sub(r"「[^」]*」|繁體中文", "", path.read_text("utf-8"))
             with self.subTest(file=name):
                 self.assertEqual(re.findall(r"[\u2e80-\u9fff]+", text), [])
+
+    def test_native_install_commands_and_first_prompt(self):
+        plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text("utf-8"))
+        repo = plugin["repository"].removeprefix("https://github.com/")
+        name, source = plugin["name"], marketplace["name"]
+        for page in ("README.md", *TRANSLATIONS):
+            with self.subTest(page=page):
+                text = TEXTS[page]
+                blocks = FENCE.findall(text)
+                self.assertEqual(blocks[:2], [
+                    ("sh", f"claude plugin install {name} --marketplace {repo}\n"),
+                    ("sh", f"codex plugin marketplace add {repo} && codex plugin add {name}@{source}\n"),
+                ])
+                kind, prompt = blocks[2]
+                self.assertEqual(kind, "text")
+                self.assertIn("my-take.mp4", prompt)
+                self.assertIn("LeReels", prompt)
+                archive = f'{plugin["repository"]}/archive/refs/heads/main.zip'
+                self.assertIn(archive, links(text))
+                self.assertLess(text.index(prompt), text.index(archive))
+                self.assertLess(text.index(archive), text.index("engine/lereels setup"))
+
+    def test_manual_setup_and_reel_use_explicit_languages(self):
+        skill = (ROOT / "skills/reel/SKILL.md").read_text("utf-8")
+        for code, models in listen.PAIRS.items():
+            setup, check = f"lereels setup --lang {code}", f"lereels doctor --lang {code}"
+            self.assertIn(f"`{setup}`", skill)
+            self.assertIn(f"`{check}`", skill)
+            for page in ("README.md", *TRANSLATIONS):
+                with self.subTest(page=page, language=code):
+                    self.assertIn(f"{listen.megabytes(models)} MB | `engine/{setup}` | `engine/{check}`", TEXTS[page])
 
     def test_the_front_page_is_up_to_date(self):
         for page in ("README.md", "docs/zh-TW/README.md"):

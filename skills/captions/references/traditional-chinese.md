@@ -28,6 +28,12 @@ Apply this to manual edits too. Break at `，` `。` `、` `；` `：` and `…�
 |---|---|
 | 但是如果 / 你水溫不對 | 但是 / 如果你水溫不對 (the turning word alone in a line is stronger) |
 | 手沖用 92 / 度的水 | 手沖 / 用 92 度的水 |
+| 很多人以為水越 / 燙越香 | 很多人以為 / 水越燙越香 |
+| 水太燙就會又 / 苦又澀 | 水太燙 / 就會又苦又澀 |
+| 水溫剛好才 / 會有甜味 | 水溫剛好 / 才會有甜味 |
+| 燈光太暗就會又 / 黑又糊 | 燈光太暗 / 就會又黑又糊 |
+
+Read both halves aloud. A result can begin with `才會` or `就能`. End a reporting phrase at `以為` or `覺得` if that leaves the next thought intact. Keep `越…越…`, `又…又…` and `既…又…` together when they fit. If a pair is too long, split between the two matching parts. Respect the speaker's pauses, explicit punctuation and chosen breaks.
 
 ## 4. Write what is said
 

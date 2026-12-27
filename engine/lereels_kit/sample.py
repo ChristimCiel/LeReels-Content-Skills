@@ -204,7 +204,16 @@ def stage(direction: str, energy: str = "high", scale: float = 0.25, seed: int =
     reel = Picture() if picture else None
     raw = {**draw_look(seed, direction, [(0.6, 0.08, 60), (0.5, 0.06, 165)]), "words": WORDS[language]}
     look = Look(raw)
-    board = Board(first_board(plan.cues, known["words"], {x["id"]: x for x in known["lines"]}, look, energy, "comment", picture, 1.0), plan.cues, plan.seconds, look, Path("."), picture)
+    layout = first_board(plan.cues, known["words"], {x["id"]: x for x in known["lines"]}, look, energy, "comment", picture, 1.0)
+    if reference and language == "en":
+        # Like _REFERENCE_ENDS, retain the recorded line wrap for the renderer
+        # comparison only. A change to the actual question must still fail.
+        ending = next(effect for effect in layout["scenes"][-1]["effects"] if effect.get("use") == "closing")
+        recorded = "How hot is\nyour water?"
+        if ending["text"].split() != recorded.split():
+            raise Problem("The closing question no longer matches the reference recording.")
+        ending["text"] = recorded
+    board = Board(layout, plan.cues, plan.seconds, look, Path("."), picture)
     return Stage(known, plan, board, look, reel, level, scale)
 
 

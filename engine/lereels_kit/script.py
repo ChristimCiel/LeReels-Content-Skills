@@ -70,12 +70,16 @@ def _jieba():
     return jieba
 
 
+def _for_segmentation(text: str) -> str:
+    """Use the tokenizer's script without shifting offsets or changing the display text."""
+    plain = _converter("t2s").convert(text)
+    return plain if len(plain) == len(text) else text
+
+
 @lru_cache(maxsize=2048)
 def word_spans(text: str) -> tuple[tuple[int, int], ...]:
     """The words of a caption as (first, last + 1) positions. Latin words and figures stay whole."""
-    plain = _converter("t2s").convert(text)
-    if len(plain) != len(text):
-        plain = text
+    plain = _for_segmentation(text)
     spans, at = [], 0
     for m in [*_LATIN.finditer(plain), None]:
         end = m.start() if m else len(plain)
@@ -103,16 +107,38 @@ def common(word: str) -> bool:
     return jieba.dt.FREQ.get(_converter("t2s").convert(word), 0) > 0
 
 
+# Soft preferences only. Punctuation, long pauses, explicit rows and vocabulary
+# boundaries take precedence. Both transcription and script edits use these.
+_PARALLEL = re.compile(r"越.{1,2}?越.|又.{1,2}?又.|既.{1,2}?又.|並不(?:是|會|能)?|並沒有|每個人|不但|而且|不是|而是|如果|就會|才會|才有|才能|就能|以為|覺得|認為")
+_PREDICATES = ("以為", "認為", "覺得", "表示", "發現", "知道", "相信", "記得")
+_RESULT = ("就會", "就能", "就要", "就可以", "才會", "才能", "才有", "才可以", "才開始", "才知道", "並不", "並沒有", "而是", "而且", "但是", "所以", "因為", "反而")
+
+
 def _hangs(before: list[str], after: list[str], tongue: Language) -> float:
-    """What it costs to break between these words: a line should not end with `the`, and `degrees` stays with its figure."""
+    """Cost of a cue boundary between the two stretches of speech."""
+    if not before or not after:
+        return 0.0
+    dangling = before[-1].lower() in tongue.bad_end or tongue.join(before[-2:]).lower() in tongue.bad_end
+    orphan = after[0].lower() in tongue.bad_start or tongue.join(after[:2]).lower() in tongue.bad_start
     cost = 0.0
-    if before and (before[-1].lower() in tongue.bad_end or tongue.join(before[-2:]).lower() in tongue.bad_end):
-        cost += 2.4
-    if tongue.code == "en" and before and re.fullmatch(r"[$€£]?(?!(?:1[5-9]|20)\d\d$)[\d.,]+", before[-1]):  # 3 | steps
+    if tongue.code == "zh":
+        left, right = "".join(before), "".join(after[:MOST])
+        # 為 in 以為 is part of the verb. 才 in 才會 introduces the result.
+        if left.endswith(_PREDICATES):
+            dangling = False
+            cost -= 0.8
+        if right.startswith(_RESULT) or (left.startswith("如果") and right.startswith("就")):
+            orphan = False
+            cost -= 0.9
+        if left.endswith(("越", "又", "既", "才", "不但", "而且")) and not left.endswith(
+            ("人才", "天才", "剛才", "方才", "口才", "超越", "跨越")
+        ):
+            dangling = True
+        if any(m.start() < len(left) < m.end() for m in _PARALLEL.finditer(left + right)):
+            cost += 2.6
+    elif re.fullmatch(r"[$€£]?(?!(?:1[5-9]|20)\d\d$)[\d.,]+", before[-1]):  # 3 | steps
         cost += 3.2
-    if after and (after[0].lower() in tongue.bad_start or tongue.join(after[:2]).lower() in tongue.bad_start):
-        cost += 3.0
-    return cost
+    return cost + (2.4 if dangling else 0.0) + (3.0 if orphan else 0.0)
 
 
 def _density(text: str) -> float:
@@ -143,6 +169,7 @@ def _split_long(text: str) -> list[str]:
         stops.append(len(bare))
     best: dict[int, tuple[float, int]] = {0: (0.0, 0)}
     for k, end in enumerate(stops[1:], 1):
+        after = units(bare[end : stops[min(k + MOST, len(stops) - 1)]])
         for j in range(k - 1, -1, -1):
             start = stops[j]
             part = bare[start:end].strip()
@@ -153,7 +180,7 @@ def _split_long(text: str) -> list[str]:
                 break
             cost = ((size - ENGLISH_TARGET) / 2.2) ** 2 + (6 if size < 2 else 0)
             if end < len(bare):
-                cost += _hangs(units(part), units(bare[end:]), tongue)
+                cost += _hangs(units(part), after, tongue)
             best[end] = min(best.get(end, (float("inf"), 0)), (best[start][0] + cost, start))
     cuts, at = [], len(bare)
     while at:
@@ -206,7 +233,7 @@ def _word_ends(words: list[dict], terms: list[str]) -> set[int]:
     """Positions where a Chinese word ends, so that a caption never breaks a word in two."""
     jieba = _jieba()
     for term in terms:
-        jieba.add_word(term)
+        jieba.add_word(_for_segmentation(term))
     ends, at, run = set(), 0, []
     for i, word in enumerate(words + [{"s": "", "p": ""}]):
         if word["s"] and is_han(word["s"][0]):
@@ -218,7 +245,7 @@ def _word_ends(words: list[dict], terms: list[str]) -> set[int]:
             at = i
         if run:
             start = at - len(run)
-            for piece in jieba.cut("".join(run)):
+            for piece in jieba.cut(_for_segmentation("".join(run))):
                 start += len(piece)
                 ends.add(start)
             run = []
@@ -247,6 +274,12 @@ def _draft_lines(words: list[dict], ends: set[int], tongue: Language) -> list[tu
     def must(i: int) -> bool:
         return bool(words[i]["p"]) or pause[i + 1] > 0.55
 
+    # Limit the look-ahead to this phrase, even if a repeated word after
+    # a comma happens to look like the second half of a construction.
+    following = [n] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        following[i] = i + 1 if must(i) else following[i + 1]
+
     # Even a custom term must wrap when the term itself exceeds the hard limit.
     edge = 0
     for stop in sorted(ends | {n}):
@@ -259,19 +292,29 @@ def _draft_lines(words: list[dict], ends: set[int], tongue: Language) -> list[tu
     places = [0, *stops]
     for k, end in enumerate(stops, 1):
         choice = None
-        for start in reversed(places[:k]):
-            if start not in best or (any(must(i) for i in range(start, end - 1)) and choice):
+        for j in range(k - 1, -1, -1):
+            start = places[j]
+            if start not in best or end > following[start]:
                 break
             long = _density(text(start, end))
             if long > MOST and choice:
                 break
             cost = ((long - ENGLISH_TARGET) / (2.6 if long < ENGLISH_TARGET else 1.8)) ** 2 + (30 * (long - MOST) if long > MOST else 0) + 0.8
-            mark = words[end - 1]["p"]
             cost -= 1.6 if pause[end] > 0.30 else 0.8 if pause[end] > 0.16 else 0.0
             for i in range(start, end - 1):
                 cost += 2.5 if pause[i + 1] > 0.30 else 0.0
-            if not mark and end < n:
-                cost += _hangs([w["t"] for w in words[max(start, end - 2) : end]], [w["t"] for w in words[end : end + 2]], tongue)
+            if not must(end - 1):
+                before = [w["t"] for w in words[start:end]]
+                after = [w["t"] for w in words[end : min(end + MOST, following[end])]]
+                cost += _hangs(before, after, tongue)
+                # A spoken correction after a breath can be a complete short
+                # sentence. Don't force a split after an unfinished thought.
+                if (
+                    tongue.code == "en" and pause[end] > 0.16 and min(len(before), len(after)) >= 2
+                    and after[0].lower().replace("’", "'") in {"that's", "here's"}
+                    and before[-1].lower() not in tongue.bad_end | {"think", "thought", "know", "say", "said", "guess"}
+                ):
+                    cost -= 4.8
             total = best[start][0] + cost
             if choice is None or total < choice[0]:
                 choice = (total, start)
@@ -633,7 +676,14 @@ def two_rows(text: str) -> str:
     """One line for a title as two rows of similar length."""
     if length(text) <= 5.5:
         return text
-    cut = min((b for _, b in word_spans(text)[:-1]), key=lambda b: abs(length(text[:b]) - length(text) / 2), default=0)
+    tongue = spoken_in(text)
+
+    def cost(b: int) -> float:
+        left, right = text[:b].strip(), text[b:].strip()
+        # Prefer an intact phrase when two layouts are similarly balanced.
+        return abs(length(left) - length(right)) / 2 + min(2.0, _hangs(units(left), units(right), tongue))
+
+    cut = min((b for _, b in word_spans(text)[:-1]), key=cost, default=0)
     if not cut and all(is_han(ch) or ch in "？！" for ch in text):  # one long word, such as the name of an office
         cut = len(text) // 2
     return f"{text[:cut].strip()}\n{text[cut:].strip()}" if cut else text

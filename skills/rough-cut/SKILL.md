@@ -5,6 +5,9 @@ description: Rough cut only. Takes the pauses, filler words, retakes and detours
 
 # Rough cut
 
+If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
+Ask before any download, including dependencies on first launch. Skip setup for text-only work.
+
 **Tool**: `${CLAUDE_PLUGIN_ROOT}/engine/lereels`. If the text above did not turn into a real path, use `engine/lereels` two folders above this file.
 
 1. Introduce the cut and caption check in one sentence. Use the requested pace, or natural when delegated. If a preference is needed, ask **How tight?** Tight (almost no pauses) / natural (room to breathe) / relaxed (only the obvious gaps). The first time, add "Can I download about 400 MB of tools?" When they agree, run `lereels setup` (for Mandarin `lereels setup --lang zh`).

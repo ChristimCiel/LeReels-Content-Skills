@@ -5,7 +5,8 @@
 
 <p align="center">
   <b>Turn one take into a captioned Reel.</b><br>
-  Edit English or Mandarin speech with Claude Code, Codex or the local commands.
+  Edit English or Mandarin speech with Claude Code, Codex or the local commands.<br>
+  <sub>Public preview · No social account required.</sub>
 </p>
 
 <p align="center">
@@ -13,15 +14,39 @@
 </p>
 
 <p align="center">
-  <a href="#set-it-up"><img src="docs/images/button-quickstart.svg" height="48" alt="Quickstart"></a><br>
-  <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/archive/refs/heads/main.zip"><b>Download ZIP</b></a> &nbsp;·&nbsp; <sub>Public preview · Try the included coffee lesson without connecting a social account.</sub>
-</p>
-
-<p align="center">
+  <a href="#install-the-plugin"><img src="docs/images/button-quickstart.svg" height="48" alt="Quickstart"></a>&nbsp;
   <a href="examples/coffee/reel.mp4?raw=true"><img src="docs/images/button-demo.svg" height="36" alt="Watch the demo with sound"></a>&nbsp;
   <a href="#examples"><img src="docs/images/button-examples.svg" height="36" alt="View examples"></a>&nbsp;
   <a href="#contribute"><img src="docs/images/button-contribute.svg" height="36" alt="Contribute"></a>
 </p>
+
+## Install the plugin
+
+**Choose one assistant.** Run its line once in your terminal (WSL on Windows). Already installed? [Check or update your plugin](#plugin-help).
+
+**Claude Code** · 2.1.292+ · install tested on 2.1.358
+
+```sh
+claude plugin install lereels --marketplace ChristimCiel/LeReels-Content-Skills
+```
+
+**Codex CLI** · requires `codex plugin` · install tested on 0.172.0-alpha.2
+
+```sh
+codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin add lereels@lereels-content-skills
+```
+
+**Start a new session** with `claude` or `codex` in the folder with your recording. Replace the filename and language in this message.
+
+```text
+Use LeReels to edit my English recording my-take.mp4 into a captioned Reel. Pick the opening and keep my wording. Show me the storyboard and any new text before export.
+```
+
+Start with **one English or Mandarin recording** (MP4, MOV, M4A, MP3 or WAV). For photos, record a voice-over first.
+
+On first use, the assistant asks before downloading tools and speech models (about 400 MB for one language). Once you agree, it handles setup and checks that the language is ready. **No ZIP needed.**
+
+Transcription and rendering run locally. Your AI app may send transcripts, preview frames or attached recordings to its provider. For sensitive material or the coffee exercise, use [manual setup](#set-it-up) and keep files out of chat.
 
 <p align="center">
   <img src="docs/images/demo.gif" width="560" alt="The original coffee lesson on the left and the edited video on the right. A thermometer rises to 92 degrees as the presenter gives the brewing temperature.">
@@ -33,7 +58,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.1.svg" alt="Version 0.5.1"></a>
+  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.2.svg" alt="Version 0.5.2"></a>
   <a href="LICENSE.md"><img src="docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
 </p>
@@ -59,48 +84,13 @@ When the speaker says “92 degrees,” a thermometer rises. Keep that idea, cha
   <a href="docs/images/four-looks.jpg">Four looks</a> &nbsp;·&nbsp; <a href="docs/images/voice-only.jpg">Audio-only storyboard</a> &nbsp;·&nbsp; <a href="examples/coffee/README.md">Inside the edit</a>
 </p>
 
-## Set it up
-
-The local workflow was tested on Linux. On macOS, WSL or with an assistant, try the sample through export before editing personal footage.
-
-Download the code as a ZIP from the green **Code** menu. Unzip the copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
-
-Install `curl` for model downloads. You also need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default.
-
-**Choose one language.** Run the two commands in that row in order. Download sizes exclude dependencies.
-
-| Speech | Install | Check |
-|---|---|---|
-| English · 267 MB | `engine/lereels setup --lang en` | `engine/lereels doctor --lang en` |
-| Mandarin · 241 MB | `engine/lereels setup --lang zh` | `engine/lereels doctor --lang zh` |
-
-If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run the same language check again. When you see `READY` for the chosen language, [try the sample](#render-the-sample) or continue with an assistant.
-
-### Use an AI assistant
-
-Ask your assistant to read [AGENTS.md](AGENTS.md). **Keep recordings and projects outside the installation folders.** Plugin managers may cache the entire source. After setup, use the installed interpreter to copy only the listed plugin files from a clean download into an unused folder. This works with `uv` even without a system `python3`.
-
-```sh
-umask 077
-"${LEREELS_HOME:-$HOME/.lereels}/env/bin/python" -I engine/plugin_copy.py "$HOME/lereels-plugin"
-```
-
-For Claude Code, run `claude --plugin-dir "$HOME/lereels-plugin"`. For Codex, continue in the same terminal, then start a new session.
-
-```sh
-codex plugin marketplace add "$HOME/lereels-plugin" &&
-codex plugin add lereels@lereels-content-skills
-```
-
-Give the assistant the path to an MP4, MOV, M4A, MP3 or WAV file it can read. The first portrait draft keeps the full width of a landscape recording.
-
-> Read AGENTS.md and use reel to edit my-take.mp4. Choose the main point and opening for me. Keep my wording and show me the storyboard and any new text before you render.
+## Use an AI assistant
 
 Your assistant [directs the cut, writes titles and checks captions](skills/captions/references/editorial.md). It listens for one point the recording supports, keeps the qualifications and checks the words against the audio. It edits a copy and groups any remaining questions about meaning into one message. You can answer in plain language.
 
-Choose **Quick** to see a first cut. Choose **Director** to pick the pace, style and one of three openings for the same point. Both pause for your review before export. For subtitles alone, the assistant keeps every passage in order. Start with one English or Mandarin recording. For photos alone, record a voice-over first.
+Choose **Quick** to see a first cut. Choose **Director** to pick the pace, style and one of three openings for the same point. Both pause for your review before export. For subtitles alone, the assistant keeps every passage in order. The first portrait draft keeps the full width of a landscape recording.
 
-**Privacy** · Transcription and rendering run locally. Your AI app may send transcripts, preview frames or attached recordings to its provider. For sensitive material, use the local commands and keep those files out of chat.
+**Keep recordings and projects outside the plugin and source folders.** Plugin managers can copy the entire source into a cache.
 
 <p align="center">
   <a href="AGENTS.md"><img src="docs/images/button-docs.svg" height="36" alt="Read the docs"></a>
@@ -120,14 +110,52 @@ Choose **Quick** to see a first cut. Choose **Director** to pick the pace, style
 
 The engine includes 14 art directions, 37 effects and 31 sounds. Compare [four treatments of the same line](docs/images/four-looks.jpg) or watch the [voice-only edit](examples/coffee/voice-only/reel.mp4?raw=true).
 
+## Plugin help
+
+- **Missing command or skill?** Check `claude plugin list` or `codex plugin list` for an enabled `lereels@lereels-content-skills`. If your CLI lacks the command or flag, update it or use [manual setup](#set-it-up).
+- **Already ran `npx skills add`?** It can copy the skills without the engine. Give your assistant the [recovery guide](skills/reel/references/install.md). It checks for a matching local copy first and asks before downloading the kit outside your project. You can skip the plugin install.
+- **Switching from a local copy?** In Claude Code, stop using `--plugin-dir`. In Codex, check `codex plugin marketplace list --json`. Only if `lereels-content-skills` points to your old local copy, remove that plugin with `codex plugin remove lereels@lereels-content-skills`, then its source with `codex plugin marketplace remove lereels-content-skills`. Run the [install line](#install-the-plugin) once.
+- **Setup stopped?** Ask LeReels to run `doctor` for the recording language. Check disk space, network access and write permission for `~/.lereels`. If a language model is missing, install just that language. If a Python package is broken, back up only the `env` folder before rebuilding it. Keep models and projects in place.
+
 <details>
-<summary><b>Troubleshooting and removal</b></summary>
+<summary><b>Update a GitHub installation or remove the plugin</b></summary>
 
-If setup stops, check free space and connectivity, then rerun the same command. An installed model and working environment can be reused offline. To remove the local tools, disable the plugin in your assistant and move the downloaded folder and the dedicated `~/.lereels` directory to the trash. If you set `LEREELS_HOME`, check that location instead. Back up your projects first, including each hidden `.work` folder.
+Run only the update for your assistant, then open a fresh session.
 
-Use a separate OS account on shared computers. To remove the Codex installation cache, run `codex plugin remove lereels@lereels-content-skills`. Once all jobs stop, check the plugin copy, previous caches and hidden `.lereels-*` folders beside projects. Deleting local publishing records also removes duplicate protection.
+**Claude Code**
+
+```sh
+claude plugin marketplace update lereels-content-skills && claude plugin update lereels@lereels-content-skills
+```
+
+**Codex CLI**
+
+```sh
+codex plugin marketplace upgrade lereels-content-skills && codex plugin add lereels@lereels-content-skills
+```
+
+To uninstall, use `claude plugin uninstall lereels@lereels-content-skills` or `codex plugin remove lereels@lereels-content-skills`. After all jobs stop, back up your projects, including hidden `.work` folders. To remove local tools, move the dedicated `~/.lereels` directory (or your `LEREELS_HOME`) and any downloaded source copy to the trash. Deleting local publishing records also removes duplicate protection.
+
+Use a separate OS account on shared computers. Check old plugin caches and hidden `.lereels-*` folders beside projects for leftover files.
 
 </details>
+
+## Set it up
+
+**Manual setup for the source ZIP.** [Download ZIP](https://github.com/ChristimCiel/LeReels-Content-Skills/archive/refs/heads/main.zip) and unzip it. Open a terminal in the folder with `AGENTS.md`, `engine/` and `skills/`. **All `engine/lereels` commands on this page run from this folder.** If you use the plugin, your assistant runs them for you.
+
+The local workflow was tested on Linux. On macOS or WSL, try the sample through export before editing personal footage. Use WSL on Windows.
+
+Install `curl` for model downloads. You also need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default.
+
+**Choose one language.** Run the two commands in that row in order. Download sizes exclude dependencies.
+
+| Speech | Install | Check |
+|---|---|---|
+| English · 267 MB | `engine/lereels setup --lang en` | `engine/lereels doctor --lang en` |
+| Mandarin · 241 MB | `engine/lereels setup --lang zh` | `engine/lereels doctor --lang zh` |
+
+If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run the same language check again. When you see `READY` for the chosen language, [try the sample](#render-the-sample).
 
 ## Render the sample
 
@@ -143,7 +171,7 @@ You can try the bundled lesson without an AI assistant. The [prepared edit](exam
 **2. Check the words.** Run `engine/lereels proofread coffee.reel --json`. Review the proposed `repairs`, then run `engine/lereels proofread coffee.reel --save-as proof` once. This creates `coffee.reel/proof.txt` and leaves `script.txt` intact. Play the take alongside the copy. Edit only the copy, keeping the IDs of retained lines.
 
 - **English cut** · Trim just “Um” around 5.2 s. Remove the false start “First, dial your kettle” at 9.7 s. Keep the complete instruction starting at 12.0 s.
-- **Mandarin cut** · Even unflagged lines can be wrong. Check 「手沖咖啡」 at 0.7 s, 「調到92度」 at 16.6 s, 「悶蒸」 at 24.7 s and 「注水」 at 26.2 s. For this sample edit, you can cut the introduction and restart from 7.1 s up to the complete first step at 15.0 s. Don't guess the name at 7.1 s.
+- **Mandarin cut** · Even unflagged lines can be wrong. Check 「手沖咖啡」 at 0.7 s, 「調到92度」 at 16.6 s, 「悶蒸」 at 24.7 s and 「注水」 at 26.2 s. For this sample edit, you can cut the introduction and restart from 7.1 s up to the complete first step at 15.0 s. Don't guess the name at 7.1 s. Listen to the question at 44.1 s and keep the question mark with 「都用幾度的水？」.
 
 For another reading, use `engine/lereels proofread coffee.reel --name proof --relisten 001,003 --json` with IDs from your report. Clear only resolved notes. If a `?` note remains on a retained line, ask the speaker before proceeding. Never add `confirmed` to bypass a check.
 
@@ -201,6 +229,8 @@ The comparison shows changed on-screen text. Return to the first cut with `--nam
 
 ## Captions and framing
 
+Read each cue with its neighbors. Keep a comparison or result together when it fits. In the Mandarin lesson, 「很多人以為」 leads into 「水越燙越香」. Check the last question against the audio before approving the closing title.
+
 A cue is one timed line. Aim for **6 English words** per cue, with a maximum of **7**. Use **at most 7 Chinese characters**. Split sooner if the text looks crowded on a phone. Start a new cue at every punctuation break, even in manual edits. Keep `?` and `!` with the preceding words. Preserve marks inside `it's`, `3.5`, `1,200` and `2:30`.
 
 > `Wait, is it bitter? Try again!` → `Wait` → `is it bitter?` → `Try again!`
@@ -250,4 +280,4 @@ Open an issue first. Please use only the bundled example or invented material. K
 
 ## Project details
 
-**Version:** 0.5.1 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
+**Version:** 0.5.2 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)

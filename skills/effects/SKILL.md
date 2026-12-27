@@ -5,6 +5,9 @@ description: Invents effects that belong to one talking-head video only. Looks f
 
 # Invent effects that only this video can have
 
+If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
+Ask before any download, including dependencies on first launch. Skip setup for text-only work.
+
 You have 37 built-in effects. Everybody has seen them.
 
 What makes people stop, watch twice and save a video is **a picture that only this video could have**. Someone talks about an antique pocket watch, and one swings down from the top of the screen. They say "and turn it into something you can wear", the chain falls off, a strap snaps on, and it is a wristwatch. No template has that, because nobody has said those words before.

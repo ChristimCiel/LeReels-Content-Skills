@@ -5,6 +5,9 @@ description: Help a creator share an approved MP4 on Instagram Reels, YouTube or
 
 # Share one finished video
 
+If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
+Ask before any download, including dependencies on first launch. Skip setup for text-only work.
+
 Use the person's language. The [English guide](../../docs/publishing.md) and [Traditional Chinese guide](../../docs/zh-TW/publishing.md) cover the same steps. The engine is `${CLAUDE_PLUGIN_ROOT}/engine/lereels`, or `engine/lereels` from the repository root.
 
 ## 1. Choose the destination

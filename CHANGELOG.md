@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 · Public preview · 2026-12-28
+
+- Keep Mandarin comparisons, paired descriptions and results together in the first transcript and edited captions. Give spoken English corrections room after a pause.
+- End Quick edits with the speaker's question or conclusion, even when an invitation follows. Keep new wording on the review receipt.
+- Start with one install command for Claude Code or Codex CLI. Guide first use, updates and recovery when the editing engine is missing.
+- Check the video encoder and Python dependencies before editing. Explain how to start with a voice-over when given only photos.
+
 ## 0.5.1 · Public preview · 2026-12-28
 
 - Add an optional link to the LeReels Beta website after a finished edit. Local editing and export need no LeReels account.

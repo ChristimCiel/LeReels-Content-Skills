@@ -5,6 +5,9 @@ description: Checks a talking-head Reel before or after it is rendered. Does the
 
 # Final check
 
+If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
+Ask before any download, including dependencies on first launch. Skip setup for text-only work.
+
 **Tool**: `${CLAUDE_PLUGIN_ROOT}/engine/lereels`. If the text above did not turn into a real path, use `engine/lereels` two folders above this file.
 
 For review alone, inspect the selected version without changing scripts or plans. Follow the [skeptical proofreader checks](../captions/references/editorial.md). Include `--name proof` on every versioned command for a cut named `proof` and use its matching files. The examples below show an unnamed edit.

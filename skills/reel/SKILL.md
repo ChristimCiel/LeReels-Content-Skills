@@ -5,9 +5,12 @@ description: Edits a video or a sound recording of someone talking into a finish
 
 # Edit a spoken recording into a vertical video
 
+If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
+Ask before any download, including dependencies on first launch. Skip setup for text-only work.
+
 Start with one sentence in the creator's language explaining what you will handle. Follow the [editorial workflow](../captions/references/editorial.md) in both routes. You direct the cut, write screen text and proofread the captions. Director mode gives the creator more choices.
 
-**Tool**: `${CLAUDE_PLUGIN_ROOT}/engine/lereels`. If the text above did not turn into a real path, use `engine/lereels` two folders above this file. It is called `lereels` below.
+Use the installed plugin. Its root is `${CLAUDE_PLUGIN_ROOT}` when resolved, otherwise go up two directories from the folder containing this file. Read [AGENTS.md](../../AGENTS.md) there. In every command below, replace `lereels` with the quoted absolute path to the plugin's `engine/lereels` (use `sh` before it if the executable bit is missing). Never assume it is on PATH or in the creator's working directory. Resolve media paths from their workspace. Keep recordings and projects outside the plugin.
 
 ## Three principles
 
@@ -17,7 +20,7 @@ Start with one sentence in the creator's language explaining what you will handl
 
 ## Choose the route
 
-Identify one main recording with audible English or Mandarin speech. If there are multiple takes, ask which to use. For stills alone, offer to wait for a voice-over. Never silently discard files. When the language is uncertain, ask the speaker before selecting it manually. If downloads are declined, use only installed tools and models. When the main language is unclear, stop and ask. For unsupported speech, offer to wait for an English or Mandarin voice-over.
+Identify one main recording with audible English or Mandarin speech. If there are multiple takes, ask which to use. For stills alone or unsupported speech, ask for an English or Mandarin voice-over. Never silently discard files. If the language is unclear, ask the speaker before selecting a model. The language of their request may differ from the recording.
 
 - **Quick** for a suggested edit. When the person delegates the choices, use the stated goal or propose a calm edit with one clear takeaway. Complete the permission and script checks. Skip the style questionnaire. Choose one supported opening and use `lereels plan FOLDER --name proof --energy calm --goal remember --hook "your opening"` for the default goal. Omit a call to action for `remember`. Finish the custom effects and show the small storyboard and receipt before offering changes, cancellation or export.
 - **Director** for control over pace, style, opening and individual scenes. Follow the three rounds below.
@@ -30,7 +33,12 @@ Neither route authorizes downloads, sharing, replacement or the final render. As
 
 In Quick, skip the style cards and ask only for missing information and permissions. In Director, show the first card from the [three rounds of questions](references/questions.md): energy, feeling, goal, material. You don't need to look at the video yet.
 
-The first time (`~/.lereels/env` does not exist yet), you need permission to download. In Quick, ask directly. In Director, replace the material question on the first card. Explain that the Python packages and speech models use about 400 MB of downloads and 700 MB of disk space in `~/.lereels`. When they agree, run `lereels setup` for English or `lereels setup --lang zh` for Mandarin (add `--ffmpeg` if the computer has no FFmpeg), then check the recording language with `lereels doctor --lang en` or `lereels doctor --lang zh`. Only proceed when that language is ready.
+Handle setup yourself. A plugin installation does not include speech models.
+
+1. **Check before launching.** Even `doctor` can install Python dependencies on first use or after updates. Check `${LEREELS_HOME:-$HOME/.lereels}` for executable `env/bin/python` and the matching `env/ready-*` marker. Use the launcher's exact checksum and `own-ffmpeg` suffix logic. An old marker or the environment directory alone is insufficient. If readiness is uncertain, ask before running any engine command.
+2. **Ask before downloads.** In Quick ask directly. In Director use the first card's material slot. Explain the missing tools, location and size (a fresh install with one language downloads about 400 MB and uses about 700 MB in `~/.lereels` by default). Mention the private FFmpeg option if needed (25–70 MB). First setup needs `curl` and either `uv` or Python 3.11–3.14 with `venv` and `pip`. Ask separately before installing system tools. Respect network and write restrictions. If declined, use only a ready local environment or stop and explain what is missing.
+3. **Check the recording language every time.** Once safe to launch, run `lereels doctor --lang en` for English or `lereels doctor --lang zh` for Mandarin. If it reports `READY` for the requested language, skip setup. Ignore optional languages.
+4. **Repair only what is missing.** For a missing model, quote the reported size and get permission unless already granted. With approval, run `lereels setup --lang en` or `lereels setup --lang zh` for the same language. Add `--ffmpeg` only if FFmpeg or its H.264 encoder is missing and the private copy was approved. Its download happens on the next launch. For a broken Python package, ask before renaming just the dedicated `env` folder to an unused backup name and downloading a replacement. Keep models and projects intact. Repeat the language check after any repair. Stop unless it reports `READY` for the requested language.
 
 For landscape video, keep the full frame in the first plan. Inspect both edges and any small text at phone size. Ask before switching to a closer crop. Use a separate variant and review it again.
 
