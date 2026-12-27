@@ -17,7 +17,7 @@ from lereels_kit import cli, publish
 ROOT = Path(__file__).resolve().parents[2]
 TOKEN = "temporary-test-token"
 LINK = "https://media.example.org/clip.mp4?sig=example"
-VIDEO = ["Title", r"Line 1\nLine 2", "", "no", "yes"]
+VIDEO = ["Title", "/end", r"Line 1\nLine 2", "/end", "", "no", "yes"]
 
 
 class Publishing(unittest.TestCase):
@@ -70,7 +70,8 @@ class Publishing(unittest.TestCase):
         self.no_send()
 
     def test_rehearse_all_choices_without_secrets_or_side_effects(self):
-        for platform, replies in [("youtube", VIDEO), ("threads", ["Draft", "yes"]), ("instagram", ["", "no", "no"])]:
+        for platform, replies in [("youtube", VIDEO), ("threads", ["Draft", "/end", "yes"]),
+                                  ("instagram", ["/end", "no", "no"])]:
             self.input.side_effect = replies
             self.assertEqual(self.command(platform, "--rehearse"), 0)
         self.assertIn("Visibility: private", self.out.getvalue())
@@ -122,11 +123,11 @@ class Publishing(unittest.TestCase):
 
     def test_private_post_text_and_invalid_links_are_rejected(self):
         for text in [LINK, "Bearer " + TOKEN, "a\x1b[2J", "ya29." + "x" * 18]:
-            self.input.return_value = text
+            self.input.side_effect = ["Draft", text, "/end", "no"]
             self.assertEqual(self.command("threads", "--live"), 2)
         self.hidden.assert_not_called()
         self.hidden.return_value = "http://localhost/private"
-        self.input.side_effect = ["Hi", "no"]
+        self.input.side_effect = ["Hi", "/end", "no"]
         self.assertEqual(self.command("threads", "--live"), 2)
         self.meta.assert_not_called()
         self.no_send()
@@ -143,7 +144,7 @@ class Publishing(unittest.TestCase):
 
     def test_different_bytes_stop_before_meta_write(self):
         self.hidden.side_effect = [LINK, TOKEN]
-        self.input.side_effect = ["Caption", "yes", "yes", "PUBLISH 000042"]
+        self.input.side_effect = ["Caption", "/end", "yes", "yes", "PUBLISH 000042"]
         self.verify.side_effect = publish.Problem("File differs.")
         self.assertEqual(self.command("threads", "--live"), 2)
         self.verify.assert_called_once_with(LINK, self.path.stat().st_size, publish._digest(self.path))
@@ -152,32 +153,86 @@ class Publishing(unittest.TestCase):
     def test_one_meta_post_per_confirmation(self):
         for platform, settings in [("instagram", ["yes", "no"]), ("threads", ["yes"])]:
             self.hidden.side_effect = [LINK, TOKEN]
-            self.input.side_effect = ["Nice", *settings, "yes", "PUBLISH 000042"]
+            self.input.side_effect = ["Nice", "no", "yes", "/end", *settings, "yes", "PUBLISH 000042"]
             self.assertEqual(self.command(platform, "--live"), 0)
-            self.post.assert_called_once_with(platform, TOKEN, "123", LINK, caption="Nice",
+            self.post.assert_called_once_with(platform, TOKEN, "123", LINK, caption="Nice\nno\nyes",
                                               share_to_feed=platform == "instagram", made_with_ai=platform == "threads")
             self.post.reset_mock()
         self.upload.assert_not_called()
+
+    def test_unterminated_post_text_never_reaches_settings_or_credentials(self):
+        self.input.side_effect = REAL_INPUT
+        with patch.object(publish, "_choice") as choice, patch.object(publish, "_review") as review:
+            for platform, text in [
+                ("instagram", "活動公告\n是\n否\n"),
+                ("threads", "Draft\nyes\n"),
+                ("threads", "/paste\nDraft\n\nno\n"),
+                ("youtube", "Title\nDescription\npublic\nyes\nno\n"),
+                ("youtube", "Title\nExtra title line\n/end\n/end\npublic\nyes\nno\n"),
+                ("youtube", "Title\n/end\nDescription\n公開\n否\n是\n"),
+            ]:
+                for args in [("--rehearse", "--lang", "zh"), ("--rehearse",), ("--live",)]:
+                    with self.subTest(platform=platform, args=args), patch("sys.stdin", io.StringIO(text)):
+                        self.assertEqual(self.command(platform, *args), 2)
+            choice.assert_not_called()
+            review.assert_not_called()
+        self.assertIn("未讀到 /end", self.out.getvalue())
+        self.assertIn("Missing /end", self.out.getvalue())
+        self.assertNotIn("活動公告", self.out.getvalue())
+        self.hidden.assert_not_called()
+        self.meta.assert_not_called()
+        self.channel.assert_not_called()
+        self.no_send()
+
+    def test_choice_like_lines_stay_in_text_until_end(self):
+        for platform, text, settings, expected in [
+            ("instagram", "活動公告\n是\n否", ["否", "是"], dict(share_to_feed=False, made_with_ai=True)),
+            ("threads", "News\n\nyes", ["no"], dict(share_to_feed=False, made_with_ai=False)),
+            ("youtube", "Details\npublic\nno\nyes", ["", "yes", "no"],
+             dict(title="Title", visibility="private", made_for_kids=True, synthetic=False)),
+        ]:
+            title = ["Title", "/end"] if platform == "youtube" else []
+            expected["description" if title else "caption"] = text
+            for lang in ("zh", "en"):
+                for prefix in ([], ["/paste"]):
+                    with self.subTest(platform=platform, lang=lang, prefix=prefix), patch.object(publish, "_review") as review:
+                        self.input.side_effect = [*title, *prefix, *text.split("\n"), "/end", *settings]
+                        self.assertEqual(self.command(platform, "--rehearse", "--lang", lang), 0)
+                        self.assertEqual(review.call_args.args[3], expected)
+        self.hidden.assert_not_called()
+        self.no_send()
+
+    def test_rehearsal_cancellation_is_offline_in_both_languages(self):
+        with patch.object(publish, "_review") as review:
+            for lang, notice in [("zh", "已取消演練。未登入"), ("en", "Rehearsal cancelled. Nothing sent")]:
+                for answers in [["Draft", KeyboardInterrupt], ["/paste", "Draft", KeyboardInterrupt],
+                                ["Draft", "/end", "取消"], ["Draft", "/end", EOFError]]:
+                    with self.subTest(lang=lang, answers=answers):
+                        self.input.side_effect = answers
+                        begin = self.out.tell()
+                        self.assertEqual(self.command("instagram", "--rehearse", "--lang", lang), 1)
+                        self.assertIn(notice, self.out.getvalue()[begin:])
+            review.assert_not_called()
+        self.hidden.assert_not_called()
+        self.no_send()
 
     def test_multiline_text_weighted_emoji_and_cancelled_permission(self):
         self.input.side_effect = ["/paste", "旅途", "", "Coffee ☕", "/end", "是"]
         self.assertEqual(self.command("threads", "--rehearse"), 0)
         self.assertIn("旅途\n\nCoffee ☕", self.out.getvalue())
-        self.input.side_effect = ["Paste", "accidental second line", "no"]
-        self.assertEqual(self.command("threads", "--rehearse"), 2)
         for caption, code in [("水" * 496 + "📷", 0), ("水" * 497 + "📷", 2),
                               ("🌏" * 125, 0), ("👩‍💻" * 46, 2), ("a" * 498 + "☕️", 2)]:
-            self.input.side_effect = [caption, "no"]
+            self.input.side_effect = [caption, "/end", "no"]
             self.assertEqual(self.command("threads", "--rehearse"), code)
         self.hidden.side_effect = [LINK, TOKEN]
-        self.input.side_effect = ["Hi", "否", "yes", ""]
+        self.input.side_effect = ["Hi", "/end", "否", "yes", ""]
         self.assertEqual(self.command("threads", "--live"), 1)
         self.verify.assert_not_called()
         self.no_send()
 
     def test_two_successes_then_unknown_reconcile_only_one_destination(self):
         def send(platform):
-            settings = {"youtube": VIDEO, "instagram": ["Hi", "no", "no"], "threads": ["Hi", "no"]}
+            settings = {"youtube": VIDEO, "instagram": ["Hi", "/end", "no", "no"], "threads": ["Hi", "/end", "no"]}
             self.input.side_effect = settings[platform] + ["yes", "PUBLISH 000042"]
             self.hidden.side_effect = [TOKEN] if platform == "youtube" else [LINK, TOKEN]
             return self.command(platform, "--live")
@@ -266,8 +321,8 @@ class Publishing(unittest.TestCase):
         self.input.assert_not_called()
         self.assertEqual(self.command("threads", "--require-ready", "--live"), 2)
         self.inspect.return_value = "29 s"
-        for key, settings in [("youtube", ["課程", "", "", "否", "是"]),
-                              ("instagram", ["咖啡", "否", "是"]), ("threads", ["☕️", "否"])]:
+        for key, settings in [("youtube", ["課程", "/end", "", "/end", "", "否", "是"]),
+                              ("instagram", ["咖啡", "/end", "否", "是"]), ("threads", ["☕️", "/end", "否"])]:
             self.assertEqual(self.command(key, "--lang", "zh", file=False), 0)
             self.input.side_effect = settings
             self.assertEqual(self.command(key, "--require-ready", "--rehearse", "--lang", "zh"), 0)
@@ -285,4 +340,5 @@ class Publishing(unittest.TestCase):
         self.assertIsNone(guard.search(b"See the authorization guide for the token type."))
 
 
+REAL_INPUT = input
 REAL_TERMINAL = publish._terminal

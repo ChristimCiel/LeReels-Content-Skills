@@ -32,7 +32,7 @@ engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 
 Omit the file for setup help. Use `--rehearse` to review copy and settings offline without credentials, uploads or saved drafts. Add `--lang zh` for Traditional Chinese guidance during offline setup, checks and rehearsal. Account checks, live submission and recovery use English.
 
-- For captions, post text and descriptions, enter `/paste` on its own line, paste plain text, then type `/end` on a separate line. For single-line input, type `\n` to insert a line break. Keep the YouTube title on one line.
+- Finish **each** text field with `/end` on a line by itself. A line containing only `/end` is reserved. Paste a multiline post directly or start with `/paste`. A one-line caption or description can use `\n` for line breaks. For YouTube, end the one-line title with a separate `/end`, then enter the description and another `/end`. To skip optional text, enter `/end` immediately. Answer settings only when prompted.
 - For Threads, the local estimate counts emoji and some symbols by UTF-8 bytes. Shorten the post if this conservative estimate exceeds 500.
 - A local pass covers common issues in MP4s with one video and one audio track. Platform acceptance is separate. **PREPARE COPY** means the file needs work before API use. A normal check or rehearsal can still exit 0. Add `--require-ready` to either to stop with exit 3 before any rehearsal questions if a copy is required.
 

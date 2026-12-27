@@ -11,12 +11,14 @@ from types import SimpleNamespace
 from unittest import mock
 
 import cv2
+import test_project
 
-from lereels_kit import cli, effects, project, receipt, render, sample
+from lereels_kit import cli, effects, project, receipt, render, sample, script
 from lereels_kit.board import Board, review, spoken_words
+from lereels_kit.languages import CHINESE, ENGLISH
 from lereels_kit.looks import DIRECTIONS, draw_look
 from lereels_kit.stage import Stage
-from lereels_kit.text import amounts, called, han_names, names, ordinary, places
+from lereels_kit.text import amounts, called, han_names, names, ordinary, places, units
 
 
 def shown_with(stage, effect, scene=2):
@@ -151,6 +153,56 @@ class Receipt(unittest.TestCase):
         recording = receipt.Recording({"words": words}, lines, sample.stage("bold", language="zh").board.tongue)
         self.assertTrue(recording.find("你平常\n都用幾度的水？").said)
         self.assertFalse(recording.find(phrase).said)
+
+    def test_split_question_ends_at_the_mark_even_after_a_glue_word(self):
+        for tongue, first, last, following, mark in (
+            (ENGLISH, "You", "trust it", "Try again", "?"),
+            (CHINESE, "真的", "有效", "明天再試", "？"),
+        ):
+            phrase = tongue.join([first, last])
+            end = len(units(phrase))
+            words = [{"t": t, "a": k * 0.2, "b": (k + 1) * 0.2, "p": ""} for k, t in enumerate(units(phrase) + units(following))]
+            spans = [{"id": "001", "from": 0, "to": end}, {"id": "002", "from": end, "to": len(words)}]
+            take = {"words": words, "notes": [], "lines": spans}
+            for heard, caption in (("", ""), (mark, mark), ("", mark), (mark, "")):
+                with self.subTest(phrase=phrase, heard=heard, caption=caption):
+                    words[end - 1]["p"] = heard
+                    lines, _ = script.read(f"001 | {first}\n001 | {last}{caption}\n002 | {following}", take)
+                    recording = receipt.Recording(take, lines, tongue)
+                    self.assertEqual(recording.find(f"*{first}\n{last}{mark}*\n").said, bool(heard or caption))
+                    self.assertEqual(recording.find(phrase).said, not (heard or caption))
+                    self.assertTrue(recording.find(following).said)
+                    corrections = [f"{last}{heard} → {last}{caption}"] if heard != caption else []
+                    self.assertEqual(receipt.corrected(lines, take), corrections)
+
+    def test_both_forms_reach_review_in_either_order(self):
+        def check(fixture, effects, expected):
+            scene = {"lines": "001", "shot": "none", "effects": effects}
+            (fixture.folder / "board.json").write_text(json.dumps({"free": True, "scenes": [scene]}), "utf-8")
+            code, text = fixture.lereels("check", "--json")
+            report = json.loads(text)
+            status = (3, "needs_review") if any(kind == "new" for _, kind in expected) else (0, "pass")
+            self.assertEqual((code, report["status"]), status, text)
+            self.assertEqual([(x["text"], x["kind"]) for x in report["receipt"]], expected)
+
+        for said, new in (("有效？", "有效"), ("It works", "It works?")):
+            fixture = test_project.Several()
+            self.addCleanup(fixture.doCleanups)
+            with mock.patch("talk.TALK", [(said, 1.0)]):
+                fixture.setUp()
+            self.assertEqual(fixture.lereels("plan", "--captions", "--look", "bold")[0], 0)
+
+            check(fixture, [{"use": "slam", "text": said}, {"use": "slam", "text": f"*{said}*"}], [(said, "said")])
+            pair = [(said, "said"), (new, "new")]
+            for expected in (pair, pair[::-1]):
+                with self.subTest(expected=expected):
+                    texts = [t for t, _ in expected]
+                    check(fixture, [{"use": "slam", "text": t} for t in texts], expected)
+                    check(fixture, [{"use": "swap", "wrong": texts[0], "right": texts[1]}], expected)
+                    check(fixture, [{"use": "words", "lines": texts}], [(new, "new")])  # the original caption needs no second entry
+            with mock.patch("lereels_kit.render.video") as video:
+                self.assertEqual(fixture.lereels("render", "--strict")[0], 3)
+                video.assert_not_called()
 
     def test_a_lost_not_turns_a_sentence_around(self):
         words, t = [], 0.0

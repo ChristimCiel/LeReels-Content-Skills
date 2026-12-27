@@ -18,7 +18,7 @@ from . import Problem, __version__
 STEPS = """\
 usage: engine/lereels <command>
 
-  doctor                      is everything installed?
+  doctor [--lang en|zh]       check tools and the recording's language before editing
   setup [--lang en|zh] [--ffmpeg]
                               download the speech models for English (267 MB) or Mandarin (241 MB), and FFmpeg if asked
 
@@ -85,7 +85,7 @@ def _tell(review, plan) -> None:
         print(f"OK: {plan.seconds:.1f} s of video from {whole:.1f} s of recording, {len(plan.cues)} captions. Verify readability in playback.")
 
 
-def _doctor() -> int:
+def _doctor(language: str | None = None) -> int:
     from . import listen, media
 
     fine = True
@@ -98,15 +98,18 @@ def _doctor() -> int:
     except Problem as problem:
         fine = False
         print(f"MISSING  {problem}")
-    ready = [code for code in listen.PAIRS if not listen.missing_models(code)]
-    for code in listen.PAIRS:
-        size, name = listen.megabytes(listen.missing_models(code)), listen.SPOKEN[code]
+    missing = {code: listen.missing_models(code) for code in listen.PAIRS}
+    ready = [code for code, models in missing.items() if not models]
+    for code, models in missing.items():
+        size, name = listen.megabytes(models), listen.SPOKEN[code]
         if not size:
             print(f"ok       speech models for {name}")
         else:
-            print(f"{'-      ' if ready else 'MISSING'}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx): `engine/lereels setup --lang {code}`")
-    fine = fine and bool(ready)
-    print("READY" if fine else "Ask the person before installing anything, and tell them the size.")
+            label = "MISSING" if not ready or language == code else "optional"
+            print(f"{label}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx): `engine/lereels setup --lang {code}`")
+    fine = fine and (language in ready if language else bool(ready))
+    available = ", ".join(listen.SPOKEN[code] for code in ready)
+    print(f"READY for {available}" if fine else "Ask the person before installing anything, and tell them the size.")
     return 0 if fine else 1
 
 
@@ -546,7 +549,8 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(prog="lereels", usage=STEPS.partition("usage: ")[2], add_help=True)
     commands = parser.add_subparsers(dest="command")
-    for name in ("doctor", "sounds", "selftest"):
+    commands.add_parser("doctor").add_argument("--lang", choices=list(PAIRS), help="Require the models for this language.")
+    for name in ("sounds", "selftest"):
         commands.add_parser(name)
     fetch = commands.add_parser("setup")
     fetch.add_argument("--lang", choices=list(PAIRS), default="en")
@@ -608,7 +612,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         return {
-            "doctor": _doctor,
+            "doctor": lambda: _doctor(args.lang),
             "sounds": _sounds,
             "selftest": _selftest,
             "setup": lambda: _setup(args.lang, args.ffmpeg),

@@ -319,6 +319,15 @@ def _second_opinion_english(heard: list[dict], other: str) -> list[dict]:
     mine, theirs = _english_tokens([u["s"] for u in heard]), _english_tokens(other.split())
     notes = []
     for kind, i0, i1, j0, j1 in SequenceMatcher(None, [t[0] for t in mine], [t[0] for t in theirs], autojunk=False).get_opcodes():
+        # Matching normalised tokens can hide a repeated suffix in the actual
+        # caption. Flag only what would reach the screen, never rewrite a name.
+        if kind == "equal" or i1 - i0 == j1 - j0 == 1:
+            for (_, start, end, written), (_, _, _, alt) in zip(mine[i0:i1], theirs[j0:j1]):
+                word, shorter = written.casefold(), alt.casefold()
+                suffix = word[len(shorter):]
+                if (len(shorter) >= 3 and shorter.isalpha() and len(suffix) >= 2
+                        and word.startswith(shorter) and shorter.endswith(suffix)):
+                    notes.append({"from": start, "to": end, "alt": alt, "number": False, "added": False})
         if kind == "equal" or not mine:
             continue
         said, alt = [t[0] for t in mine[i0:i1]], [t[0] for t in theirs[j0:j1]]

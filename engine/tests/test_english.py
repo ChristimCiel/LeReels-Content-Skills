@@ -142,6 +142,14 @@ class SecondListening(unittest.TestCase):
         self.assertEqual(self.notes("pour the water", "poor the water"), [("poor", False)])
         self.assertEqual(self.notes("use 15 grams", "use fifty grams"), [("50", True)])
 
+    def test_repeated_endings_in_the_visible_caption_are_flagged(self):
+        for word, suggestion in [("turnurn", "turn"), ("rightright", "right"), ("putut", "put")]:
+            with self.subTest(word=word):
+                self.assertEqual(self.notes("please " + word, "please " + suggestion), [(suggestion, False)])
+                self.assertEqual(self.notes(word, word), [])
+        self.assertEqual(self.notes("window", "wind"), [])
+        self.assertEqual(self.notes("500500", "500"), [("500", True)])
+
     def test_figures_are_written_the_way_captions_show_them(self):
         def shown(text):
             words = [{"s": w.rstrip(",."), "p": w[len(w.rstrip(",.")) :], "a": 0.2 * k} for k, w in enumerate(text.split())]

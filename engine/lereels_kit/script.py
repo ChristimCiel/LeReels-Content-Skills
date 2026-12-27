@@ -484,11 +484,41 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
     if group.heard:
         for line in group.lines:
             line.span = (group.heard[0], group.heard[-1] + 1)
-    if any(_confirmed(line) for line in group.lines):
+
+    # A note belongs to one written row, including its automatic wraps. Keep the
+    # shared alignment, but check each stretch on either side of a confirmed row.
+    confirmed = {line.row for line in group.lines if _confirmed(line)}
+    if not confirmed:
+        _check(group, group.pairs, words, notes, terms, review)
         return
-    name, audible = group.name, []
+    start = 0
+    for at, (_, j) in enumerate(group.pairs):
+        if j is None:  # an omitted word at a boundary still needs checking
+            continue
+        k, _ = group.fresh[j]
+        if group.lines[k].row in confirmed:
+            if start < at:
+                _check(group, group.pairs[start:at], words, notes, terms, review)
+            start = at + 1
+    if start < len(group.pairs):
+        _check(group, group.pairs[start:], words, notes, terms, review)
+
+
+def _check(
+    group: _Group, pairs: list[tuple[int | None, int | None]], words: list[dict], notes: list[dict], terms: set[str], review: Review
+) -> None:
+    """Compare unconfirmed caption units with just their part of the recording."""
+    fresh = [group.fresh[j] for _, j in pairs if j is not None]
+    if not fresh:  # only omissions inside a confirmed stretch
+        return
+    name = group.name
+    if len(fresh) < len(group.fresh):
+        first, last = group.lines[fresh[0][0]].row, group.lines[fresh[-1][0]].row
+        name += f" (script line {first})" if first == last else f" (script lines {first}-{last})"
+    heard = [i for i, _ in pairs if i is not None]
+    audible: list[int] = []
     hidden: list[int] = []
-    for i, j in [*group.pairs, (None, -1)]:
+    for i, j in [*pairs, (None, None)]:
         if i is not None and j is None:
             hidden.append(i)
             continue
@@ -497,9 +527,9 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
         hidden = []
         if i is not None:
             audible.append(i)
-    whole, before = joined([words[i]["t"] for i in group.heard]), joined([words[i]["t"] for i in sorted(audible)])
-    after = joined([u for _, u in group.fresh])
-    others = [n for n in notes if n["from"] in group.heard]
+    whole, before = joined([words[i]["t"] for i in heard]), joined([words[i]["t"] for i in sorted(audible)])
+    after = joined([u for _, u in fresh])
+    others = [n for n in notes if n["from"] in heard]
     # A number may be written another way or dropped with a cut, but it may not turn into another number.
     new_numbers = [n for n in numbers(after) if n not in numbers(whole)]
     if new_numbers:
@@ -517,15 +547,15 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
         review.stop.append(
             f"{name}: a word such as {'not or never' if english else '不 or 沒'} was added or removed, which turns the meaning around. If that is right, write `confirmed` in the note column."
         )
-    changed = [(words[i]["t"], group.fresh[j][1]) for i, j in group.pairs if i is not None and j is not None]
+    changed = [(words[i]["t"], group.fresh[j][1]) for i, j in pairs if i is not None and j is not None]
     changed = [(a, b) for a, b in changed if a.lower() != b.lower()]
-    added = [group.fresh[j][1] for i, j in group.pairs if i is None]
+    added = [group.fresh[j][1] for i, j in pairs if i is None]
     counts = (lambda u: not re.search(r"\d", u)) if english else (lambda u: is_han(u[0]))  # noqa: E731
     backed = " ".join(o["alt"] for o in others).lower()
     backed_by = set(units(backed)) if english else backed
     strange = [f"{a}→{b}" for a, b in changed if counts(a) and counts(b) and likeness(a, b) < (0.5 if english else 0.3) and b.lower() not in backed_by]
     plain_added = [u for u in added if counts(u) and u.lower() not in backed_by]
-    unheard, spoken = len(strange) + len(plain_added), max(1, sum(bool(counts(u)) for _, u in group.fresh))
+    unheard, spoken = len(strange) + len(plain_added), max(1, sum(bool(counts(u)) for _, u in fresh))
     if len(plain_added) >= (3 if english else 4):
         review.stop.append(f"{name}: “{joined(plain_added)}” was not said")
     elif unheard >= (2 if english else 3) and unheard >= 0.4 * spoken:

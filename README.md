@@ -55,16 +55,16 @@ When the speaker says “92 degrees,” a thermometer rises. Keep that idea, cha
 
 Download the code as a ZIP from the green **Code** menu. Unzip the copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
 
-**Choose your language** · For Mandarin, run `engine/lereels setup --lang zh` and `engine/lereels doctor`. Ask the assistant to try Quick with `docs/zh-TW/take.mp4`, verify the transcript line by line and show a storyboard. You can skip the English example below.
+**Choose your language** · For Mandarin, run `engine/lereels setup --lang zh` and `engine/lereels doctor --lang zh`. Ask the assistant to try Quick with `docs/zh-TW/take.mp4`, verify the transcript line by line and show a storyboard. You can skip the English example below.
 
 You need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default. Allow about 267 MB for English or 241 MB for Mandarin, plus dependencies.
 
 ```sh
 engine/lereels setup --lang en
-engine/lereels doctor
+engine/lereels doctor --lang en
 ```
 
-If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run `engine/lereels doctor` again and check for `READY` and the model for your language.
+If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run the same language check again. Wait for `READY` with the language of your recording.
 
 ### Use an AI assistant
 
@@ -168,6 +168,8 @@ Share through the platform app without any API setup. Or ask for three drafts, r
 ```sh
 engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 ```
+
+Finish each text field with `/end` on a separate line. For YouTube, enter a one-line title, then `/end`. Enter the description next or type `/end` again to skip it.
 
 With the optional API workflow, YouTube accepts your local file. Instagram and Threads need a direct HTTPS video link that Meta can read. Keep credentials in your private terminal. Confirm each post separately. After approval, the tool downloads and checks the linked MP4 before Meta fetches it independently. If interrupted, check local records with `--status` and verify the account before retrying.
 

@@ -131,6 +131,24 @@ class ReviewFlow(unittest.TestCase):
         self.assertEqual(code, 0, message)
         self.assertIn("004-006 changed", message)
 
+    def test_compare_shows_caption_only_replacement_with_no_effects(self):
+        self.assertEqual(self.call("plan", "--captions")[0], 0)
+        self.assertEqual(self.call("variant", "--name", "edited")[0], 0)
+        target = self.folder / "edited.txt"
+        target.write_text(target.read_text("utf-8").replace("豆子", "荳子"), "utf-8")
+        code, message = self.call("compare", "--name", "edited")
+        self.assertEqual(code, 0)
+        self.assertIn("Caption 003: ['不是豆子的問題'] -> ['不是荳子的問題']", message)
+
+    def test_updated_receipt_invalidates_an_earlier_review_of_identical_files(self):
+        self.call("plan", "--energy", "calm")
+        self.change_title("醫生推薦")
+        with mock.patch("lereels_kit.review.account", return_value=([], [])):
+            previous = json.loads(self.call("check", "--json")[1])
+        latest = self.status(3, "needs_review", "--reviewed", previous["revision"])
+        self.assertNotEqual(previous["revision"], latest["revision"])
+        self.assertFalse(latest["reviewed"])
+
     def test_failed_receipt_does_not_replace_a_good_preview(self):
         self.call("plan", "--energy", "calm")
         self.change_title("測試")

@@ -294,11 +294,14 @@ def _illustrate(scenes: list[dict], cues: list[Cue], groups: list[tuple[int, int
             scene["effects"].append({"use": "push" if picture else "wave"})
 
 
+_COMPARATIVE = re.compile(r"\bthe (?:[a-z]+er|more|less)$", re.I)
+
+
 def _quick_hook(cues: list[Cue], ends: set[int] | None) -> str:
     """A pause can bisect a paired comparison, e.g. 'the faster / the better'."""
-    line = _hook(cues, ends)
+    line = _hook(cues, ends, quick=True)
     plain = " ".join(line.replace("*", "").split())
-    if not re.search(r"\bthe (?:[a-z]+er|more|less)$", plain, re.I):
+    if not _COMPARATIVE.search(plain):
         return line
     opening = " ".join(c.text.replace("*", "") for c in cues[:6])
     pair = re.match(re.escape(plain) + r" the (?:[a-z]+er|more|less)\b", opening, re.I)
@@ -523,7 +526,7 @@ def _unseen(part: list[Cue], wishes: list[dict], word: str, scenes: list[dict], 
     return out
 
 
-def _hook(cues: list[Cue], ends: set[int] | None = None) -> str:
+def _hook(cues: list[Cue], ends: set[int] | None = None, *, quick: bool = False) -> str:
     """A first line for the first screen: the sharpest question of the opening third, or the first words."""
     if not cues:
         return ""
@@ -550,6 +553,14 @@ def _hook(cues: list[Cue], ends: set[int] | None = None) -> str:
         while b + 1 < len(text) and b not in (ends or ()) and length(tongue.join(text[: b + 2])) <= 18:
             b += 1
         line = tongue.join(text[: b + 1])
+        if quick and tongue.code == "en" and b + 1 < len(text) and b not in (ends or ()) and not _COMPARATIVE.search(line):
+            # The length limit can strand a phrase like "look for the". Keep the earlier spoken breaks.
+            for end in range(b, -1, -1):
+                if text[end].rsplit(" ", 1)[-1].lower() not in tongue.bad_end:
+                    if end < b and end < 3:
+                        return hook_rows("\n".join(text[: end + 1]))
+                    line = tongue.join(text[: end + 1])
+                    break
     if not line:  # no question: whole captions only, because a sentence that breaks off looks like a mistake
         long = [k for k in range(min(early + 1, len(text))) if length(text[k]) >= 4]
         point = next((k for k in long if "*" in cues[k].text), None)

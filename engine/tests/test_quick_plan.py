@@ -8,7 +8,7 @@ from pathlib import Path
 from lereels_kit import sample
 from lereels_kit.board import Board, dump, review, spoken_words
 from lereels_kit.cut import Cue
-from lereels_kit.plan import quick_board
+from lereels_kit.plan import openings, quick_board, sentence_ends
 from lereels_kit.stage import Stage
 from lereels_kit.text import units
 
@@ -58,6 +58,15 @@ class QuickPlan(unittest.TestCase):
             accent = next(e for s in raw["scenes"] for e in s["effects"] if "made" in e)
             self.assertTrue(any("voice" in layer for layer in accent["layers"]))
             self.assertGreater(len({layer["at"] for layer in accent["layers"] if "rect" in layer}), 1)
+
+    def test_title_budget_does_not_leave_the_start_of_the_next_phrase(self):
+        cues, words, ids = short(["A blue sky", "above the hills", "look for the", "smallest house", "The light", "is still on"])
+        words[0]["p"], words[1]["p"], words[2]["p"] = "", ",", ""
+        board = quick_board(cues, words, ids, sample.scene().look, "calm", "remember", True, 1.0)
+        title = board["scenes"][0]["effects"][0]["text"]
+        suggestion = openings(cues, sentence_ends(cues, words, ids))[0]
+        self.assertEqual(title.replace("*", ""), "A blue sky\nabove the hills")
+        self.assertEqual(suggestion, title.replace("*", ""))
 
     def test_comparison_survives_a_pause_and_explicit_hook_still_wins(self):
         rows = ["Most people think", "the hotter", "the better", "that is wrong", "too hot", "it turns bitter", "try again"]

@@ -123,28 +123,40 @@ def _choice(prompt, choices, default=None):
         reply = {"是": "yes", "否": "no", "私人": "private", "公開": "public", "不公開": "unlisted"}.get(reply, reply)
         if reply in choices:
             return reply
-        raise Problem("Choose " + " / ".join(choices) + ". For multiline text use /paste. Nothing submitted.")
+        raise Problem("Choose " + " / ".join(choices) + ". Nothing submitted.")
 
 
 def _yes(prompt):
     return _choice(prompt + " [yes/no]", ("yes", "no")) == "yes"
 
 
-def _text(prompt, multiline=False):
-    text = input(prompt + " > ").strip()
-    if multiline and text == "/paste":
-        print("Paste plain text. Finish with /end on its own line. Ctrl+C cancels.")
-        lines = []
-        while True:
+def _text(prompt, *, zh=False, title=False):
+    # A pasted line like "yes" is indistinguishable from a setting until
+    # the creator explicitly ends the text field, even for one-line input.
+    lines = []
+    try:
+        line = input(prompt + " > ")
+        paste = not title and line.strip() == "/paste"
+        if paste:
             line = input()
-            if line == "/end":
-                break
+        while line != "/end":
+            if title and lines:
+                raise Problem("影片標題限一行，下一行請輸入 /end。" if zh
+                              else "Keep the title on one line, followed by /end on the next line.")
             lines.append(line)
             if len(lines) > 5001:
-                raise Problem("Too many lines.")
-        text = "\n".join(lines)
-    elif multiline:
-        text = text.replace("\\n", "\n")
+                raise Problem("文字行數過多。" if zh else "Too many lines.")
+            line = input()
+    except EOFError:
+        raise Problem("未讀到 /end。請重新執行，並在每欄文字後另起一行輸入 /end。" if zh
+                      else "Missing /end. Start again and finish each text field with /end on its own line.") from None
+    text = "\n".join(lines)
+    if not paste and len(lines) == 1:
+        text = text.strip()
+        if not title:
+            text = text.replace("\\n", "\n")
+    if title and (not text or "\n" in text):
+        raise Problem("請輸入一行影片標題。" if zh else "Enter a one-line title.")
     if re.search(r"[\x00-\x09\x0b-\x1f\x7f-\x9f\ud800-\udfff\u202a-\u202e\u2066-\u2069]", text):
         raise Problem("Remove hidden control characters from the post.")
     if re.search(r"(?i)(?:\b(?:bearer\s+|access_token=|refresh_token=|client_secret=)|"
@@ -156,33 +168,26 @@ def _text(prompt, multiline=False):
 
 def _settings(platform, zh=False):
     if zh:
-        print("勿填入憑證或私人連結。多行文字請先輸入 /paste，貼完後另起一行輸入 /end。")
-        if platform == "youtube":
-            title = _text("影片標題")
-            description = _text("影片說明（可留白）", multiline=True)
-            visibility = _choice("觀看權限 [私人 / 不公開 / 公開，Enter 預設私人]", publish_youtube.VISIBILITY, "private")
-            kids = _yes("這是為兒童打造的影片嗎？")
-            synthetic = _yes("是否有需要揭露的擬真變造或合成內容？")
-            publish_youtube.validate(title, description, visibility, kids, synthetic)
-            return dict(title=title, description=description, visibility=visibility, made_for_kids=kids, synthetic=synthetic)
-        caption = _text("貼文（可留白）", multiline=True)
-        publish_meta.validate_caption(platform, caption)
-        feed = platform == "instagram" and _yes("也要分享到動態消息嗎？")
-        return dict(caption=caption, share_to_feed=feed, made_with_ai=_yes("要加上 AI 揭露標籤嗎？"))
-    print("Post text may be public. Never paste tokens or private links in text fields.")
-    print("For multiple lines type /paste first, then paste and finish with /end on a separate line.")
+        print("勿填入憑證或私人連結。每欄文字結束後，請另起一行輸入 /end。按 Ctrl+C 取消。")
+        print(r"貼文或說明可直接貼上多行，也可先輸入 /paste。單行輸入可用 \n 換行。")
+    else:
+        print("Post text may be public. Never paste tokens or private links in text fields.")
+        print("Finish each text field with /end on its own line. Ctrl+C cancels.")
+        print(r"Paste multiple lines directly or type /paste first. On one line, use \n for line breaks.")
     if platform == "youtube":
-        title = _text("Title")
-        description = _text(r"Description (optional, use \n for line breaks)", multiline=True)
-        visibility = _choice("Visibility [private / unlisted / public, Enter for private]", publish_youtube.VISIBILITY, "private")
-        kids = _yes("Is the video made for kids?")
-        synthetic = _yes("Does it contain realistic altered or synthetic content requiring disclosure?")
+        title = _text("影片標題（限一行，下一行輸入 /end）" if zh else "Title (one line, then /end)", zh=zh, title=True)
+        description = _text("影片說明（輸入 /end 結束或略過）" if zh else "Description (/end to finish or skip)", zh=zh)
+        visibility = _choice("觀看權限 [私人 / 不公開 / 公開，Enter 預設私人]" if zh else
+                             "Visibility [private / unlisted / public, Enter for private]", publish_youtube.VISIBILITY, "private")
+        kids = _yes("這是為兒童打造的影片嗎？" if zh else "Is the video made for kids?")
+        synthetic = _yes("是否有需要揭露的擬真變造或合成內容？" if zh else
+                         "Does it contain realistic altered or synthetic content requiring disclosure?")
         publish_youtube.validate(title, description, visibility, kids, synthetic)
         return dict(title=title, description=description, visibility=visibility, made_for_kids=kids, synthetic=synthetic)
-    caption = _text(r"Post text (optional, use \n for line breaks)", multiline=True)
+    caption = _text("貼文（輸入 /end 結束或略過）" if zh else "Post text (/end to finish or skip)", zh=zh)
     publish_meta.validate_caption(platform, caption)
-    feed = platform == "instagram" and _yes("Also share the Reel in Feed?")
-    ai = _yes("Include an AI disclosure?")
+    feed = platform == "instagram" and _yes("也要分享到動態消息嗎？" if zh else "Also share the Reel in Feed?")
+    ai = _yes("要加上 AI 揭露標籤嗎？" if zh else "Include an AI disclosure?")
     return dict(caption=caption, share_to_feed=feed, made_with_ai=ai)
 
 
@@ -338,7 +343,12 @@ def main(argv):
             print("選用 API 請見 docs/zh-TW/publishing.md。" if args.lang == "zh"
                   else "Optional API setup: engine/lereels publish --platform " + platform)
             if args.rehearse:
-                data = _settings(platform, args.lang == "zh")
+                try:
+                    data = _settings(platform, args.lang == "zh")
+                except (KeyboardInterrupt, EOFError):
+                    print("\n已取消演練。未登入、未傳送、未儲存貼文。" if args.lang == "zh"
+                          else "\nRehearsal cancelled. Nothing sent or saved.")
+                    return 1
                 _review(platform, source, summary, data, args.lang == "zh")
                 print("演練結束。未登入、未傳送、未儲存貼文。" if args.lang == "zh" else "Rehearsal complete. Nothing sent or saved.")
             return 0

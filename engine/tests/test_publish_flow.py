@@ -98,7 +98,7 @@ class PublishFlow(unittest.TestCase):
         youtube = "youtube.googleapis.com"
         text = self.command(
             SAMPLE, "--platform", "youtube", "--live",
-            answers=["Coffee", "/paste", "Beans", "Water", "/end", "", "no", "yes", "yes"],
+            answers=["Coffee", "/end", "/paste", "Beans", "Water", "/end", "", "no", "yes", "yes"],
             hidden=[TOKEN], replies=[
                 {"items": [{"id": "UCcoffee", "snippet": {"title": "Cafe"}}]},
                 {}, {"id": "clip123", "status": {"privacyStatus": "private"}},
@@ -133,7 +133,7 @@ class PublishFlow(unittest.TestCase):
                 ig = platform == "instagram"
                 text = self.command(
                     self.ready, "--platform", platform, "--live", code=0 if ig else 2,
-                    answers=["Coffee", "no", "yes", "yes"] if ig else ["Coffee", "yes", "yes"],
+                    answers=["Coffee", "/end", "no", "yes", "yes"] if ig else ["Coffee", "/end", "yes", "yes"],
                     hidden=[LINK, TOKEN], replies=[profile, prepared, {"id": "321"},
                                                   {status: "IN_PROGRESS"}, {status: "FINISHED"}, result],
                 )
@@ -159,7 +159,7 @@ class PublishFlow(unittest.TestCase):
         self.assertIn("YouTube no local record", status)
         # Starting the same flow again must stop before another challenge or file fetch.
         text = self.command(self.ready, "--platform", "threads", "--live", code=2,
-                            answers=["Coffee", "yes"], hidden=[LINK, TOKEN], replies=[threads])
+                            answers=["Coffee", "/end", "yes"], hidden=[LINK, TOKEN], replies=[threads])
         self.assertIn("Send blocked", text)
         self.assertEqual(self.requests, [identity])
         # Reconciliation reads only the same profile. No media fetch or repeat submission.

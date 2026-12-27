@@ -55,16 +55,16 @@
 
 從綠色的 **Code** 選單下載 ZIP，解壓縮後，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
 
-**先選語言** · 華語請直接執行 `engine/lereels setup --lang zh`，再執行 `engine/lereels doctor`。想用附帶的華語素材試剪，請助理用 Quick 剪輯 `docs/zh-TW/take.mp4`，逐句核對字幕，再給你看分鏡。下方英文教學可跳過。
+**先選語言** · 華語請直接執行 `engine/lereels setup --lang zh`，再執行 `engine/lereels doctor --lang zh`。想用附帶的華語素材試剪，請助理用 Quick 剪輯 `docs/zh-TW/take.mp4`，逐句核對字幕，再給你看分鏡。下方英文教學可跳過。
 
 請先安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。英文模型約 267 MB，華語模型約 241 MB，另需安裝相依套件。
 
 ```sh
 engine/lereels setup --lang en
-engine/lereels doctor
+engine/lereels doctor --lang en
 ```
 
-若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次 `engine/lereels doctor`，確認結果顯示 `READY`，且已安裝所需語言的模型。
+若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次相同語言的檢查。確認 `READY` 後面有你的錄音語言，再開始剪輯。
 
 ### 搭配 AI 助理
 
@@ -168,6 +168,8 @@ engine/lereels preview coffee.reel --name b
 ```sh
 engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 ```
+
+每個文字欄位都要另起一行輸入 `/end`。YouTube 標題限一行，下一行輸入 `/end`，接著填寫說明。說明可直接輸入 `/end` 略過。
 
 選用 API 時，YouTube 可直接上傳本機影片，Instagram 和 Threads 需要 Meta 可讀取的 HTTPS 影片直連。離線演練可加 `--lang zh`。授權資料只在自己的私人終端機輸入。逐站確認後，工具會先下載 Meta 影片比對內容，再交給平台另行讀取。中斷後用 `--status` 查本機紀錄，先核對帳號再決定是否重試。
 

@@ -21,7 +21,7 @@ engine/lereels frames coffee.reel 1 --name alternate
 engine/lereels preview coffee.reel --name alternate
 ```
 
-The comparison follows script line IDs. It lists changed scene ranges, global settings and timing shifts. It cannot certify pixel or audio identity after encoding. To return to the original, omit `--name`. To copy or compare with a named source, add `--from alternate` and provide an unused target for a copy.
+The comparison follows script line IDs. It shows caption changes by line, including the previous and new text, as well as changed scene ranges, global settings and timing shifts. It cannot certify pixel or audio identity after encoding. To return to the original, omit `--name`. To copy or compare with a named source, add `--from alternate` and provide an unused target for a copy.
 
 Use short names such as `intro2`. Avoid names such as `draft`, `reel`, `captions` and combinations like `intro` and `intro-look`. The latter share a filename. Older folders keep their filenames. Back up the entire folder, including `.work`, before changing an old edit. If names overlap, separate the versions in copies of the project before editing. The engine cannot restore a file that was previously overwritten.
 
@@ -44,6 +44,6 @@ Check the exit code, schema number `1`, exact status, revision and complete repo
 
 Play every corrected line, including changes without an ASR warning. Inspect bottom shots for caption overlap and short animations for clipped text. Use the SRT saved beside the approved MP4. A separate `engine/lereels srt FOLDER` follows the current board when present. Use `--board FILE` for a specific edit, or `--pace` alone for a separate cut. Conflicting options stop the export.
 
-If the speaker approves this exact edit, record their decision locally with the revision. Supply that revision to `check --json --reviewed REVISION` and `render --strict --reviewed REVISION`. Never feed a revision back automatically. The revision is a content fingerprint, not proof of consent. It includes the version name, editable content, working media and referenced pictures and soundtrack. If any of these change, review again. Use `render --strict` even for a clean unattended check so unresolved input stops before encoding.
+If the speaker approves this exact edit, record their decision locally with the revision. Supply that revision to `check --json --reviewed REVISION` and `render --strict --reviewed REVISION`. Never feed a revision back automatically. The revision is a content fingerprint, not proof of consent. It includes the version name, editable content, working media, referenced pictures and soundtrack, receipt and caption corrections. Earlier review keys must be renewed after this update. If any of these change, review again. Use `render --strict` even for a clean unattended check so unresolved input stops before encoding.
 
 A normal interactive render keeps the original workflow. Each successful render replaces the outputs of the selected version. Make a separate variant first if an earlier export must remain available.

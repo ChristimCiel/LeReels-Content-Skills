@@ -18,8 +18,8 @@ from .versions import referenced_assets
 CODES = {"pass": 0, "blocked": 1, "error": 2, "needs_review": 3}
 
 
-def revision(opened: Opened, job) -> str:
-    """Bind the check to the version, edit inputs, working media and referenced files."""
+def revision(opened: Opened, job, receipt: list[dict], corrections: list) -> str:
+    """Bind the decision to both the inputs and the text the speaker actually saw."""
     project = opened.project
     files = [Path(job.script) if job.script else project.script, project.take_file, project.sound]
     for path in (project.picture, project.photo):
@@ -27,7 +27,7 @@ def revision(opened: Opened, job) -> str:
             files.append(path)
     for name in sorted(set(referenced_assets(opened.board.raw))):
         files.append(project.folder / Path(name).expanduser())
-    state = [__version__, project.name, opened.board.raw, opened.look.raw]
+    state = [__version__, project.name, opened.board.raw, opened.look.raw, receipt, corrections]
     for file in files:
         if not file.is_file():
             raise Problem(f"Missing input: {file.name}")
@@ -39,7 +39,8 @@ def revision(opened: Opened, job) -> str:
 def report(job, opened: Opened, reviewed: str | None = None) -> dict:
     findings = judge(opened)
     items, corrections = account(opened)
-    key = revision(opened, job)
+    receipt = [asdict(item) for item in items]
+    key = revision(opened, job, receipt, corrections)
     reasons = list(dict.fromkeys(findings.ask))
     if any(item.kind != "said" for item in items) or opened.board.raw.get("confirmed") or any(
         effect.get("confirmed") for scene in opened.board.scenes for effect in scene.raw.get("effects", [])
@@ -62,7 +63,7 @@ def report(job, opened: Opened, reviewed: str | None = None) -> dict:
         "schema": 1, "status": status, "revision": key, "reviewed": reviewed == key,
         "version": opened.project.name, "seconds": opened.plan.seconds,
         "blocked": list(dict.fromkeys(findings.stop)), "review": reasons, "tips": list(dict.fromkeys(findings.tips)),
-        "receipt": [asdict(item) for item in items], "corrections": corrections,
+        "receipt": receipt, "corrections": corrections,
     }
 
 
@@ -92,9 +93,21 @@ def compare(before: Opened, after: Opened) -> list[str]:
     def globals_of(opened):
         return {k: v for k, v in opened.board.raw.items() if k != "scenes"}
 
+    def captions(opened):
+        # A split caption can reuse a source ID. Keep every display line in order.
+        lines = {}
+        for cue in opened.plan.cues:
+            lines.setdefault(cue.id, []).append(cue.text)
+        return lines
+
     differences = []
     if globals_of(before) != globals_of(after) or before.look.raw != after.look.raw:
         differences.append("Global settings or look changed. Review the whole video.")
+    old_lines, new_lines = captions(before), captions(after)
+    for line in dict.fromkeys([*old_lines, *new_lines]):
+        old, new = old_lines.get(line, []), new_lines.get(line, [])
+        if old != new:
+            differences.append(f"Caption {line}: {old!r} -> {new!r}")
     first, second = scenes(before), scenes(after)
     for ids in dict.fromkeys([*first, *second]):
         a, b = first.get(ids), second.get(ids)

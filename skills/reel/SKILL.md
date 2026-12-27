@@ -30,7 +30,7 @@ Neither route authorizes downloads, sharing, replacement or the final render. As
 
 Show the first card from the [three rounds of questions](references/questions.md): energy, feeling, goal, material. You don't need to look at the video yet.
 
-The first time (`~/.lereels/env` does not exist yet), you need permission to download. Put that question on the same card, in place of the one about material: about 400 MB to download, about 700 MB on disk, Python packages and speech models, all of it in `~/.lereels`, nothing else on the system changes. When they agree, run `lereels setup` for English or `lereels setup --lang zh` for Mandarin (add `--ffmpeg` if the computer has no FFmpeg), then `lereels doctor` until it says `READY`.
+The first time (`~/.lereels/env` does not exist yet), you need permission to download. Put that question on the same card, in place of the one about material: about 400 MB to download, about 700 MB on disk, Python packages and speech models, all of it in `~/.lereels`, nothing else on the system changes. When they agree, run `lereels setup` for English or `lereels setup --lang zh` for Mandarin (add `--ffmpeg` if the computer has no FFmpeg), then check the recording language with `lereels doctor --lang en` or `lereels doctor --lang zh`. Only proceed when that language is ready.
 
 Once the recording is selected and processing is authorized, start the next step while they answer. The script will be ready when they are.
 

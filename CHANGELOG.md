@@ -2,10 +2,13 @@
 
 ## 0.5.0 · Unreleased
 
+- Keep an English Quick opening from trailing into an unfinished phrase when space runs out.
+- Check readiness for a specific language with `doctor --lang`. Flag repeated word endings when the second transcript differs.
+- Review question marks and statements separately. Confirm split captions row by row. Compare caption edits by line and renew earlier reviews.
+- End each publishing text field with `/end` on its own line before answering settings. This includes the title and description separately.
 - Start with a spoken-word storyboard and editable effects. Compare the changed text, review corrections and export subtitles on the edited timeline.
 - Install from a file list that excludes local projects. Keep new work private to the current user.
 - Check the exact media bytes before sharing a link. Inspect local results after an interrupted submission and reconcile one destination at a time.
-
 - Prepare and rehearse a post for Instagram Reels, YouTube or Threads. Editing still ends at a local video.
 - Check one account separately. A live submission requires a private terminal and a fresh confirmation for that account.
 - Prepare a separate MP4 for Instagram or Threads without changing the original. A direct HTTPS link is required for those two APIs.
