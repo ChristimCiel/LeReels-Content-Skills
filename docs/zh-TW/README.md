@@ -1,15 +1,15 @@
 <h1 align="center">
   <img src="../../.claude-plugin/icon.png" width="82" alt="LeReels"><br>
-  LeReels Content Skills
+  LeReels Content&nbsp;Skills
 </h1>
 
 <p align="center">
-  <b>把一段口播剪成有字幕、有節奏的直式短片。</b><br>
-  用 Claude Code 或 Codex 剪輯，輸出前先看分鏡、字幕與特效。
+  <b>把一段口播剪成有字幕的直式短片。</b><br>
+  用 Claude Code 或 Codex 剪輯。輸出前，確認每一幕的字幕和特效。
 </p>
 
 <p align="center">
-  <a href="../../README.md">English</a> &nbsp;·&nbsp; <b>繁體中文</b> &nbsp;·&nbsp; <a href="#試剪範例">試剪範例</a> &nbsp;·&nbsp; <a href="#選擇技能">六個技能</a>
+  <a href="../../README.md">English</a> &nbsp;·&nbsp; <b>繁體中文</b> &nbsp;·&nbsp; <a href="#試剪範例">試剪</a> &nbsp;·&nbsp; <a href="#選擇技能">技能</a>
 </p>
 
 <p align="center">
@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="reel.mp4?raw=true"><img src="images/button-demo.svg" height="36" alt="觀看有聲示範"></a>
-  <a href="#範例集"><img src="images/button-examples.svg" height="36" alt="看範例"></a>
+  <a href="reel.mp4?raw=true"><img src="images/button-demo.svg" height="36" alt="觀看有聲示範"></a>&nbsp;
+  <a href="#範例集"><img src="images/button-examples.svg" height="36" alt="看範例"></a>&nbsp;
   <a href="#參與貢獻"><img src="images/button-contribute.svg" height="36" alt="參與貢獻"></a>
 </p>
 
@@ -28,7 +28,7 @@
 
 <p align="center">
   <a href="take.mp4?raw=true">原始口播 · 48 秒</a> &nbsp; → &nbsp; <a href="reel.mp4?raw=true"><b>有聲成片 · 36 秒</b></a><br>
-  <sub>紅色標記代表剪掉的片段。手沖咖啡示範採用插畫人物與合成語音。</sub>
+  <sub>紅色代表刪剪處。示範採用插畫人物與合成語音。</sub>
 </p>
 
 <p align="center">

@@ -1,11 +1,11 @@
 <h1 align="center">
   <img src=".claude-plugin/icon.png" width="82" alt="LeReels"><br>
-  LeReels Content Skills
+  LeReels Content&nbsp;Skills
 </h1>
 
 <p align="center">
   <b>Turn one take into a captioned Reel.</b><br>
-  Edit with Claude Code or Codex. Preview the cuts, captions and effects before export.
+  Use Claude Code or Codex to preview cuts, captions and effects before export.
 </p>
 
 <p align="center">
@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="examples/coffee/reel.mp4?raw=true"><img src="docs/images/button-demo.svg" height="36" alt="Watch the demo with sound"></a>
-  <a href="#examples"><img src="docs/images/button-examples.svg" height="36" alt="View examples"></a>
+  <a href="examples/coffee/reel.mp4?raw=true"><img src="docs/images/button-demo.svg" height="36" alt="Watch the demo with sound"></a>&nbsp;
+  <a href="#examples"><img src="docs/images/button-examples.svg" height="36" alt="View examples"></a>&nbsp;
   <a href="#contribute"><img src="docs/images/button-contribute.svg" height="36" alt="Contribute"></a>
 </p>
 
@@ -27,8 +27,8 @@
 </p>
 
 <p align="center">
-  <a href="examples/coffee/take.mp4?raw=true">Original · 42 s</a> &nbsp; → &nbsp; <a href="examples/coffee/reel.mp4?raw=true"><b>Reel · 30 s with audio</b></a><br>
-  <sub>Red marks show the cuts. The coffee lesson uses an illustrated presenter and synthetic speech.</sub>
+  <a href="examples/coffee/take.mp4?raw=true">Take · 42 s</a> &nbsp; → &nbsp; <a href="examples/coffee/reel.mp4?raw=true"><b>Reel · 30 s with audio</b></a><br>
+  <sub>Red marks show the cuts. The demo uses an illustrated presenter and synthetic speech.</sub>
 </p>
 
 <p align="center">
