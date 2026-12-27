@@ -2,18 +2,19 @@
 
 For Mandarin recordings. The [caption rules](../SKILL.md) hold here too. This page adds what is different in Chinese as written in Taiwan.
 
-## 1. At most 8 characters in a line
+## 1. At most 7 characters in a line
 
-5 to 7 feel best. Two Latin letters or two figures count as one character, so `espresso` counts as four.
+Show one cue at a time. Keep a complete phrase together when it fits. In mixed speech each Chinese character, English word or number counts toward the same limit. Long words can trigger an earlier break. Check the result on a phone.
 
-## 2. No commas, no full stops
+## 2. Start a new cue at every punctuation break
 
-`，` `。` `、` and `；` never appear on the screen. Start a new line where they would be. Question marks and exclamation marks stay. Quotation marks are 「」.
+Apply this to manual edits too. Break at `，` `。` `、` `；` `：` and `……` and omit those separators. Keep `？` and `！` at the end of the preceding cue. Keep marks inside a word or number, such as `3.5`, `1,200` or `2:30`.
 
-| They say | Captions |
+| Speech or manual edit | Successive cues |
 |---|---|
-| 其實手沖咖啡會苦，問題不是豆子，是水溫。 | 其實手沖咖啡會苦<br>問題不是豆子<br>是水溫 |
-| 這家店從我爺爺那一代就開始賣豆漿 | 這家店從我爺爺<br>那一代就開始<br>賣豆漿 |
+| 苦嗎？先別換豆子，試試降溫！ | 苦嗎？<br>先別換豆子<br>試試降溫！ |
+| 對，先看水溫。 | 對<br>先看水溫 |
+| 準備三樣：豆子、水、濾紙。 | 準備三樣<br>豆子<br>水<br>濾紙 |
 
 ## 3. Where to break
 
@@ -21,16 +22,16 @@ For Mandarin recordings. The [caption rules](../SKILL.md) hold here too. This pa
 - Don't end a line with `和、把、被、在、是、就、因為、如果`. They belong to what follows.
 - Don't begin a line with `的、了、嗎、呢、吧、們`.
 - Keep a figure and its unit, a family name and a given name, or a brand and a model in one line.
-- If a line has only one or two characters, try to join it with a neighbor, unless the pause is intended.
+- Keep even a one-character cue at a punctuation break. Within a phrase, move a stray character back to its word.
 
 | Weak | Better |
 |---|---|
 | 但是如果 / 你水溫不對 | 但是 / 如果你水溫不對 (the turning word alone in a line is stronger) |
-| 這是我們公司的 / 第一個產品 | 這是我們公司 / 第一個產品 |
+| 手沖用 92 / 度的水 | 手沖 / 用 92 度的水 |
 
 ## 4. Write what is said
 
-Fix wrong characters and characters that only sound alike, and take out `呃` and doubled words. Don't turn speech into written Chinese.
+Correct misheard words and homophones. Remove `呃` and doubled words only for an agreed cut. Don't turn speech into written Chinese.
 
 ## 5. Figures and spaces
 

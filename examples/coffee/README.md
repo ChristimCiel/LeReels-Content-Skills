@@ -16,7 +16,7 @@ One 42-second take became a 30-second Reel in a comic style with strong effects.
 | `reel.mp4` | the finished video |
 | `voice-only/` | the storyboard, the style and the finished video of the version without a camera |
 
-The steps to render it yourself are in [For developers](../../README.md#render-the-sample).
+Use the [sample walkthrough](../../README.md#render-the-sample) to start a fresh edit. The files above document the original render. A new transcript can have different breaks and line IDs. Keep its own script and storyboard together.
 
 ## What to look for
 

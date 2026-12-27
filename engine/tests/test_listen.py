@@ -28,6 +28,11 @@ class Pieces(unittest.TestCase):
         self.assertEqual(words(["4", ".", "5", "倍"]), [("4.5", ""), ("倍", "")])
         self.assertEqual(words(["3", "5", "%", "的"])[0], ("35%", ""))
 
+    def test_punctuation_may_be_attached_to_the_model_token(self):
+        self.assertEqual(words(["▁Wait,", "▁is", "▁it?", "▁Yes!"]), [("Wait", ","), ("is", ""), ("it", "?"), ("Yes", "!")])
+        self.assertEqual(words(["好。", "走", "！"]), [("好", "。"), ("走", "！")])
+        self.assertEqual(words(["don", "’", "t", "▁pay", "▁$", "1", ",", "200", "."]), [("don’t", ""), ("pay", ""), ("$1,200", ".")])
+
     def test_two_listeners(self):
         heard = [{"s": s} for s in ["2021", "年", "地", "方", "法", "院"]]
         note = listen._second_opinion(heard, "二零二零年地方法院")

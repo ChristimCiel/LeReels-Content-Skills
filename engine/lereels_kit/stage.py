@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 import skia
 
-from . import Problem, faces, grounds, paint, person
+from . import Problem, faces, grounds, layout, paint, person
 from .captions import Caption
 from .color import mix
 from .cut import Plan
@@ -199,19 +199,34 @@ class Stage:
         self._texture()
         self._old: tuple[int, np.ndarray] | None = None
         self.sharp = reel is not None and take["size"][0] < 1000
+        self.room = layout.viewport(board.meter) if board.safe_area else None
         for k, scene in enumerate(board.scenes):
             scene.window = windows(look, scene.shot, scene.flip, reel is not None)
             if board.raw.get("framing") == "fit":
                 scene.window = scene.window.fit(self.size)
+            if self.room:
+                window = scene.window
+                scene.window = replace(window, zone=self.room.cut(window.zone),
+                                       beside=self.room.cut(window.beside) if window.beside else None,
+                                       caption=layout.caption_y(self.room, window.caption))
             scene.look = look.turned(scene.tone) if scene.tone and not scene.window.full else look
             scene.prepare(self.world(scene))
+            if self.room:
+                scene.placements = layout.compose(scene, self.room, self._env)
             plain_fit = scene.window.fitted and board.raw.get("rules") == "captions"
+            scene.decor = []
             if not scene.window.full and not plain_fit and board.raw.get("decor", True):
-                extra = [Layer({**spec}, self.world(scene)) for spec in decor(scene.look, scene, k + 1, len(board.scenes))]
+                specs = decor(scene.look, scene, k + 1, len(board.scenes))
+                # Discard the whole decorative strip if it repeats words or
+                # icons off-canvas. Bare background patterns may bleed.
+                if self.room and any({"text", "icon", "group", "image"} & spec.keys() for spec in specs):
+                    specs = []
+                extra = [Layer({**spec}, self.world(scene)) for spec in specs]
                 for layer in extra:
                     layer.end = 1e9
                 scene.decor = extra
             scene.back = any(layer.z == "back" for layer in scene.layers)
+            scene.fixed_back = bool(self.room) and any(layer.z == "back" and layout.protected(layer) for layer in scene.layers)
         dress = {k: s.look for s in board.scenes for k in range(s.first, s.last + 1)}
         self.captions = [Caption(c, dress.get(k, look), k + 1) for k, c in enumerate(plan.cues)]
 
@@ -496,8 +511,13 @@ class Stage:
             u = (inside + 1 / FPS) / CUTS[scene.cut][1]
             new = self.frame.copy()
             old = self._before(k, n)
-            CUTS[scene.cut][0](self, old, new, clamp(u), scene)
-        self._shake(scene, inside)
+            if scene.fixed_back or self.board.scenes[k - 1].fixed_back:
+                # Behind-subject lettering is already composited into these frames.
+                cv2.addWeighted(old, 1 - clamp(u), new, clamp(u), 0, dst=self.frame)
+            else:
+                CUTS[scene.cut][0](self, old, new, clamp(u), scene)
+        if not (u < 1 and self.board.scenes[k - 1].fixed_back):
+            self._shake(scene, inside)
         self._write(t, scene, inside, u >= 0.5)
         self._finish(n)
         return self.frame
@@ -533,7 +553,7 @@ class Stage:
                 self.canvas.save()
                 if layer.kind == "person" and window.show and not window.full and not window.cut:  # they stay inside their window
                     self.canvas.clipRect(skia.Rect.MakeXYWH(window.x, window.y, window.w, window.h))
-                layer.draw(self.canvas, t, env)
+                layout.draw(self.canvas, scene, layer, t, env)
                 self.canvas.restore()
 
     def _scene(self, scene, n: int, t: float) -> None:
@@ -562,8 +582,9 @@ class Stage:
                 self._layers(scene, t, "back", env)
             if window.show:
                 (self._sticker if window.cut else self._framed)(scene, window, n, t, at, picture, env)
-        self._layers(scene, t, "front", env)
-        self._layers(scene, t, "over", env)
+        if not self.room:
+            self._layers(scene, t, "front", env)
+            self._layers(scene, t, "over", env)
 
     def _dim(self, view: np.ndarray, focus: dict, k: float) -> np.ndarray:
         kind = focus.get("kind", "dark")
@@ -684,7 +705,7 @@ class Stage:
             self.canvas.restore()
 
     def _shake(self, scene, t: float) -> None:
-        if scene.window.fitted:  # Moving the finished frame could clip a fitted edge.
+        if scene.window.fitted or scene.fixed_back:
             return
         dx = dy = turn = 0.0
         for m in scene.moves:
@@ -702,6 +723,11 @@ class Stage:
     # ------------------------------------------------------------ captions and the parts that stay
 
     def _write(self, t: float, scene, inside: float, settled: bool) -> None:
+        if self.room:
+            # Transitions and camera shake should move the footage, not the reading area.
+            env = self._env(scene, inside)
+            self._layers(scene, inside, "front", env)
+            self._layers(scene, inside, "over", env)
         if settled and scene.captions and not any(a <= inside < b for a, b in scene.hush):
             cue = next((k for k, c in enumerate(self.plan.cues) if c.t0 <= t < c.t1), None)
             if cue is not None:
@@ -709,7 +735,11 @@ class Stage:
                 y = scene.caption_y or window.caption
                 flood = any(x.z == "over" and x.kind == "rect" and x.alive(inside) for x in scene.layers)
                 over = flood or window.full or window.cut or scene.shot == "side" or (window.show and window.x <= 0 and window.y <= y <= window.y + window.h and window.w >= 640)
-                self.captions[cue].draw(self.canvas, t, y, over, split=scene.shot == "side" and window.show)
+                split = scene.shot == "side" and window.show
+                if self.room:
+                    layout.caption(self.canvas, self.room, self.captions[cue], t, y, over, split)
+                else:
+                    self.captions[cue].draw(self.canvas, t, y, over, split=split)
         self._layers(scene, inside, "top", self._env(scene, inside))
         self._meter(t, scene.look)
 
@@ -720,19 +750,25 @@ class Stage:
         flat = lambda name, a=1.0: skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(a * 255), *look.colors[name]))  # noqa: E731
         if kind in ("top", "bottom"):
             y = 0 if kind == "top" else HEIGHT - 12
-            self.canvas.drawRect(skia.Rect.MakeXYWH(0, y, WIDTH, 12), flat("black", 0.35))
-            self.canvas.drawRect(skia.Rect.MakeXYWH(0, y, WIDTH * share, 12), flat("spark"))
+            x, width = 0, WIDTH
+            if self.room:
+                y = layout.TOP if kind == "top" else layout.BOTTOM - 12
+                x, width = self.room.left, self.room.width
+            self.canvas.drawRect(skia.Rect.MakeXYWH(x, y, width, 12), flat("black", 0.35))
+            self.canvas.drawRect(skia.Rect.MakeXYWH(x, y, width * share, 12), flat("spark"))
         else:
             marks = self.board.parts or [0.0]
             ends = [*marks[1:], self.plan.seconds]
-            gap, room = 10, WIDTH - 160 - 10 * (len(marks) - 1)
+            gap = min(10, (WIDTH - 160) / (2 * len(marks)))
+            room = WIDTH - 160 - gap * (len(marks) - 1)
             x = 80.0
+            y = layout.TOP if self.room else 96
             for a, b in zip(marks, ends):
                 w = room * (b - a) / self.plan.seconds
-                self.canvas.drawRoundRect(skia.Rect.MakeXYWH(x, 96, w, 9), 5, 5, flat("white", 0.38))
+                self.canvas.drawRoundRect(skia.Rect.MakeXYWH(x, y, w, 9), 5, 5, flat("white", 0.38))
                 done = w * clamp((t - a) / max(b - a, 0.01))
                 if done > 3:
-                    self.canvas.drawRoundRect(skia.Rect.MakeXYWH(x, 96, done, 9), 5, 5, flat("spark"))
+                    self.canvas.drawRoundRect(skia.Rect.MakeXYWH(x, y, done, 9), 5, 5, flat("spark"))
                 x += w + gap
 
 

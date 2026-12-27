@@ -191,9 +191,11 @@ class Edit(unittest.TestCase):
 
     def test_split_line_becomes_two_captions(self):
         first = self.id["first"]
-        text = self.text.replace(f"{first} | | 手沖咖啡喝起來苦", f"{first} | | 手沖咖啡\n{first} | | 喝起來苦")
-        self.assertNotEqual(text, self.text)
-        self.assertEqual(len(self.plan(text).cues), len(self.plan(self.text).cues) + 1)
+        # The eight-character source already wraps. Compare a short phrase with an explicit split.
+        source = f"{first} | | 手沖咖啡喝起來"
+        split = f"{first} | | 手沖咖啡\n{first} | | 喝起來"
+        self.assertEqual([c.text for c in self.plan(source).cues], ["手沖咖啡喝起來"])
+        self.assertEqual([c.text for c in self.plan(split).cues], ["手沖咖啡", "喝起來"])
 
     def test_captions_follow_each_other(self):
         plan = self.plan(self.text)

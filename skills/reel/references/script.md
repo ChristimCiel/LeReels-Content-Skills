@@ -9,7 +9,7 @@ number | second | caption | note
 
 - **Number**: where this line is in the recording. Never change it, and never make up a new one.
 - **Second**: only for people. It may be empty.
-- **Caption**: what appears on the screen. One short line, without commas or full stops: about 16 letters, or 8 Chinese characters.
+- **Caption**: the spoken words. Aim for 6 English words per cue, with a maximum of 7. Use at most 7 Chinese characters per cue. Break earlier if the words look crowded.
 - **Note**: a remark from the engine. Delete it once it is settled.
 
 | What you want | How to write it |
@@ -18,10 +18,22 @@ number | second | caption | note
 | Cut a part of a line | delete those words from the caption (the sound is only cut from three words in a row, except for fillers) |
 | Fix a typo | change the caption |
 | Split a caption in two | write its number on two lines in a row |
-| Join two lines | write `012+013` as the number |
+| Join adjacent rows within one phrase | write `012+013` as the number. Preserve every punctuation break. |
 | Change the order | move the whole line |
 | Move a word to the line before or after | just move it, the engine recognizes it |
 | Emphasize | put asterisks around it: `*not the beans*` |
+
+### One row can produce several cues
+
+Start a new cue at every punctuation break, even in a manual edit. If you type `012 | 24.6 | Wait, is it bitter? Try again!`, the viewer sees `Wait`, then `is it bitter?`, then `Try again!`. The punctuation between phrases drops out. Keep `?` and `!` with the preceding words, and preserve punctuation inside `it's`, `3.5` and `1,200`. To place the breaks yourself, use consecutive rows with the same source number.
+
+```
+012 | 24.6 | Wait
+012 |      | is it bitter?
+012 |      | Try again!
+```
+
+For captions timed to the original recording, keep every passage in order. Fix recognition and cue breaks only. For a cut, follow the editing sequence below.
 
 ## The engine's notes
 
@@ -29,9 +41,9 @@ number | second | caption | note
 - `? “…” may be missing before “…”`: the first listening may have skipped a word, often a brand or a name.
 - `? “…” may not have been said`: only one of them heard it.
 - `= said again in 014`: the same words come again later. Usually only the last take stays, because that is the one the speaker was happy with. If the first one has more life, keep that one instead.
-- `~ um`: a filler. Delete it.
+- `~ um`: a filler. Remove it only when the person wants a cut.
 
-## In this order
+## For an edited video
 
 1. **Read it all once**, and say in one sentence what this video is about. If you can't, ask the person first.
 2. **Delete repeats and detours.** After every cut, make sure that what comes before still leads into what comes after.

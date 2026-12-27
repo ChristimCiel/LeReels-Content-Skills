@@ -187,6 +187,7 @@ def _looks(args) -> int:
     for raw in offers:
         fit = _fit(take, None)
         draft = first_board(plan.cues, take["words"], ids, Look(raw), "high", "comment", project.reel() is not None, 0.0, not fit and take.get("cut", True), args.hook)
+        draft["safe_area"] = True
         if fit:
             draft["framing"] = "fit"
         stages.append(open_stage(Job(args.folder, args.script, None, None, "normal", 0.3, args.video), raw_board=draft, raw_look=raw).stage)
@@ -254,7 +255,7 @@ def _plan(args) -> int:
         raise Problem("No caption matches the recording: " + "; ".join(review.stop[:3]))
     fit = _fit(take, args.framing)
     if args.captions:
-        board = {"rules": "captions", "pace": pace, "scenes": []}
+        board = {"rules": "captions", "pace": pace, "safe_area": True, "scenes": []}
     else:
         ids = {x["id"]: x for x in take["lines"]}
         board = quick_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, not fit and take.get("cut", True), args.hook)

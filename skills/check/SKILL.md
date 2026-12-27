@@ -32,6 +32,10 @@ Transcribe it with `lereels listen FILE --out PRIVATE/FRESH.reel` with an unused
 | Any moment | Does the picture go without anything new for more than 3 to 5 seconds? |
 | The last 3 seconds | Is the question from the opening answered? Is there exactly one thing to do? |
 
+Check [timed captions](../captions/SKILL.md) against the voice. Each punctuation break starts a new cue, including manual edits. Aim for 6 English words per cue, with a maximum of 7. Use at most 7 Chinese characters per cue. Check the separate SRT against the same edit. A player may wrap or reposition it.
+
+Inspect [safe placement](../../docs/review.md#review-the-frame) on a phone, including transitions and the widest point of each animation. Flag clipped text, uneven alignment and overlaps with platform controls by timestamp.
+
 ## How to report
 
 First say whether it can be posted, then list the problems. For each one, say at which second it is, what is wrong and how to fix it. Sort them into three groups:

@@ -111,7 +111,7 @@ class Frame(unittest.TestCase):
 
     language = "en"
     WRONG_FIGURE = "95 degrees"
-    WRONG_ROWS = (("Bitter, not the beans", "no commas"), ("Bitter. Not the beans", "no commas"), ("Why does your coffee always taste so bitter", "letters. About 16 are"))
+    WRONG_ROWS = (("Bitter, not the beans", "no commas"), ("Bitter. Not the beans", "no commas"), ("Why does your coffee always taste so bitter", "a title row is too wide"))
     WORDS = ["the water", "the beans"]
     TOO_WIDE = "water water"
 
@@ -218,7 +218,7 @@ class FrameInChinese(Frame):
 
     language = "zh"
     WRONG_FIGURE = "95 度"
-    WRONG_ROWS = (("會苦，不是豆子", "no commas"), ("这杯咖啡", "Simplified"), ("手沖咖啡為什麼每次喝起來都很苦", "characters. Eight are"))
+    WRONG_ROWS = (("會苦，不是豆子", "no commas"), ("这杯咖啡", "Simplified"), ("手沖咖啡為什麼每次喝起來都很苦", "a title row is too wide"))
     WORDS = ["水溫", "豆子"]
     TOO_WIDE = "水溫水溫水溫"
 

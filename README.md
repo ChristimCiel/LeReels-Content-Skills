@@ -5,11 +5,11 @@
 
 <p align="center">
   <b>Turn one take into a captioned Reel.</b><br>
-  Use Claude Code or Codex to preview cuts, captions and effects before export.
+  Edit English or Mandarin speech with Claude Code, Codex or the local commands.
 </p>
 
 <p align="center">
-  <b>English</b> &nbsp;·&nbsp; <a href="docs/zh-TW/README.md">繁體中文</a> &nbsp;·&nbsp; <a href="#render-the-sample">Sample</a> &nbsp;·&nbsp; <a href="#choose-a-skill">Skills</a>
+  <b>English</b> &nbsp;·&nbsp; <a href="docs/zh-TW/README.md">繁體中文</a> &nbsp;·&nbsp; <a href="#render-the-sample">First preview</a> &nbsp;·&nbsp; <a href="#captions-and-framing">Captions</a> &nbsp;·&nbsp; <a href="#choose-a-skill">Skills</a>
 </p>
 
 <p align="center">
@@ -37,6 +37,13 @@
   <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
 </p>
 
+| I want to… | Start here |
+|---|---|
+| See a first cut without sharing a recording | [Set up one language](#set-it-up), then [try the coffee lesson](#render-the-sample). |
+| Edit my own recording | [Ask for Quick or Director](#use-an-ai-assistant). Review the storyboard and any new wording before export. |
+| Get subtitles only | [Choose a separate SRT or a captioned MP4](#captions-and-framing). |
+| Improve a caption break | [Show the expected split](#contribute) with an invented sentence. |
+
 ## Examples
 
 When the speaker says “92 degrees,” a thermometer rises. Keep that idea, change the look, or trace the number back to the recording. Select a card to explore the details.
@@ -55,16 +62,16 @@ When the speaker says “92 degrees,” a thermometer rises. Keep that idea, cha
 
 Download the code as a ZIP from the green **Code** menu. Unzip the copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
 
-**Choose your language** · For Mandarin, run `engine/lereels setup --lang zh` and `engine/lereels doctor --lang zh`. Ask the assistant to try Quick with `docs/zh-TW/take.mp4`, verify the transcript line by line and show a storyboard. You can skip the English example below.
+You need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default.
 
-You need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default. Allow about 267 MB for English or 241 MB for Mandarin, plus dependencies.
+**Choose one language.** Run the two commands in that row in order. Download sizes exclude dependencies.
 
-```sh
-engine/lereels setup --lang en
-engine/lereels doctor --lang en
-```
+| Speech | Install | Check |
+|---|---|---|
+| English · 267 MB | `engine/lereels setup --lang en` | `engine/lereels doctor --lang en` |
+| Mandarin · 241 MB | `engine/lereels setup --lang zh` | `engine/lereels doctor --lang zh` |
 
-If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run the same language check again. Wait for `READY` with the language of your recording.
+If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run the same language check again. When you see `READY` for the chosen language, [try the sample](#render-the-sample) or continue with an assistant.
 
 ### Use an AI assistant
 
@@ -98,7 +105,7 @@ Choose **Quick** for a storyboard and editable effects based on the speech. Chec
 
 | Skill | When to use it |
 |---|---|
-| [reel](skills/reel/SKILL.md) | Go from a recording to a finished short using [three rounds of choices](skills/reel/references/questions.md). |
+| [reel](skills/reel/SKILL.md) | Request a first cut with Quick or make [three rounds of choices](skills/reel/references/questions.md) in Director. |
 | [rough-cut](skills/rough-cut/SKILL.md) | Remove pauses, restarts and filler words. Keep captions and skip visual effects. |
 | [captions](skills/captions/SKILL.md) | Export an SRT or burn in English or [Traditional Chinese captions](skills/captions/references/traditional-chinese.md). |
 | [storyboard](skills/storyboard/SKILL.md) | Plan the opening, scene order, timing and ending in [board.json](skills/storyboard/references/board.md). |
@@ -119,22 +126,32 @@ Use a separate OS account on shared computers. To remove the Codex installation 
 
 ## Render the sample
 
-Start with a fresh `coffee.reel` folder. This example transcribes the English take, then copies the [prepared edit](examples/coffee/README.md) over the draft. The commands are chained so a failed step stops the sequence.
+You can try the bundled lesson without an AI assistant. The [prepared edit](examples/coffee/README.md) shows one possible result. Your own cuts, line numbers and style can differ. Keep the script and board from the same transcription. For personal footage, replace `coffee.reel` throughout with a private project path outside this folder.
+
+**1. Transcribe one take.** Make sure `coffee.reel` does not already exist. Run only the command for the language you installed.
+
+| Speech | Command |
+|---|---|
+| English | `engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel` |
+| Mandarin | `engine/lereels listen docs/zh-TW/take.mp4 --lang zh --out coffee.reel` |
+
+**2. Check the words.** Open `coffee.reel/script.txt` alongside the recording. Keep the source numbers. Correct the caption column and remove each `?` note after resolving it. Listen to unflagged lines too. Deleting a row cuts the passage. Moving one changes the order.
+
+**3. Make a storyboard.** Run these commands once the transcript is ready.
 
 ```sh
-engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel &&
-cp examples/coffee/script.txt examples/coffee/board.json examples/coffee/look.json coffee.reel/ &&
+engine/lereels plan coffee.reel --energy calm --goal remember &&
 engine/lereels check coffee.reel &&
 engine/lereels preview coffee.reel
 ```
 
-Open `coffee.reel/preview.jpg` to check the scene order and `coffee.reel/receipt.jpg` to compare each title and label with the recording. The speaker says “92 degrees.” The opening line “Stop blaming the beans” is an editorial suggestion.
+If `check` reports `FIX`, correct the named line or scene, then repeat `check` and `preview`. Open `coffee.reel/preview.jpg` to see the sequence. Use `coffee.reel/receipt.jpg` to compare titles and labels against the recording. In the prepared English example, “92 degrees” comes from the speaker. “Stop blaming the beans” is an editorial suggestion.
 
 ![Nine scenes in the coffee storyboard with timing, captions and effects.](docs/images/storyboard.jpg)
 
 [View the sample receipt](docs/images/receipt.jpg) · [Learn how to edit script.txt](skills/reel/references/script.md)
 
-Resolve any `FIX` messages and confirm uncertain details with the speaker. When the preview is ready, run the final render.
+**4. Export after review.** Confirm uncertain details with the speaker and [check the frame](#captions-and-framing). When the cut and on-screen wording are approved, run the final render.
 
 ```sh
 engine/lereels render coffee.reel
@@ -142,24 +159,39 @@ engine/lereels render coffee.reel
 
 In `coffee.reel/`, open `reel.mp4` (1080 × 1920), `reel.srt` (captions), `reel-cover.jpg` (cover) and `reel-receipt.jpg` (text review). Check the render report for audio, frame and timing issues.
 
-New plans keep the full width of landscape footage. Check text near the edges and in small insets. For a closer crop, try `--framing crop` on a separate plan.
-
 ### Try a different opening
 
-Copy the edit with the same script, look and seeds. Change the first title in `coffee.reel/b.json`, then compare the affected scenes.
+Copy the edit with the same script, look and seeds. Use an unused name such as `b`.
 
 ```sh
 engine/lereels variant coffee.reel --name b
 ```
 
-After editing the title, run both commands.
+Edit the opening text in `coffee.reel/b.json`, then compare and review the copy.
 
 ```sh
-engine/lereels compare coffee.reel --name b
+engine/lereels compare coffee.reel --name b &&
+engine/lereels check coffee.reel --name b &&
 engine/lereels preview coffee.reel --name b
 ```
 
 The comparison shows changed on-screen text. Use the original again by omitting `--name b`. See [editing and review](docs/review.md) for version names, saved styles and `check --json`.
+
+## Captions and framing
+
+A cue is one timed line. Aim for **6 English words** per cue, with a maximum of **7**. Use **at most 7 Chinese characters**. Split sooner if the text looks crowded on a phone. Start a new cue at every punctuation break, even in manual edits. Keep `?` and `!` with the preceding words. Preserve marks inside `it's`, `3.5`, `1,200` and `2:30`.
+
+> `Wait, is it bitter? Try again!` → `Wait` → `is it bitter?` → `Try again!`
+
+| Goal | After transcribing and checking the script |
+|---|---|
+| SRT for the original | Keep all rows in order. Run `engine/lereels srt coffee.reel --pace original`. Load `captions.srt` alongside the take. No storyboard or render is needed. |
+| Video with captions only | In a fresh project, replace the sample's plan command with `engine/lereels plan coffee.reel --captions`. Pauses stay by default. Check and preview before rendering. The receipt stays with the preview as `receipt.jpg`. |
+| SRT for the edited video | Use `reel.srt` beside the corresponding `reel.mp4`. Its timing follows the cut. |
+
+**Check on a phone.** On a 1080 × 1920 frame, keep important text and graphics inside **x = 60–1020, y = 150–1540**, measured from the top left. Align related labels along one edge or center line. New plans use this [safe area](docs/review.md#review-the-frame). For older boards, try `"safe_area": true` on a copy. Inspect moving text and transitions in the destination app. Instagram Reels, YouTube Shorts and TikTok controls vary, so these margins cannot guarantee visibility.
+
+New plans keep the full width of landscape footage. Check text near both edges and in small insets. For a closer crop, try `--framing crop` on a separate plan.
 
 ## Share your video
 
@@ -182,7 +214,7 @@ With the optional API workflow, YouTube accepts your local file. Instagram and T
 
 ## Contribute
 
-Start small. Spot an awkward caption break? Share an invented sentence and mark where the line should end. For example, keep **25 grams** on one line.
+For a caption issue, include the language, an invented sentence and the desired cues. For example, `First, weigh 25 grams.` should give `First` → `weigh 25 grams`. If invited to contribute a patch, add a test for that split and update both language guides.
 
 <p align="center">
   <a href="CONTRIBUTING.md"><img src="docs/images/button-contribute.svg" height="40" alt="Read the contribution guide"></a>

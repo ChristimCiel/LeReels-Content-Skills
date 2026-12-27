@@ -28,6 +28,8 @@ def revision(opened: Opened, job, receipt: list[dict], corrections: list) -> str
     for name in sorted(set(referenced_assets(opened.board.raw))):
         files.append(project.folder / Path(name).expanduser())
     state = [__version__, project.name, opened.board.raw, opened.look.raw, receipt, corrections]
+    # A new line break or timing changes what the viewer sees, even with an unchanged source file.
+    state.append([(cue.id, cue.text, cue.t0, cue.t1) for cue in opened.plan.cues])
     for file in files:
         if not file.is_file():
             raise Problem(f"Missing input: {file.name}")

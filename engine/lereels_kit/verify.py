@@ -114,7 +114,7 @@ def _captions(cues: list[Cue], report: Report) -> None:
     report.test(
         not short,
         f"{len(cues)} captions, all long enough to read",
-        f"captions shown for under 0.4 s: {', '.join(short[:8])}. Join them with a neighbour.",
+        f"captions shown for under 0.4 s: {', '.join(short[:8])}. Check timing and keep punctuation breaks.",
     )
     if fast:
         report.look.append(f"Very fast captions: {', '.join(fast[:8])}")

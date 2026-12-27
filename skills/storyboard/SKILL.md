@@ -26,7 +26,7 @@ Before anything else, finish this sentence: **When they have swiped on, they sti
 
 ## The opening: write three, let them choose
 
-Two rows, about 16 letters in each at most (8 characters in Chinese), with asterisks around the row that carries the point. Build the three in three different ways:
+For a title, try two short rows and put asterisks around the one that carries the point. Check the lettering at phone size. These rows appear together, while [spoken captions](../captions/SKILL.md) appear one cue at a time. Try three different approaches.
 
 | Way | Example | Good for |
 |---|---|---|

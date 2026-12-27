@@ -24,6 +24,13 @@ class ReviewFlow(unittest.TestCase):
         self.assertEqual((actual, data["status"], data["schema"]), (code, word, 1), text)
         return data
 
+    def caption_id(self, text, caption):
+        # A wrap earlier in the recording can renumber the rest of the draft.
+        rows = [line.split(" | ") for line in text.splitlines() if line[:3].isdigit()]
+        matches = [row[0] for row in rows if row[2] == caption]
+        self.assertEqual(len(matches), 1, caption)
+        return matches[0]
+
     def change_title(self, text, **fields):
         board = json.loads(self.board.read_text("utf-8"))
         board["free"] = True  # Isolate content policy from the synthetic draft’s visual style.
@@ -103,14 +110,14 @@ class ReviewFlow(unittest.TestCase):
         self.call("plan", "--captions")
         script = self.folder / "script.txt"
         text = script.read_text("utf-8")
-        self.assertIn("不是豆子的問題", text)
+        original_id = self.caption_id(text, "不是豆子的問題")
         for note in ("not confirmed", "unconfirmed", "not OK", "OK?"):
             with self.subTest(note=note):
                 script.write_text(text.replace("不是豆子的問題", "是豆子的問題 | " + note), "utf-8")
                 self.status(1, "blocked")
         script.write_text(text.replace("不是豆子的問題", "是豆子的問題 | confirmed"), "utf-8")
         data = self.status(3, "needs_review")
-        self.assertIn("003", " ".join(data["review"]))
+        self.assertIn(f"Review manually confirmed script lines: {original_id}.", data["review"])
 
     def test_string_false_is_not_an_approval(self):
         self.call("plan", "--energy", "calm")
@@ -135,10 +142,14 @@ class ReviewFlow(unittest.TestCase):
         self.assertEqual(self.call("plan", "--captions")[0], 0)
         self.assertEqual(self.call("variant", "--name", "edited")[0], 0)
         target = self.folder / "edited.txt"
-        target.write_text(target.read_text("utf-8").replace("豆子", "荳子"), "utf-8")
+        original = target.read_text("utf-8")
+        original_id = self.caption_id(original, "不是豆子的問題")
+        ending_id = self.caption_id(original, "再挑豆子")
+        target.write_text(original.replace("豆子", "荳子"), "utf-8")
         code, message = self.call("compare", "--name", "edited")
         self.assertEqual(code, 0)
-        self.assertIn("Caption 003: ['不是豆子的問題'] -> ['不是荳子的問題']", message)
+        self.assertIn(f"Caption {original_id}: ['不是豆子的問題'] -> ['不是荳子的問題']", message)
+        self.assertIn(f"Caption {ending_id}: ['再挑豆子'] -> ['再挑荳子']", message)
 
     def test_updated_receipt_invalidates_an_earlier_review_of_identical_files(self):
         self.call("plan", "--energy", "calm")

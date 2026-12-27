@@ -328,7 +328,9 @@ def _quick_rehook(cues: list[Cue], a: int, b: int, tongue: Language) -> str:
 
 def quick_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: Look, energy: str, goal: str, has_picture: bool, tail: float, outline: bool = True, hook: str | None = None) -> dict:
     """Build the editable preview. Keep the unillustrated layout for look sheets and self-test fixtures."""
-    return first_board(cues, words, ids, look, energy, goal, has_picture, tail, outline, hook, quick=True)
+    board = first_board(cues, words, ids, look, energy, goal, has_picture, tail, outline, hook, quick=True)
+    board["safe_area"] = True
+    return board
 
 
 def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: Look, energy: str, goal: str, has_picture: bool, tail: float, outline: bool = True, hook: str | None = None, *, quick: bool = False) -> dict:

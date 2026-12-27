@@ -91,7 +91,7 @@ lereels preview FOLDER
 lereels frames FOLDER 6
 ```
 
-`preview.jpg` is the storyboard of the whole video. Look at it first: would you understand it with the sound off? Does anything cover the face? Then look at ten stills in a row of every scene with an effect of your own (`frames`). If it isn't good enough, make it again.
+`preview.jpg` is the storyboard of the whole video. Look at it first: would you understand it with the sound off? Does anything cover the face? Inspect ten stills of each scene with a custom effect using `frames`. Replace `6` with the scene number. Check the [safe area](../../docs/review.md#review-the-frame) on a phone, especially while titles move or shots change. If it isn't good enough, make it again.
 
 `receipt.jpg` comes with it. Read the lines under "Not your words" as if you were this person. Would they say that in front of people who know them? Where their own words are just as sharp, use those. The shorter this list is, the more the video sounds like them.
 
@@ -107,7 +107,7 @@ Allow enough time for rendering. Use a background job for longer recordings. The
 
 ### 9. Hand it over, and remember what they like
 
-Deliver `reel.mp4`, the matching `reel.srt`, `reel-cover.jpg` and the receipt. Check the cover for incomplete text and offer a better frame if needed. Say in one sentence what the signature effect of this video is, and list any fact they have not confirmed yet. Stop here. If they separately ask to share it, follow [publish](../publish/SKILL.md).
+Deliver `reel.mp4`, the matching `reel.srt`, `reel-cover.jpg` and `reel-receipt.jpg` for the default version. Use the corresponding filenames for a variant. Check the cover for incomplete text and offer a better frame if needed. Say in one sentence what the signature effect of this video is, and list any fact they have not confirmed yet. Stop here. If they separately ask to share it, follow [publish](../publish/SKILL.md).
 
 Then ask whether to save this look for other edits of this recording. People come back to a face and a look they recognize, so a new one every time is not always what they want. If yes:
 

@@ -2,6 +2,8 @@
 
 ## 0.5.0 · Unreleased
 
+- Break captions at punctuation and pauses. Use at most seven Chinese characters or seven English words per cue, aiming for six English words or fewer when space is tight.
+- Keep captions, progress bars and grouped overlays in the safe area of new storyboards. Check the preview again when switching an older edit to the new layout.
 - Fit the full width of landscape footage in new picture windows. Keep existing edits intact and offer an explicit crop option.
 - Keep an English Quick opening from trailing into an unfinished phrase when space runs out.
 - Check readiness for a specific language with `doctor --lang`. Flag repeated word endings when the second transcript differs.

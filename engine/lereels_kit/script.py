@@ -17,13 +17,12 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from . import Problem
-from .languages import ENGLISH, Language, spoken_in
-from .text import _converter, align, is_han, joined, likeness, mostly_english, negations, numbers, simplified_left, tidy, units
+from .languages import CHINESE, ENGLISH, Language, spoken_in
+from .text import _converter, align, caption_stop, is_han, joined, likeness, mostly_english, negations, numbers, simplified_left, tidy, units
 
-MOST = 8.0  # Chinese characters in one caption, or twice as many letters
-_STRONG, _SOFT = "。？！?!…", "，、；：,;:"
-# Where a caption changes: every comma and full stop, but not the point of 3.5 or the comma of 1,000.
-_STOPS = re.compile(r"(?<!\d)[,.](?!\d)|(?<=\d)[,.](?!\d)|(?<!\d)[,.](?=\d)|[，。、；;…]+|(?<!\d)[：:](?!\d)")
+MOST = 7  # one Han character, English word or figure per slot
+ENGLISH_TARGET = 6
+_ENGLISH_ROOM = 16.0  # visual width in Han equivalents, separate from the word limit
 FILLERS = {"um", "uh", "er", "erm", "uhm", "hmm", "mm", "嗯", "呃", "額", "啊", "欸", "誒", "哦", "喔", "唉"}
 # A word in Latin letters or a figure, with everything that belongs to it.
 _LATIN = re.compile(r"[$€£#@]?[A-Za-z0-9À-ɏ]+(?:[.'’&+\-/:,%][A-Za-z0-9À-ɏ]+)*[%+#°]*[?!]*")
@@ -89,7 +88,7 @@ def word_spans(text: str) -> tuple[tuple[int, int], ...]:
             at = m.end()
     whole: list[tuple[int, int]] = []
     for a, b in spans:  # a figure keeps its unit, also behind a space: 92 degrees, 92 度, 2017 年, 四年
-        unit = b - a == 1 and is_han(text[a]) or text[a:b].lower() in ENGLISH.units
+        unit = b - a == 1 and is_han(text[a]) or text[a:b] in CHINESE.units or text[a:b].lower() in ENGLISH.units
         if whole and unit and not text[whole[-1][1] : a].strip() and _FIGURE.fullmatch(text[whole[-1][0] : whole[-1][1]]):
             whole[-1] = (whole[-1][0], b)
         else:
@@ -116,32 +115,46 @@ def _hangs(before: list[str], after: list[str], tongue: Language) -> float:
     return cost
 
 
+def _density(text: str) -> float:
+    """One shared seven-slot budget for mixed speech. Long English words can need an earlier break."""
+    parts = units(text.replace("*", ""))
+    width = length(text.rstrip("?!？！"))
+    if any(is_han(p) for p in parts):
+        return max(len(parts), width)
+    return max(len(parts), width * MOST / _ENGLISH_ROOM)
+
+
+def fits_caption(text: str) -> bool:
+    """Never split one indivisible name or figure into fragments to meet the width target."""
+    return _density(text) <= MOST or len(units(text.replace("*", ""))) == 1
+
+
 def _split_long(text: str) -> list[str]:
-    """A caption that is too long as several short ones, broken between words where it reads best."""
-    if length(text) <= MOST:
+    """Break between whole words. Keep emphasis and prefer a balanced pair to a one-word tail."""
+    if fits_caption(text):
         return [text]
     bare, tongue = text.replace("*", ""), spoken_in(text)
     stops = [0]
     for a, b in word_spans(bare):
-        if is_han(bare[a]) and b - a > MOST:  # a single word that is too long for a line
-            stops += range(a + int(MOST), b, int(MOST))
+        if is_han(bare[a]) and b - a > MOST:
+            stops.extend(range(a + MOST, b, MOST))
         stops.append(b)
     if stops[-1] != len(bare):
         stops.append(len(bare))
     best: dict[int, tuple[float, int]] = {0: (0.0, 0)}
-    wanted = length(bare) / max(1, round(length(bare) / 6.5 + 0.49))
     for k, end in enumerate(stops[1:], 1):
-        options = []
-        for start in stops[:k]:
+        for j in range(k - 1, -1, -1):
+            start = stops[j]
             part = bare[start:end].strip()
-            long = length(part)
-            if start in best and part and (long <= MOST or k == stops.index(start) + 1):
-                cost = ((long - wanted) / 2.2) ** 2 + (6 if long < 2 else 0) + (40 * (long - MOST) if long > MOST else 0)
-                if end < len(bare):
-                    cost += _hangs(units(part), units(bare[end:]), tongue)
-                options.append((best[start][0] + cost, start))
-        if options:
-            best[end] = min(options)
+            if not part or start not in best:
+                continue
+            size = _density(part)
+            if size > MOST and j < k - 1:
+                break
+            cost = ((size - ENGLISH_TARGET) / 2.2) ** 2 + (6 if size < 2 else 0)
+            if end < len(bare):
+                cost += _hangs(units(part), units(bare[end:]), tongue)
+            best[end] = min(best.get(end, (float("inf"), 0)), (best[start][0] + cost, start))
     cuts, at = [], len(bare)
     while at:
         cuts.append((best[at][1], at))
@@ -174,15 +187,18 @@ def _with_stars(bare: str, marked: list[bool]) -> str:
 
 
 def short_lines(text: str) -> list[str]:
-    """Any text as captions: a new one at every comma and full stop, and never one that is too long to read."""
+    """Punctuation always ends the cue. A question or exclamation stays attached to its words."""
     bare, marked = text.replace("*", ""), _flags(text)
     found, at = [], 0
-    for m in [*_STOPS.finditer(bare), None]:
-        end = m.start() if m else len(bare)
+    for end in range(len(bare) + 1):
+        if end < len(bare) and not caption_stop(bare, end):
+            continue
         clause = _with_stars(bare[at:end], marked[at:end])
-        if clause.replace("*", "").strip():
+        if clause:
             found += _split_long(re.sub(r"\s+", " ", clause))
-        at = m.end() if m else end
+        if end < len(bare) and bare[end] in "?!？！" and found:
+            found[-1] += bare[end]
+        at = end + 1
     return found
 
 
@@ -208,6 +224,17 @@ def _word_ends(words: list[dict], terms: list[str]) -> set[int]:
             run = []
         if word["s"] and not is_han(word["s"][0]):
             ends.add(i + 1)
+    # A pause or punctuation can still force a boundary, but avoid placing a
+    # measure like 15 克 or 42 公分 on opposite sides of an ordinary wrap.
+    for i, word in enumerate(words[:-1], 1):
+        if not _FIGURE.fullmatch(word["t"]) or word["p"]:
+            continue
+        if words[i]["t"].lower() in ENGLISH.units:
+            ends.discard(i)
+        else:
+            after = "".join(w["t"] for w in words[i : i + 4])
+            measure = next((u for u in CHINESE.units if after.startswith(u)), "")
+            ends.difference_update(range(i, i + len(measure)))
     return ends
 
 
@@ -218,14 +245,15 @@ def _draft_lines(words: list[dict], ends: set[int], tongue: Language) -> list[tu
     text = lambda a, b: _caption(words[a:b])  # noqa: E731
 
     def must(i: int) -> bool:
-        """Does a caption have to end after word i? A comma nobody paused at, after one or two characters, may be ignored."""
-        if words[i]["p"]:
-            start = i
-            while start and not words[start - 1]["p"] and pause[start] < 0.35:
-                start -= 1
-            return not (length(text(start, i + 1)) <= 2 and pause[i + 1] < 0.16 and words[i]["p"] in _SOFT)
-        return pause[i + 1] > 0.55
+        return bool(words[i]["p"]) or pause[i + 1] > 0.55
 
+    # Even a custom term must wrap when the term itself exceeds the hard limit.
+    edge = 0
+    for stop in sorted(ends | {n}):
+        while stop - edge > MOST:
+            edge += MOST
+            ends.add(edge)
+        edge = stop
     stops = sorted({e for e in ends if 0 < e <= n} | {n} | {i + 1 for i in range(n) if must(i)})
     best: dict[int, tuple[float, int]] = {0: (0.0, 0)}
     places = [0, *stops]
@@ -234,10 +262,10 @@ def _draft_lines(words: list[dict], ends: set[int], tongue: Language) -> list[tu
         for start in reversed(places[:k]):
             if start not in best or (any(must(i) for i in range(start, end - 1)) and choice):
                 break
-            long = length(text(start, end))
+            long = _density(text(start, end))
             if long > MOST and choice:
                 break
-            cost = ((long - 6.5) / (2.6 if long < 6.5 else 1.8)) ** 2 + (30 * (long - MOST) if long > MOST else 0) + 0.8
+            cost = ((long - ENGLISH_TARGET) / (2.6 if long < ENGLISH_TARGET else 1.8)) ** 2 + (30 * (long - MOST) if long > MOST else 0) + 0.8
             mark = words[end - 1]["p"]
             cost -= 1.6 if pause[end] > 0.30 else 0.8 if pause[end] > 0.16 else 0.0
             for i in range(start, end - 1):
@@ -313,7 +341,7 @@ def draft(words: list[dict], notes: list[dict], terms: list[str]) -> tuple[list[
 def _caption(words: list[dict]) -> str:
     """Heard words as a caption. Only what is not Chinese needs a space in between."""
     apart = lambda before, now: not is_han(before["t"][-1]) and not is_han(now["t"][0])  # noqa: E731
-    return tidy("".join((" " if i and apart(words[i - 1], w) else "") + w["t"] + w["p"] for i, w in enumerate(words)))
+    return tidy("".join((" " if i and apart(words[i - 1], w) else "") + w["t"] + "".join(c for c in w["p"] if c in "?!？！") for i, w in enumerate(words)))
 
 
 # ---------------------------------------------------------------- reading it back

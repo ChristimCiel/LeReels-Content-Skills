@@ -70,6 +70,7 @@ engine/lereels_kit/faces.py
 engine/lereels_kit/grounds.py
 engine/lereels_kit/languages.py
 engine/lereels_kit/layers.py
+engine/lereels_kit/layout.py
 engine/lereels_kit/listen.py
 engine/lereels_kit/looks.py
 engine/lereels_kit/media.py

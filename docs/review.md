@@ -6,6 +6,28 @@ Pick one English or Mandarin recording with audible speech. For a folder or mult
 
 **Quick** lets your assistant choose a first cut and show a small storyboard. Choose this when the goal is already clear. **Director** gives you a choice of looks, openings and scene details before that preview. Both routes require permission to download tools, use material, replace work and render the final video.
 
+## Review captions and timing
+
+Play the recording with [script.txt](../skills/reel/references/script.md) open. Check every phrase, especially names, amounts, units and negations. A `?` in the note column flags uncertain recognition. A `?` in the caption belongs to the spoken question.
+
+Start a new cue at every punctuation break, even when editing manually. `Wait, is it bitter? Try again!` becomes `Wait` → `is it bitter?` → `Try again!`. Keep marks inside `it's`, `3.5`, `1,200` and `2:30`. Aim for 6 English words per cue, with a maximum of 7. Use at most 7 Chinese characters per cue. [Split sooner](../skills/captions/SKILL.md) when a viewer would have to rush.
+
+| What you need | What to check |
+|---|---|
+| A subtitle file for the source | Keep the script uncut and in order. Run `engine/lereels srt FOLDER --pace original`. Load `captions.srt` alongside the source and check the first and last cues. |
+| A video with captions only | Use `engine/lereels plan FOLDER --captions` on a fresh project. This keeps pauses by default. Run `check`, then `preview`. Inspect the stills and `receipt.jpg` before approving a render. This route exports the MP4, SRT and cover without an additional receipt. |
+| Subtitles for a finished cut | Use the SRT beside that exact MP4. Reordering rows, deleting a passage or changing pace can move the cue times. |
+
+## Review the frame
+
+On the 1080 × 1920 canvas, measure from the top left. Keep essential text and graphics inside **x = 60–1020, y = 150–1540**. Leave 60 pixels on each side, 150 at the top and 380 at the bottom. Align related labels along one edge or center line. Check their entire width, including any background or outline.
+
+New plans enable `"safe_area": true`. The engine fits captions and groups of overlay graphics inside the margins. The underlying footage can still reach the frame edges. Older boards without this field keep their previous layout. To try the new placement, create a variant, set the field at the top level of its board and review the affected scenes. Replanning also uses the new layout.
+
+Watch the beginning, midpoint and end of moving text and transitions. The layout samples motion at selected times. Check for clipping between samples and during zooms. Use `frames` for a closer look. Move a caption with `caption_y` if it covers the mouth. Inspect the result after the change.
+
+Preview the final MP4 on a phone with the destination app's controls visible. Instagram Reels, YouTube Shorts and TikTok can place buttons, usernames and descriptions differently. No fixed margin guarantees visibility. Check a separate SRT in the intended player too, since the player controls its type size, wrapping and position.
+
 ## Review a change in isolation
 
 For landscape footage, new plans preserve the full image inside each picture window. Check words at both edges and any small inset. If a closer view would help, ask first and try `--framing crop` on a new plan. Existing storyboards keep their framing. Switching the board's `framing` between `fit` and `crop` requires a new review.

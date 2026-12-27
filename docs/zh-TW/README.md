@@ -5,11 +5,11 @@
 
 <p align="center">
   <b>把一段口播剪成有字幕的直式短片。</b><br>
-  用 Claude Code 或 Codex 剪輯。輸出前，確認每一幕的字幕和特效。
+  用 Claude Code、Codex 或本機指令，剪輯華語與英語口播。
 </p>
 
 <p align="center">
-  <a href="../../README.md">English</a> &nbsp;·&nbsp; <b>繁體中文</b> &nbsp;·&nbsp; <a href="#試剪範例">試剪</a> &nbsp;·&nbsp; <a href="#選擇技能">技能</a>
+  <a href="../../README.md">English</a> &nbsp;·&nbsp; <b>繁體中文</b> &nbsp;·&nbsp; <a href="#試剪範例">第一次預覽</a> &nbsp;·&nbsp; <a href="#字幕與構圖">字幕</a> &nbsp;·&nbsp; <a href="#選擇技能">技能</a>
 </p>
 
 <p align="center">
@@ -37,6 +37,13 @@
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
 
+| 想做什麼 | 從哪裡開始 |
+|---|---|
+| 先試剪，不提供自己的錄音 | [安裝一種語言](#本機安裝)，再用[咖啡教學試剪](#試剪範例)。 |
+| 剪自己的口播 | [請助理用 Quick 或 Director](#搭配-ai-助理)，輸出前先看分鏡，核對新增文案。 |
+| 只做字幕 | [選擇獨立 SRT 或內嵌字幕的 MP4](#字幕與構圖)。 |
+| 改善字幕斷句 | 用虛構例句[標出理想斷點](#參與貢獻)。 |
+
 ## 範例集
 
 講到「92 度」時，溫度計跟著升起。同一句話可以換個畫風，也能回到錄音核對數字。點選下方圖卡看細節。
@@ -55,16 +62,16 @@
 
 從綠色的 **Code** 選單下載 ZIP，解壓縮後，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
 
-**先選語言** · 華語請直接執行 `engine/lereels setup --lang zh`，再執行 `engine/lereels doctor --lang zh`。想用附帶的華語素材試剪，請助理用 Quick 剪輯 `docs/zh-TW/take.mp4`，逐句核對字幕，再給你看分鏡。下方英文教學可跳過。
+請先安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。
 
-請先安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。英文模型約 267 MB，華語模型約 241 MB，另需安裝相依套件。
+**依口播語言選一列**，先安裝，再檢查。下列容量只計語音模型，另需下載相依套件。
 
-```sh
-engine/lereels setup --lang en
-engine/lereels doctor --lang en
-```
+| 口播語言 | 安裝 | 檢查 |
+|---|---|---|
+| 英語 · 267 MB | `engine/lereels setup --lang en` | `engine/lereels doctor --lang en` |
+| 華語 · 241 MB | `engine/lereels setup --lang zh` | `engine/lereels doctor --lang zh` |
 
-若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次相同語言的檢查。確認 `READY` 後面有你的錄音語言，再開始剪輯。
+若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次相同語言的檢查。確認 `READY` 後面有你的錄音語言，就可以[試剪範例](#試剪範例)，或接著設定 AI 助理。
 
 ### 搭配 AI 助理
 
@@ -98,7 +105,7 @@ codex plugin add lereels@lereels-content-skills
 
 | 技能 | 適用情境 |
 |---|---|
-| [reel](../../skills/reel/SKILL.md) | 透過[三輪選擇](../../skills/reel/references/questions.zh-TW.md)，從原始錄音或影片一路剪到成片。 |
+| [reel](../../skills/reel/SKILL.md) | 用 Quick 先看初剪，或用 Director 透過[三輪選擇](../../skills/reel/references/questions.zh-TW.md)決定細節。 |
 | [rough-cut](../../skills/rough-cut/SKILL.md) | 剪掉停頓、重講和贅詞，保留字幕，不加視覺特效。 |
 | [captions](../../skills/captions/SKILL.md) | 匯出 SRT，或將英文、[繁體中文字幕](../../skills/captions/references/traditional-chinese.md)直接嵌入畫面。 |
 | [storyboard](../../skills/storyboard/SKILL.md) | 在 [board.json](../../skills/storyboard/references/board.md) 規劃開場、場景順序、時間與結尾。 |
@@ -119,22 +126,32 @@ codex plugin add lereels@lereels-content-skills
 
 ## 試剪範例
 
-請使用尚未建立的 `coffee.reel` 資料夾。以下指令會先辨識英文口播，再用[範例剪輯檔](../../examples/coffee/README.md)取代初稿。任一步驟失敗，後續指令就會停止。
+不必安裝 AI 助理，也能用附帶的咖啡教學試剪。[示範成片](../../examples/coffee/README.md)只供對照。每次試剪的斷句、行號與畫風可能不同，請使用同一次辨識產生的腳本與分鏡。剪自己的素材時，請把所有指令中的 `coffee.reel` 換成安裝資料夾以外的私人專案路徑。
+
+**1. 辨識一段口播。** 確認目前資料夾內還沒有 `coffee.reel`，再依已安裝的語言執行其中一條指令。
+
+| 口播語言 | 指令 |
+|---|---|
+| 英語 | `engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel` |
+| 華語 | `engine/lereels listen docs/zh-TW/take.mp4 --lang zh --out coffee.reel` |
+
+**2. 逐句核對。** 打開 `coffee.reel/script.txt`，播放錄音對照。保留來源編號，修正字幕欄，釐清備註欄中每個 `?` 標記後，再刪除該筆備註。沒標記的句子也要聽。刪除整列會剪掉該段，移動整列會改變播放順序。
+
+**3. 建立分鏡。** 核對完逐字稿後執行下列指令。
 
 ```sh
-engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel &&
-cp examples/coffee/script.txt examples/coffee/board.json examples/coffee/look.json coffee.reel/ &&
+engine/lereels plan coffee.reel --energy calm --goal remember &&
 engine/lereels check coffee.reel &&
 engine/lereels preview coffee.reel
 ```
 
-打開 `coffee.reel/preview.jpg` 檢查分鏡順序，再用 `coffee.reel/receipt.jpg` 逐一核對畫面上的標題和標籤。英文範例裡，講者確實說了「92 degrees」，開場白「Stop blaming the beans」則是剪輯時新增的文案。
+若 `check` 出現 `FIX`，先修正指定的字幕或場景，再重跑 `check` 和 `preview`。打開 `coffee.reel/preview.jpg` 查看分鏡順序，再用 `coffee.reel/receipt.jpg` 核對畫面上的標題和標籤。英文示範片裡，講者確實說了「92 degrees」，開場白「Stop blaming the beans」則是剪輯時新增的文案。
 
 ![中文示範片的分鏡圖，標示各場景的時間、字幕與特效。](images/storyboard.jpg)
 
 [查看中文版文案核對表](images/receipt.jpg) · [了解如何編輯 script.txt](../../skills/reel/references/script.md)
 
-先修正標為 `FIX` 的問題，向講者確認存疑的細節。看過預覽、確認無誤後，再輸出成片。
+**4. 覆核後輸出。** 向講者確認存疑的細節，並[檢查字幕與構圖](#字幕與構圖)。剪接、畫面文字都確認後，再輸出成片。
 
 ```sh
 engine/lereels render coffee.reel
@@ -142,24 +159,39 @@ engine/lereels render coffee.reel
 
 到 `coffee.reel/` 查看 `reel.mp4`（1080 × 1920 成片）、`reel.srt`（字幕）、`reel-cover.jpg`（封面）和 `reel-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
 
-新建分鏡會保留橫式影片的完整寬度。預覽時請檢查畫面邊緣及小視窗內的文字。需要拉近主體時，可以另建版本，在規劃分鏡時加上 `--framing crop`。
-
 ### 試做另一個開場
 
-複製腳本、分鏡、畫風和隨機種子。修改 `coffee.reel/b.json` 的第一個標題，再比較受影響的場景。
+複製腳本、分鏡、畫風和隨機種子。請用尚未使用的版本名稱，例如 `b`。
 
 ```sh
 engine/lereels variant coffee.reel --name b
 ```
 
-改完標題後執行這兩條指令。
+修改 `coffee.reel/b.json` 的開場文案，再比較、檢查並預覽新版本。
 
 ```sh
-engine/lereels compare coffee.reel --name b
+engine/lereels compare coffee.reel --name b &&
+engine/lereels check coffee.reel --name b &&
 engine/lereels preview coffee.reel --name b
 ```
 
 比較結果會列出改過的畫面文字。省略 `--name b` 就能切回原版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
+
+## 字幕與構圖
+
+一次顯示一行字幕。**中文每行最多 7 字，英文以 6 個單字為目標，最多 7 個**。手機看起來太擠就提早斷行。手動編輯也一樣，每遇到斷句標點就換下一則字幕。問號、驚嘆號留在前一句，保留 `it's`、`3.5`、`1,200`、`2:30` 內的符號。
+
+> 「苦嗎？先別換豆子，試試降溫！」→ `苦嗎？` → `先別換豆子` → `試試降溫！`
+
+| 需要的成品 | 辨識並核對腳本後，接著做什麼 |
+|---|---|
+| 配原始錄音或影片的 SRT | 保留所有段落和原順序，執行 `engine/lereels srt coffee.reel --pace original`。播放原始檔時載入 `captions.srt` 即可，不必建立分鏡或輸出影片。 |
+| 只加字幕的影片 | 開新專案試剪時，把範例的分鏡指令換成 `engine/lereels plan coffee.reel --captions`。預設保留停頓，檢查並預覽後再輸出。核對表沿用預覽時的 `receipt.jpg`。 |
+| 配剪輯成片的 SRT | 使用與 `reel.mp4` 一起輸出的 `reel.srt`，時間軸才會和剪輯結果一致。 |
+
+**用手機檢查。** 以 1080 × 1920 畫面左上角為原點，重要文字和圖像盡量放在 **x = 60–1020、y = 150–1540** 內。相關標籤沿同一側或中線對齊。新分鏡預設啟用[安全區](../../docs/review.md#review-the-frame)，舊分鏡保留原配置，可在副本中加入 `"safe_area": true` 試用。Instagram Reels、YouTube Shorts 和 TikTok 的按鈕、帳號與說明欄位置會變動，安全區無法保證完全避開遮擋。發佈前請在目標 App 預覽，特別留意文字移動和轉場。
+
+新建分鏡會保留橫式影片的完整寬度。預覽時請檢查畫面兩側及小視窗內的文字。需要拉近主體時，可以另建版本，在規劃分鏡時加上 `--framing crop`。
 
 ## 發佈成片
 
@@ -182,7 +214,7 @@ engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 
 ## 參與貢獻
 
-從一個小地方開始。看到字幕斷句不自然，可以寫一句虛構的例句，標示理想斷點。例如讓「25 公克」留在同一行。
+回報字幕問題時，附上語言、虛構例句與理想斷點。例如「首先，秤出 25 公克。」應顯示 `首先` → `秤出 25 公克`。若受邀提交修正，請加入對應測試，並同步更新兩種語言的說明。
 
 <p align="center">
   <a href="../../CONTRIBUTING.md"><img src="images/button-contribute.svg" height="40" alt="閱讀貢獻指南"></a>

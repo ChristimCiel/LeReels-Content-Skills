@@ -68,7 +68,7 @@ ENGLISH = Language(
     head="""\
 # This script is the edit. A line that stays is in the video, a deleted line is cut, and a moved line takes its picture and sound along.
 # Each line: number | second | caption | note. Change only the caption. The number has to stay.
-# A caption has at most 16 letters or so, without commas or full stops: start a new line instead. Longer ones are split for you.
+# Aim for 6 English words per caption, at most 7. Punctuation starts a new caption. Keep figures and units together.
 # Split a line: write its number on two lines in a row. Join two lines: write 012+013. Words between *asterisks* stand out.
 # Notes: ? means the two listenings heard different things, = means it is said again later, ~ marks a filler. Delete a note once it is settled.
 """,
@@ -159,7 +159,7 @@ CHINESE = Language(
     head="""\
 # 剪接稿：留著的行會出現在成片裡，刪掉的行會被剪掉，搬動的行會連畫面和聲音一起搬動。
 # 格式：編號 | 秒數 | 字幕 | 備註。只改「字幕」，編號不要動。
-# 每行最多 8 個字，不用逗號和句號：該停的地方就換一行。太長的行會自動拆開。
+# 中文每行最多 7 個字。英文以 6 個單字為目標，最多 7 個。遇標點就換行，數字與單位請放一起。
 # 拆成兩句：同一個編號寫成連續兩行。併成一句：編號寫成 012+013。*星號* 之間的字會加重。
 # 備註 ? 是兩次聽寫不一樣，= 是後面又講了一次，~ 是贅字。處理完就把備註刪掉。
 """,

@@ -23,7 +23,7 @@ import numpy as np
 from . import Problem
 from .languages import CHINESE, ENGLISH
 from .media import home
-from .text import _ENGLISH_NUMBER, is_han, joined, likeness, numbers, ordinary, to_traditional, units
+from .text import _ENGLISH_NUMBER, caption_stop, is_han, joined, likeness, numbers, ordinary, to_traditional, units
 
 HOP = 0.01  # seconds between two loudness readings
 _RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
@@ -213,35 +213,30 @@ def _decode(recognizer, sound: np.ndarray, rate: int):
     return stream.result
 
 
-_MARK = re.compile(r"[，。？！、；：,.?!;:…]")
-
-
 def _to_units(tokens: list[str], times: list[float], offset: float) -> list[dict]:
-    """Join the model's word pieces into characters and whole words, each with the moment it starts."""
+    """Recover word times across model pieces, including punctuation attached to a word."""
+    # Look on both sides of a mark even if the recognizer split a decimal or contraction.
+    pieces, starts = [], []
+    for token, at in zip(tokens, times):
+        piece = token.replace("▁", " ") or " "
+        pieces.append(piece)
+        lead = len(piece) - len(piece.lstrip())
+        starts.extend(at + (0.12 * (j - lead) if is_han(c) else 0) for j, c in enumerate(piece))
+    text = "".join(pieces)
     out: list[dict] = []
-    gap = False
-    for piece, at in zip(tokens, times):
-        fresh, piece = gap or piece.startswith((" ", "▁")), piece.strip(" ▁")
-        gap = not piece  # a piece of nothing but space: the next one starts a new word
-        if gap:
-            continue
-        if _MARK.fullmatch(piece):
-            follows_digit = out and out[-1]["s"][-1:].isdigit() and piece in ".:,"
-            if follows_digit:
-                out[-1]["open"] = piece  # 4.5 arrives as three pieces; wait for what comes next
-            if out:
-                out[-1]["p"] = piece
-            continue
-        joins = out and not is_han(piece[0]) and not is_han(out[-1]["s"][-1]) and not fresh
-        if joins and (not out[-1]["p"] or (out[-1].get("open") and piece[0].isdigit())):
-            last = out[-1]
-            last["s"] += (last.pop("open", "") if last["p"] else "") + piece
-            last["p"] = ""
-            continue
-        for k, part in enumerate(piece if all(is_han(c) for c in piece) else [piece]):
-            out.append({"s": part, "a": round(offset + at + 0.12 * k, 3), "p": ""})
-    for unit in out:
-        unit.pop("open", None)
+    fresh = True
+    for i, c in enumerate(text):
+        if c.isspace():
+            fresh = True
+        elif caption_stop(text, i):
+            if out and (not out[-1]["p"] or c in "?!？！"):
+                out[-1]["p"] += c
+            fresh = True
+        elif not fresh and not is_han(c) and not is_han(out[-1]["s"][-1]):
+            out[-1]["s"] += c
+        else:
+            out.append({"s": c, "a": round(offset + starts[i], 3), "p": ""})
+            fresh = False
     return out
 
 

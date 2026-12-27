@@ -59,7 +59,8 @@ class Draft(unittest.TestCase):
 
     def test_captions_are_short_and_whole(self):
         for row in self.rows:
-            self.assertLessEqual(script.length(row[2]), script.MOST, row)
+            self.assertLessEqual(len(row[2].split()), 7, row)
+            self.assertTrue(script.fits_caption(row[2]), row)
             self.assertNotRegex(row[2], r"[.,;:]$")
         self.assertFalse([r for r in self.rows if r[2].split()[-1].lower() in ("the", "a", "to", "of", "your", "is")], self.draft)
 
