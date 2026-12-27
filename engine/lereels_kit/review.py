@@ -38,11 +38,8 @@ def revision(opened: Opened, job, receipt: list[dict], corrections: list) -> str
     return hashlib.sha256(json.dumps(state, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
-def report(job, opened: Opened, reviewed: str | None = None) -> dict:
-    findings = judge(opened)
-    items, corrections = account(opened)
-    receipt = [asdict(item) for item in items]
-    key = revision(opened, job, receipt, corrections)
+def questions(opened: Opened, findings, items, corrections) -> list[str]:
+    """Return unanswered questions without reading the media again."""
     reasons = list(dict.fromkeys(findings.ask))
     if any(item.kind != "said" for item in items) or opened.board.raw.get("confirmed") or any(
         effect.get("confirmed") for scene in opened.board.scenes for effect in scene.raw.get("effects", [])
@@ -53,6 +50,15 @@ def report(job, opened: Opened, reviewed: str | None = None) -> dict:
         reasons.append(f"Review manually confirmed script lines: {', '.join(manual)}.")
     if corrections:
         reasons.append("Check the corrected captions against the recording.")
+    return reasons
+
+
+def report(job, opened: Opened, reviewed: str | None = None) -> dict:
+    findings = judge(opened)
+    items, corrections = account(opened)
+    receipt = [asdict(item) for item in items]
+    key = revision(opened, job, receipt, corrections)
+    reasons = questions(opened, findings, items, corrections)
     if reviewed is not None and reviewed != key:
         reasons.append("The reviewed revision does not match this edit. Review the current preview again.")
     if findings.stop:

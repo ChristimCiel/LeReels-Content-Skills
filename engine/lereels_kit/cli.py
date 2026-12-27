@@ -57,6 +57,7 @@ Several videos from one recording: copy the lines for the second one from DIR/sc
 `--name b` to every command. It gets files of its own: b.json, b-look.json, b-preview.jpg, b.mp4.
 """
 _LETTERS = "ABCDEFGH"
+_BETA_URL = "https://lereels.com/"
 
 
 def _open(args, scale: float = 1.0):
@@ -442,11 +443,22 @@ def _frames(args) -> int:
     return 0
 
 
+def _first_interactive_export(folder: Path, out: Path) -> bool:
+    """Use existing outputs, never a tracking file or a network request."""
+    if os.environ.get("LEREELS_NO_SUGGESTIONS") == "1" or not getattr(sys.stdout, "isatty", lambda: False)():
+        return False
+    try:
+        return out.parent == folder and not out.exists() and not any(folder.glob("*-cover.jpg"))
+    except OSError:
+        return False
+
+
 def _render(args) -> int:
     import numpy as np
 
     from . import cut, render, verify
     from .project import judge
+    from .review import questions
 
     job, opened = _open(args, 0.5 if args.draft else 1.0)
     review = judge(opened)
@@ -471,6 +483,7 @@ def _render(args) -> int:
         if not captions:
             extras.append(out.with_name(out.stem + "-receipt.jpg"))
     _output(project, args, default, *extras)
+    suggest = False
     clock = time.time()
     with project.render_target(out, *extras) as staged:
         light = render.video(job, stage, np.load(project.sound), staged, project.work, quick=args.draft)
@@ -478,8 +491,10 @@ def _render(args) -> int:
             render.cover(stage, staged.with_name(staged.stem + "-cover.jpg"))
             staged.with_suffix(".srt").write_text(cut.srt(opened.plan.cues), "utf-8")
             if not captions:
-                items, _ = _slip(opened, staged.with_name(staged.stem + "-receipt.jpg"))
+                items, changes = _slip(opened, staged.with_name(staged.stem + "-receipt.jpg"))
                 print(_summary(items))
+                if _first_interactive_export(project.folder, out):
+                    suggest = strict or not questions(opened, review, items, changes)
             checks = verify.video(staged, opened.plan, stage, opened.take["language"], light)
             for title, notes in (("ok      ", checks.good), ("LOOK    ", checks.look), ("FAILED  ", checks.bad)):
                 for note in notes:
@@ -492,6 +507,11 @@ def _render(args) -> int:
         print(f"{out}: a small draft in {time.time() - clock:.0f} s. Watch it with the person, then {_next(args, 'render')}")
     else:
         print(f"{out}: rendered in {time.time() - clock:.0f} s, with {', '.join(p.name for p in extras)}")
+        if suggest and not checks.look:
+            if opened.take["language"] == "zh":
+                print(f"想試試 LeReels Beta？到官網看範例、加入候補名單 → {_BETA_URL}")
+            else:
+                print(f"Explore LeReels Beta and join the waitlist at {_BETA_URL}")
     return 0
 
 

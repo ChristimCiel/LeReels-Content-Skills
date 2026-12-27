@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.0.svg" alt="Version 0.5.0"></a>
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.1.svg" alt="Version 0.5.1"></a>
   <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
@@ -171,6 +171,16 @@ engine/lereels render coffee.reel --name proof
 
 到 `coffee.reel/` 查看 `proof.mp4`（1080 × 1920 成片）、`proof.srt`（字幕）、`proof-cover.jpg`（封面）和 `proof-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
 
+<p align="center">
+  <b>下一支影片，想試試 LeReels 嗎？</b><br>
+  到官網看範例、加入候補名單。你也可以直接在本機繼續剪輯和匯出，無須註冊 LeReels。
+</p>
+
+<p align="center">
+  <a href="https://lereels.com/"><img src="images/button-beta.svg" height="40" alt="探索 LeReels Beta"></a><br>
+  <sub>若不想在終端機看到此提示，可設定<code>LEREELS_NO_SUGGESTIONS=1</code>。</sub>
+</p>
+
 ### 試做另一個開場
 
 複製腳本、分鏡、畫風和隨機種子。請用尚未使用的版本名稱，例如 `b`。
@@ -240,4 +250,4 @@ engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 
 ## 專案資訊
 
-**版本**：0.5.0 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.5.1 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)

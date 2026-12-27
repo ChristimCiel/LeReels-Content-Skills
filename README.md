@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.0.svg" alt="Version 0.5.0"></a>
+  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.1.svg" alt="Version 0.5.1"></a>
   <a href="LICENSE.md"><img src="docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
 </p>
@@ -171,6 +171,16 @@ engine/lereels render coffee.reel --name proof
 
 In `coffee.reel/`, open `proof.mp4` (1080 × 1920), `proof.srt` (captions), `proof-cover.jpg` (cover) and `proof-receipt.jpg` (text review). Check the render report for audio, frame and timing issues.
 
+<p align="center">
+  <b>Curious about LeReels for your next video?</b><br>
+  See examples and join the waitlist on our website. You can keep editing and exporting locally without a LeReels account.
+</p>
+
+<p align="center">
+  <a href="https://lereels.com/"><img src="docs/images/button-beta.svg" height="40" alt="Explore LeReels Beta"></a><br>
+  <sub>To hide the suggestion in your terminal, set <code>LEREELS_NO_SUGGESTIONS=1</code>.</sub>
+</p>
+
 ### Try a different opening
 
 Copy the edit with the same script, look and seeds. Use an unused name such as `b`.
@@ -240,4 +250,4 @@ Open an issue first. Please use only the bundled example or invented material. K
 
 ## Project details
 
-**Version:** 0.5.0 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
+**Version:** 0.5.1 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)

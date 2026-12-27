@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 · Public preview · 2026-12-28
+
+- Add an optional link to the LeReels Beta website after a finished edit. Local editing and export need no LeReels account.
+- Keep the suggestion out of videos, captions, publishing, drafts and redirected output. To hide it in the terminal, set `LEREELS_NO_SUGGESTIONS=1`.
+
 ## 0.5.0 · Public preview · 2026-12-27
 
 - Check for curl before fetching models and keep FFmpeg setup instructions in the selected recording language.
