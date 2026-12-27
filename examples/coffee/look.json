@@ -1,0 +1,87 @@
+{
+ "direction": "comic",
+ "seed": 11,
+ "colors": {
+  "ground": "#E5D800",
+  "ink": "#111114",
+  "card": "#FFFFFF",
+  "accent": "#0079F8",
+  "accent2": "#F13AAE",
+  "accent3": "#FBDA1B",
+  "type": "#111114",
+  "onaccent": "#FFFFFF",
+  "onaccent2": "#101014",
+  "line": "#C3B803",
+  "muted": "#6B6B6D",
+  "mark": "#0079F8",
+  "spark": "#FBDA1B",
+  "lit": "#FFFFFF",
+  "white": "#FFFFFF",
+  "black": "#0C0C0F",
+  "shade": "#403C00"
+ },
+ "title": {
+  "font": "marker",
+  "latin": "Bangers",
+  "bold": 0.02,
+  "track": 0,
+  "lean": 0.1
+ },
+ "caption": {
+  "font": "sans",
+  "latin": "Bangers",
+  "bold": 0,
+  "track": 0,
+  "lean": 0.06,
+  "mode": "scale",
+  "size": 104,
+  "y": 1290,
+  "strong": "spark"
+ },
+ "skin": "comic",
+ "radius": 4,
+ "border": 4,
+ "shadow": "hard",
+ "light": -0.6371478066396714,
+ "motion": {
+  "enter": [
+   "pop",
+   "stamp",
+   "slam"
+  ],
+  "tempo": 0.89,
+  "by": "word",
+  "stepped": false
+ },
+ "cuts": [
+  "blocks",
+  "flash",
+  "zoom"
+ ],
+ "ground": "halftone",
+ "shots": [
+  "close",
+  "card",
+  "full",
+  "cutout"
+ ],
+ "window": {
+  "shape": "arch",
+  "tilt": 1.6
+ },
+ "texture": {
+  "halftone": 0.1
+ },
+ "grade": "punch",
+ "sounds": {
+  "kit": "punch",
+  "seed": 4905
+ },
+ "mark": "marker",
+ "meter": "top",
+ "opening": [
+  "full",
+  "lower",
+  "rays"
+ ]
+}

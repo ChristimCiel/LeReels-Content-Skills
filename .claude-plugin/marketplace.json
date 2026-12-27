@@ -1,0 +1,27 @@
+{
+  "name": "lereels-content-skills",
+  "owner": {
+    "name": "LeReels"
+  },
+  "metadata": {
+    "description": "Six skills and a local editing engine for spoken video and audio.",
+    "version": "0.3.1"
+  },
+  "plugins": [
+    {
+      "name": "lereels",
+      "source": "./",
+      "description": "Edit a spoken recording into a vertical video. Review cuts, captions, a storyboard and timed effects, then render and verify the result locally. Supports English and Mandarin.",
+      "category": "media",
+      "tags": [
+        "video",
+        "captions",
+        "storyboard",
+        "effects",
+        "talking-head",
+        "english",
+        "traditional-chinese"
+      ]
+    }
+  ]
+}

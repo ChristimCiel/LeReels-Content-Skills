@@ -1,0 +1,39 @@
+---
+name: check
+description: Checks a talking-head Reel before or after it is rendered. Does the opening hold people, do the captions match what is said, are the lines short enough, are years, amounts and names right, does an effect cover the face or another effect, did a cut take off a word, is it loud enough. Use it for "check my Reel before I post", "are the captions right", "why does nobody watch to the end", 「幫我檢查這支」「發布前看一下」「字幕有沒有錯」「為什麼沒人看完」.
+---
+
+# Final check
+
+**Tool**: `${CLAUDE_PLUGIN_ROOT}/engine/lereels`. If the text above did not turn into a real path, use `engine/lereels` two folders above this file.
+
+## A video made with this plugin
+
+1. `lereels check FOLDER`: do the captions, figures and names match the recording? Are the hook, the rehooks and the ending there? Does an effect cover the face, the captions or another effect? Is there a stretch where nothing new happens?
+2. `lereels receipt FOLDER`: which words on the screen did the person never say? Show them `receipt.jpg`, and let them read that part before they post.
+3. `lereels render FOLDER`: after rendering, the engine watches and listens to the result. It reports black pictures, frozen pictures, fast flashing, loudness, long pauses, captions that are too short to read, and words lost at a cut.
+4. Open `reel-cover.jpg`. Then take one picture for every second of `reel.mp4`, put them on one sheet, and look at the whole video yourself.
+
+## A video made with something else
+
+Transcribe it with `lereels listen FILE`, and compare it with the captions on the screen, sentence by sentence. The engine can't read text in a picture, so take pictures and look: one every half second for the first three seconds, then one every two seconds.
+
+## What to look for
+
+| When | Ask yourself |
+|---|---|
+| Second 0 | Is there a word and a movement in the very first picture? Or somebody getting ready to speak? |
+| The first 3 seconds | With the sound off, do I know what this is about and why I should stay? |
+| Every 10 to 17 seconds | Is there a new question or a turn that wins people back? |
+| Any moment | Does the picture go without anything new for more than 3 to 5 seconds? |
+| The last 3 seconds | Is the question from the opening answered? Is there exactly one thing to do? |
+
+## How to report
+
+First say whether it can be posted, then list the problems. For each one, say at which second it is, what is wrong and how to fix it. Sort them into three groups:
+
+- **Must fix**: a wrong figure, name or year, captions that say something else than the voice, an effect on the face, a word cut off, more than three flashes in one second (they can trigger seizures)
+- **Should fix**: odd line breaks, lines that are too long, a slow opening, no rehook in the middle, effects that have nothing to do with the topic
+- **Please confirm**: facts that only the speaker can know
+
+Say plainly what you did not check. You can't hear whether a sound effect is pleasant, for example, and you can't tell whether they have the rights to a piece of music.

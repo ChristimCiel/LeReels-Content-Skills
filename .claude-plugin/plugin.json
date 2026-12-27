@@ -1,0 +1,26 @@
+{
+  "name": "lereels",
+  "displayName": "LeReels Content Skills",
+  "version": "0.3.1",
+  "description": "Edit a spoken recording into a vertical video. Review cuts, captions, a storyboard and timed effects, then render and verify the result locally. Supports English and Mandarin.",
+  "author": {
+    "name": "LeReels"
+  },
+  "homepage": "https://github.com/ChristimCiel/LeReels-Content-Skills",
+  "repository": "https://github.com/ChristimCiel/LeReels-Content-Skills",
+  "license": "FSL-1.1-ALv2",
+  "keywords": [
+    "video",
+    "reels",
+    "shorts",
+    "tiktok",
+    "captions",
+    "subtitles",
+    "storyboard",
+    "effects",
+    "motion-graphics",
+    "talking-head",
+    "english",
+    "traditional-chinese"
+  ]
+}

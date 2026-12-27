@@ -1,0 +1,130 @@
+{
+  "energy": "high",
+  "goal": "comment",
+  "tail": 1.2,
+  "scenes": [
+    {"lines": "001-004", "role": "hook", "shot": "none", "cut": "cut", "effects": [
+      {"use": "title", "text": "Bitter\ncoffee?\n*Tune it*", "style": "stack"},
+      {"use": "wave"},
+      {"use": "burst", "at": "not the beans"}
+    ]},
+    {"lines": "005-007", "role": "setup", "shot": "none", "cut": "cut", "tone": "accent2", "effects": [
+      {"use": "words", "lines": ["I'm Mia", "and here are", "3 steps to fix it"]},
+      {"use": "shake"}
+    ]},
+    {"lines": "010-013", "role": "point", "shot": "none", "cut": "cut", "ground": "rays", "effects": [
+      {"made": "Radio tuned to 92", "why": "She says to dial the kettle to 92, and a dial is also what a radio has: the needle searches back and forth, and the lamp comes on at 92", "layers": [
+        {"group": [
+          {"path": "M-250 -290 C-250 -400 250 -400 250 -290", "fill": "none", "stroke": "#24140D", "width": 30},
+          {"rect": [880, 590], "radius": 70, "fill": "accent2", "stroke": "#24140D", "width": 14},
+          {"rect": [780, 196], "radius": 26, "fill": "card", "stroke": "#24140D", "width": 10, "y": -160},
+          {"rect": [780, 196], "radius": 26, "fill": "accent/0.55", "y": -160, "at": "92 degrees", "in": "fade"},
+          {"rect": [6, 40], "fill": "type", "x": "-340 + i*28.33", "y": -208, "repeat": 25},
+          {"rect": [10, 66], "fill": "type", "x": "-340 + i*113.33", "y": -196, "repeat": 7},
+          {"rect": [12, 176], "radius": 6, "fill": "#D8402B", "y": -160, "x": [[0, -330], ["dial", 40, "inout"], ["kettle", 330, "inout"], ["92 degrees", 150, "back"]]},
+          {"circle": 15, "repeat": 40, "fill": "#24140D", "x": "-348 + (i % 8)*50", "y": "24 + floor(i/8)*50", "scale": "0.62 + 0.85*a"},
+          {"group": [
+            {"circle": 104, "fill": "card", "stroke": "#24140D", "width": 12},
+            {"circle": 74, "fill": "none", "stroke": "type/0.25", "width": 6},
+            {"line": [[0, -30], [0, -92]], "stroke": "#D8402B", "width": 14}
+          ], "x": 262, "y": 118, "rotate": [[0, -130], ["dial", 6, "inout"], ["kettle", 130, "inout"], ["92 degrees", 52, "back"]]},
+          {"circle": 17, "x": 108, "y": 226, "fill": [[0, "#5B2A20"], ["92 degrees", "#5B2A20"], ["92 degrees+0.05", "#FF5A3C"]], "stroke": "#24140D", "width": 6}
+        ], "x": 540, "y": 930, "in": "rise"},
+        {"text": "#°", "count": [[0, 0], [0.45, 92, "expo"]], "form": "{:.0f}", "size": 340, "x": 560, "y": 400, "at": "92 degrees", "in": "pop", "fill": "accent", "stroke": "#24140D", "width": 26, "loop": "pulse"}
+      ], "moves": [{"move": "punch", "at": "92 degrees", "to": 1.08}], "sounds": [["blip", "dial", 0.6], ["swish", "kettle", 0.6], ["ding", "92 degrees", 1.0]]},
+      {"use": "shake", "at": "92 degrees"}
+    ]},
+    {"lines": "014-018", "role": "rehook", "shot": "none", "cut": "leak", "tone": "accent", "ground": "stripes", "effects": [
+      {"made": "Mixing sliders", "why": "Coffee and water are mixed like two tracks of a song: a little coffee, and the water all the way up", "layers": [
+        {"group": [
+          {"rect": [330, 860], "radius": 34, "fill": "#24140D", "stroke": "none"},
+          {"rect": [44, 6], "fill": "card/0.5", "x": -96, "y": "-300 + i*60", "repeat": 11},
+          {"rect": [44, 6], "fill": "card/0.5", "x": 96, "y": "-300 + i*60", "repeat": 11},
+          {"rect": [22, 620], "radius": 11, "fill": "#0C0705"},
+          {"rect": [22, 620], "radius": 11, "fill": "accent2", "anchor": "bottom", "y": 310, "sy": [[0, 0.02], ["15 grams", 0.02], ["15 grams+0.5", 0.13, "back"]]},
+          {"group": [
+            {"rect": [190, 88], "radius": 18, "fill": "card", "stroke": "#0C0705", "width": 10},
+            {"rect": [130, 10], "radius": 5, "fill": "#D8402B"}
+          ], "y": [[0, 300], ["15 grams", 300], ["15 grams+0.5", 229.39999999999998, "back"]]},
+          {"text": "Coffee", "size": 84, "y": 480, "fill": "#24140D"},
+          {"text": "15 g", "size": 118, "y": -510, "at": "15 grams", "in": "pop", "fill": "card", "stroke": "#24140D", "width": 22}
+        ], "x": 330, "y": 830, "in": "rise"},
+        {"group": [
+          {"rect": [330, 860], "radius": 34, "fill": "#24140D", "stroke": "none"},
+          {"rect": [44, 6], "fill": "card/0.5", "x": -96, "y": "-300 + i*60", "repeat": 11},
+          {"rect": [44, 6], "fill": "card/0.5", "x": 96, "y": "-300 + i*60", "repeat": 11},
+          {"rect": [22, 620], "radius": 11, "fill": "#0C0705"},
+          {"rect": [22, 620], "radius": 11, "fill": "accent2", "anchor": "bottom", "y": 310, "sy": [[0, 0.02], ["225 grams", 0.02], ["225 grams+0.5", 1.0, "back"]]},
+          {"group": [
+            {"rect": [190, 88], "radius": 18, "fill": "card", "stroke": "#0C0705", "width": 10},
+            {"rect": [130, 10], "radius": 5, "fill": "#D8402B"}
+          ], "y": [[0, 300], ["225 grams", 300], ["225 grams+0.5", -310.0, "back"]]},
+          {"text": "Water", "size": 84, "y": 480, "fill": "#24140D"},
+          {"text": "225 g", "size": 118, "y": -510, "at": "225 grams", "in": "pop", "fill": "card", "stroke": "#24140D", "width": 22}
+        ], "x": 750, "y": 830, "in": "rise"}
+      ], "grow": 0.9, "dy": -20, "sounds": [["click", "15 grams", 0.9], ["riser", "225 grams-0.4", 0.6], ["thud", "225 grams+0.4", 0.9]]},
+      {"use": "punch", "at": "225 grams"}
+    ]},
+    {"lines": "019-023", "role": "point", "shot": "none", "cut": "cut", "tone": "accent2", "ground": "waves", "effects": [
+      {"made": "Record that pours", "why": "From above, pouring in circles looks like a turning record: the arm is the spout, and the groove is the water", "layers": [
+        {"group": [
+          {"group": [
+            {"circle": 410, "fill": "#17100C", "stroke": "#0C0705", "width": 10},
+            {"circle": 395, "fill": "none", "stroke": "#3B2C22", "width": 5, "scale": "0.46 + 0.54*i/11", "repeat": 12},
+            {"path": "M0 0 L-90 -385 A395 395 0 0 1 90 -385 Z", "fill": "white/0.10", "rotate": "i*180", "repeat": 2},
+            {"path": "M0 -40 L9 -41 L18 -40 L27 -37 L35 -32 L43 -25 L49 -16 L53 -6 L55 6 L55 18 L51 30 L46 41 L37 51 L26 60 L14 66 L0 69 L-15 69 L-30 67 L-44 61 L-57 51 L-68 39 L-77 25 L-82 9 L-84 -9 L-82 -27 L-76 -44 L-67 -60 L-54 -75 L-38 -86 L-20 -94 L-0 -98 L21 -98 L41 -93 L61 -84 L79 -71 L93 -54 L104 -34 L111 -12 L113 12 L110 36 L102 59 L89 80 L71 98 L50 112 L26 122 L0 127 L-27 126 L-53 120 L-78 107 L-100 90 L-118 68 L-132 43 L-140 15 L-142 -15 L-137 -45 L-127 -73 L-110 -99 L-88 -122 L-62 -139 L-32 -151 L-0 -156 L33 -154 L65 -146 L95 -131 L122 -110 L143 -83 L159 -52 L169 -18 L171 18 L165 54 L152 88 L132 119 L105 145 L74 165 L38 179 L0 185 L-39 183 L-77 173 L-112 154 L-143 129 L-169 97 L-187 61 L-197 21 L-199 -21 L-192 -63 L-177 -102 L-153 -138 L-122 -168 L-85 -192 L-44 -207 L-0 -214 L45 -211 L89 -199 L129 -178 L165 -148 L194 -112 L215 -70 L226 -24 L228 24 L220 72 L202 117 L175 157 L139 192 L97 218 L50 236 L-0 243 L-51 240 L-100 226 L-146 201 L-186 168 L-219 126 L-242 79 L-255 27 L-257 -27 L-248 -80 L-227 -131 L-196 -177 L-156 -215 L-109 -245 L-56 -264 L-0 -272 L57 -268 L112 -252 L163 -225 L208 -187 L244 -141 L270 -88 L284 -30 L286 30 L275 89 L252 146 L218 196 L174 239 L121 271 L62 293 L-0 301 L-63 296 L-124 279 L-180 248 L-229 207 L-269 155 L-297 97 L-313 33 L-315 -33 L-303 -98 L-277 -160 L-239 -216 L-191 -262 L-133 -298 L-68 -321 L-0 -330", "fill": "none", "stroke": "#E9C9A0", "width": 26, "trim": [0, [[0, 0], [1.75, 1, "linear"]]], "at": "in circles-0.25"},
+            {"circle": 150, "fill": "accent", "stroke": "#0C0705", "width": 10},
+            {"circle": 112, "fill": "#7A4A2C"},
+            {"circle": 13, "fill": "#C99A6B", "x": "96*sqrt(rand(i+3))*cos(rand(i+7)*6.283)", "y": "96*sqrt(rand(i+3))*sin(rand(i+7)*6.283)", "scale": "(0.5 + rand(i))*(0.8 + 0.4*abs(sin(t*3 + i)))", "repeat": 20, "stagger": 0.03, "at": "bloom", "in": "pop"},
+            {"circle": 16, "fill": "card"}
+          ], "rotate": [[0, 0], ["then pour", 30, "linear"], ["then pour+0.4", 60, "in"], ["then pour+3", 420, "linear"]]},
+          {"circle": 172, "fill": "none", "stroke": "#D8402B", "width": 20, "rotate": -90, "trim": [0, [[0, 0], ["then pour", 1, "linear"]]], "at": "bloom", "until": "then pour+0.3"},
+          {"group": [
+            {"circle": 62, "fill": "card", "stroke": "#0C0705", "width": 12},
+            {"line": [[0, 0], [0, 330], [-60, 470]], "stroke": "#0C0705", "width": 40},
+            {"line": [[0, 0], [0, 330], [-60, 470]], "stroke": "card", "width": 20},
+            {"rect": [58, 92], "radius": 12, "fill": "#D8402B", "stroke": "#0C0705", "width": 10, "x": -66, "y": 486, "rotate": 23},
+            {"circle": 20, "fill": "#0C0705"}
+          ], "x": 420, "y": -440, "rotate": [[0, -14], ["then pour", -14], ["in circles-0.25", 24, "inout"], ["in circles+1.4", 6, "linear"]]}
+        ], "x": 520, "y": 800, "in": "rise"},
+        {"text": "30 sec", "size": 190, "x": 540, "y": 320, "at": "30 seconds", "until": "then pour+0.2", "in": "stamp", "rotate": -5, "fill": "accent", "stroke": "#24140D", "width": 22}
+      ], "sounds": [["bubble", "bloom", 0.9], ["ticks", "30 seconds", 0.7], ["click", "then pour+0.2", 0.8], ["air", "in circles", 0.7]]},
+      {"use": "punch", "at": "in circles"}
+    ]},
+    {"lines": "024-027", "role": "rehook", "shot": "none", "cut": "wipe", "tone": "accent3", "effects": [
+      {"use": "rehook", "text": "Hotter is\nbetter?", "until": "that's wrong"},
+      {"use": "slam", "text": "Wrong", "at": "wrong"}
+    ]},
+    {"lines": "028-033", "role": "payoff", "shot": "none", "cut": "push", "ground": "rays", "effects": [
+      {"made": "Sweetness meter", "why": "Like the needle on a tape recorder: too hot, and it slams into the red. Just right, and it rests on sweet", "layers": [
+        {"group": [
+          {"rect": [900, 640], "radius": 60, "fill": "#24140D"},
+          {"rect": [820, 560], "radius": 36, "fill": "card"},
+          {"rect": [820, 560], "radius": 36, "fill": {"colors": ["#FFB52E/0.75", "#FFB52E/0"], "kind": "radial"}, "at": "just right", "in": "fade"},
+          {"rect": [820, 560], "radius": 36, "fill": "#D8402B", "at": "Too hot+0.25", "until": "just right", "opacity": "0.16 + 0.16*step(0, sin(t*16))"},
+          {"path": "M-330 -40 Q0 -330 330 -40", "fill": "none", "stroke": "type", "width": 12},
+          {"path": "M-330 -40 Q0 -330 330 -40", "fill": "none", "stroke": "#D8402B", "width": 40, "trim": [0.7, 1]},
+          {"path": "M-330 -40 Q0 -330 330 -40", "fill": "none", "stroke": "accent2", "width": 40, "trim": [0.18, 0.44]},
+          {"rect": [8, 44], "fill": "type", "x": "-330 + 660*i/14", "y": "-40 - 145*4*(i/14)*(1 - i/14) - 34", "rotate": "(i/14 - 0.5)*84", "repeat": 15},
+          {"text": "sweet", "size": 76, "x": -240, "y": 60, "fill": "accent2", "scale": [[0, 1], ["sweet", 1], ["sweet+0.15", 1.25, "out"], ["sweet+0.5", 1.08, "spring"]]},
+          {"text": "bitter", "size": 76, "x": 246, "y": 60, "fill": "#D8402B"},
+          {"group": [
+            {"line": [[0, 0], [0, -440]], "stroke": "type", "width": 13}
+          ], "y": 236, "rotate": [[0, -44], ["Too hot", -34, "inout"], ["Too hot+0.3", "46 + 3*sin(T*40)", "expo"], ["just right", "43 + 3*sin(T*40)"], ["just right+0.9", -22, "spring"]]},
+          {"circle": 58, "fill": "#24140D", "y": 236}
+        ], "x": 540, "y": 800, "in": "rise", "rotate": [[0, 0], ["Too hot+0.25", 0], ["Too hot+0.32", -3], ["Too hot+0.4", 3], ["Too hot+0.48", -2], ["Too hot+0.6", 0]]},
+        {"icon": "heart", "size": 100, "scale": "0.7 + 0.5*rand(i)", "fill": "accent", "stroke": "#24140D", "width": 9, "x": "540 + (rand(i)-0.5)*800", "y": "560 - 380*out(t/1.2)*(0.5+rand(i+4))", "rotate": "40*(rand(i+2)-0.5)", "opacity": [[0, 1], [1.0, 1], [1.6, 0]], "repeat": 9, "stagger": 0.06, "at": "sweet", "in": "pop"}
+      ], "sounds": [["wrong", "Too hot+0.2", 0.8], ["shine", "just right", 0.8], ["heart", "sweet", 0.9]]},
+      {"use": "shake", "at": "Too hot"},
+      {"use": "punch", "at": "sweet"}
+    ]},
+    {"lines": "034-037", "role": "turn", "shot": "none", "cut": "cut", "tone": "accent2", "effects": [
+      {"use": "words", "lines": ["So fix the", "water first", "then shop", "for beans"]},
+      {"use": "wave"}
+    ]},
+    {"lines": "038-041", "role": "closing", "shot": "none", "cut": "push", "ground": "waves", "effects": [
+      {"use": "closing", "text": "How hot is\n*your water?*"},
+      {"use": "burst", "at": "water"}
+    ]}
+  ]
+}

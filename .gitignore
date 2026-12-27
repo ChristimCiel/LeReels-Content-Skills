@@ -1,0 +1,42 @@
+# Local environments and caches
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.ruff_cache/
+.pytest_cache/
+.lereels/
+.env
+.env.*
+
+# Project data and local exports
+*.reel/
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.webm
+*.mkv
+*.mp3
+*.srt
+*.vtt
+*.log
+*.zip
+*.bundle
+/board.json
+/look.json
+/script.txt
+/taste.md
+/history.json
+/receipt.jpg
+/preview.jpg
+/looks.jpg
+/*-cover.jpg
+/*-receipt.jpg
+
+# Bundled examples
+!/examples/coffee/take.mp4
+!/examples/coffee/reel.mp4
+!/examples/coffee/voice-only/reel.mp4
+!/docs/zh-TW/take.mp4
+!/docs/zh-TW/reel.mp4
