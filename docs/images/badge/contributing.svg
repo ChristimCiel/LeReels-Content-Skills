@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="22" viewBox="0 0 138 22" role="img" aria-label="contribute issue first">
+  <rect width="138" height="22" rx="5" fill="#343040"/>
+  <path d="M72 0h61q5 0 5 5v12q0 5-5 5H72z" fill="#227259"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle">
+    <text x="36.0" y="15">contribute</text>
+    <text x="105.0" y="15" font-weight="bold">issue first</text>
+  </g>
+</svg>

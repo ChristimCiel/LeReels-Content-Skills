@@ -11,6 +11,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from shlex import quote
 
 from . import Problem, __version__
 
@@ -29,12 +30,17 @@ usage: lereels <command>
                               the first complete storyboard: DIR/board.json
   plan DIR --captions [--pace original|calm|normal|tight] [--look A]
                               only captions on the full picture, no effects
-  check DIR                   is it true, can it be read, will people stay?
+  check DIR [--json]          check the edit, or return a structured review and revision
+  variant DIR --name NEW [--from SOURCE]
+                              copy a storyboard, script and look to a new name
+  compare DIR --name NEW [--from SOURCE]
+                              show changed scene ranges, cuts and style settings
   preview DIR                 the storyboard as one picture, and the receipt: DIR/preview.jpg, DIR/receipt.jpg
   receipt DIR                 everything on the screen, and where it was said: DIR/receipt.jpg
   frames DIR SCENE            ten stills of one scene, to see how something moves: DIR/frames.jpg
-  render DIR [--draft]        the finished video, captions file, cover and receipt, then checked again
-  keep DIR                    remember this look: `looks` offers it first next time, and `--look mine` uses it
+  render DIR [--draft] [--strict]
+                               the finished video, captions file, cover and receipt, then checked again
+  keep DIR [--forget]         save or forget a look for this project only
   srt DIR                     only the captions file, without a video
 
   effects [NAME]              the built-in effects; with a name, its layers as a start for your own
@@ -58,7 +64,12 @@ def _open(args, scale: float = 1.0):
 
 def _next(args, step: str) -> str:
     """The command for the next step, for the same video."""
-    return f"`lereels {step} {args.folder}" + (f" --name {args.video}`" if args.video else "`")
+    command = f"lereels {step} {quote(str(args.folder))}"
+    if args.video:
+        command += f" --name {quote(args.video)}"
+    if step == "compare" and getattr(args, "source", None):
+        command += f" --from {quote(args.source)}"
+    return f"`{command}`"
 
 
 def _tell(review, plan) -> None:
@@ -113,12 +124,41 @@ def _setup(language: str, ffmpeg: bool) -> int:
 
 
 def _listen(args) -> int:
+    from .listen import check_language
     from .project import start
 
+    if args.lang != "auto":
+        check_language(args.lang)
     terms = [t.strip() for t in re.split(r"[,，、]", args.terms or "") if t.strip()]
     project = start(args.file, args.out, terms, args.lang, args.photo)
-    print(f"NEXT: correct {project.script} (it is the edit: delete a line and it is cut), then `lereels looks {project.folder}`")
+    print(f"NEXT: review {project.script} against the recording. Deleting a line cuts it. Then `lereels looks {quote(str(project.folder))}`")
     return 0
+
+
+def _variant(args) -> int:
+    from .project import Project
+
+    target = Project.open(args.folder, args.source).variant(args.video)
+    print(f"Copied {target.script.name}, {target.board.name} and {target.look.name}. Edit the copy, then {_next(args, 'compare')}.")
+    return 0
+
+
+def _compare(args) -> int:
+    from .project import open_stage
+    from .render import Job
+    from .review import compare
+
+    def version(name):
+        return open_stage(Job(args.folder, None, None, None, None, 0.3, name))
+
+    changes = compare(version(args.source), version(args.video))
+    print("\n".join(changes) if changes else "No differences in the edit.")
+    print(f"NEXT: {_next(args, 'check')}, then {_next(args, 'preview')}.")
+    return 0
+
+
+def _output(project, args, default: Path, *sidecars: Path) -> Path:
+    return project.output(Path(args.out) if args.out else default, *sidecars, expected=default)
 
 
 def _looks(args) -> int:
@@ -133,7 +173,7 @@ def _looks(args) -> int:
         raise Problem(f"`--feel` is one of: {', '.join(dict.fromkeys(FEELS.values()))}")
     project = Project.open(args.folder, args.video)
     take = project.take()
-    offers, own = project.draw_looks(max(2, min(args.count, 6)), feel, args.again), kept() if not args.again else None
+    offers, own = project.draw_looks(max(2, min(args.count, 6)), feel, args.again), kept(project) if not args.again else None
     if own:
         offers = [own, *offers[:-1]]
     _, _, plan = cut_script(project, take, Path(args.script) if args.script else project.script, "normal", 0.0)
@@ -141,9 +181,9 @@ def _looks(args) -> int:
     for raw in offers:
         draft = first_board(plan.cues, take["words"], ids, Look(raw), "high", "comment", project.reel() is not None, 0.0, take.get("cut", True), args.hook)
         stages.append(open_stage(Job(args.folder, args.script, None, None, "normal", 0.3, args.video), raw_board=draft, raw_look=raw).stage)
-    out = Path(args.out) if args.out else project.file("looks.jpg")
-    looks_sheet(stages, out, own=bool(own))
-    project.offers.write_text(json.dumps(offers, ensure_ascii=False), "utf-8")
+    out = _output(project, args, project.file("looks.jpg"))
+    with project.render_target(out, offers=offers) as staged:
+        looks_sheet(stages, staged, own=bool(own))
     for letter, raw in zip(_LETTERS, offers):
         label, about = of(take["language"]).looks[raw["direction"]]
         print(f"{letter} {label} ({raw['direction']}, {DIRECTIONS[raw['direction']]['feel']}): {about}" + (". The look this person kept" if raw is own else ""))
@@ -152,7 +192,7 @@ def _looks(args) -> int:
 
 
 def _plan(args) -> int:
-    from .board import dump
+    from .board import dump, load
     from .languages import FEELS
     from .looks import DIRECTIONS, Look
     from .media import FPS
@@ -160,44 +200,54 @@ def _plan(args) -> int:
     from .project import Project, cut_script, kept, remember
 
     project = Project.open(args.folder, args.video)
+    if project.board.exists() and not args.force:
+        raise Problem(f"{project.board} already exists. Edit it, or add --force to start the storyboard again.")
     take = project.take()
     sheet = next((p.offers for p in (project, Project(args.folder)) if p.offers.is_file()), None)  # a second video may take a style from the first sheet
     if args.look == "mine":
-        raw = kept()
+        raw = kept(project)
         if not raw:
             raise Problem("No look was kept yet. `lereels keep DIR` remembers the look of a video.")
-    elif args.look and args.look.upper() in _LETTERS and sheet:
-        offers = json.loads(sheet.read_text("utf-8"))
+    elif args.look and len(args.look) == 1 and args.look.upper() in _LETTERS and sheet:
+        try:
+            offers = json.loads(sheet.read_text("utf-8"))
+        except ValueError:
+            offers = None
+        if not isinstance(offers, list):
+            raise Problem(f"Cannot read {sheet.name}. Run {_next(args, 'looks')} first.")
         k = _LETTERS.index(args.look.upper())
         if k >= len(offers):
             raise Problem(f"There are only {len(offers)} looks: {', '.join(_LETTERS[: len(offers)])}")
         raw = offers[k]
     elif args.look and Path(args.look).is_file():
-        raw = json.loads(Path(args.look).read_text("utf-8"))
+        raw = load(Path(args.look))
     elif project.look.is_file() and not args.look:
-        raw = json.loads(project.look.read_text("utf-8"))
+        raw = load(project.look)
     else:
         word = (args.look or "").lower()
         feel = FEELS.get(word) or (word if word in DIRECTIONS else None)
         if word and not feel:
             raise Problem(f"There is no look `{args.look}`. Run {_next(args, 'looks')} and use a letter from it, or one of: {', '.join(dict.fromkeys([*FEELS.values(), *DIRECTIONS]))}")
         raw = project.draw_looks(1, feel)[0]
-    if project.board.exists() and not args.force:
-        raise Problem(f"{project.board} already exists. Edit it, or add --force to start the storyboard again.")
-    project.look.write_text(json.dumps(raw, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    remember(raw["direction"])
+    if not isinstance(raw, dict) or not isinstance(raw.get("direction"), str) or "scenes" in raw:
+        raise Problem(f"Choose a valid look from {_next(args, 'looks')}.")
+    look = Look(raw)
     pace = args.pace or ("original" if args.captions else {"high": "tight"}.get(args.energy, "normal"))
     _, review, plan = cut_script(project, take, Path(args.script) if args.script else project.script, pace, 1.2)
     if not plan.cues:
         raise Problem("No caption matches the recording: " + "; ".join(review.stop[:3]))
     if args.captions:
-        project.board.write_text(json.dumps({"rules": "captions", "pace": pace, "scenes": []}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+        text = json.dumps({"rules": "captions", "pace": pace, "scenes": []}, ensure_ascii=False, indent=1) + "\n"
+    else:
+        ids = {x["id"]: x for x in take["lines"]}
+        board = first_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, take.get("cut", True), args.hook)
+        text = dump(board)
+    project.save_plan(text, raw, args.force)
+    remember(raw["direction"])
+    if args.captions:
         print(f"{project.board}: captions only, {len(plan.cues)} of them, {plan.seconds - plan.tail / FPS:.0f} s, look {raw['direction']}, pace {pace}")
         print(f"NEXT: {_next(args, 'check')}, then {_next(args, 'preview')}")
         return 0
-    ids = {x["id"]: x for x in take["lines"]}
-    board = first_board(plan.cues, take["words"], ids, Look(raw), args.energy, args.goal, project.reel() is not None, 1.2, take.get("cut", True), args.hook)
-    project.board.write_text(dump(board), "utf-8")
     print(f"{project.board}: {len(board['scenes'])} scenes, {plan.seconds:.0f} s, look {raw['direction']}, energy {args.energy}")
     for k, line in enumerate(openings(plan.cues, sentence_ends(plan.cues, take["words"], ids)), 1):
         print(f"opening {k} (only a start, write sharper ones): {line.replace(chr(10), ' / ')}")
@@ -208,6 +258,12 @@ def _plan(args) -> int:
 def _check(args) -> int:
     from .project import account, judge
 
+    if args.json:
+        from .review import check
+
+        return check(args, _open)
+    if args.reviewed is not None:
+        raise Problem("Use --reviewed with check --json.")
     _, opened = _open(args, 0.3)
     review = judge(opened)
     _tell(review, opened.plan)
@@ -224,7 +280,8 @@ def _check(args) -> int:
 
 def _summary(items: list) -> str:
     fresh = sum(x.kind == "new" for x in items)
-    return f"{len(items)} texts on the screen: {len(items) - fresh} were said, {fresh} were not"
+    said = sum(x.kind == "said" for x in items)
+    return f"{len(items)} texts on the screen: {said} were said, {fresh} were not, {len(items) - said - fresh} confirmed separately"
 
 
 def _slip(opened, out: Path) -> tuple[list, list[str]]:
@@ -241,8 +298,9 @@ def _receipt(args) -> int:
     from .render import clock
 
     _, opened = _open(args, 0.3)
-    out = Path(args.out) if args.out else opened.project.file("receipt.jpg")
-    items, changed = _slip(opened, out)
+    out = _output(opened.project, args, opened.project.file("receipt.jpg"))
+    with opened.project.render_target(out) as staged:
+        items, changed = _slip(opened, staged)
     words = {"said": "SAID", "confirmed": "CONFIRMED", "new": "NOT SAID"}
     for x in items:
         when = clock(x.when)[:-2] if x.when is not None else "-"
@@ -255,14 +313,28 @@ def _receipt(args) -> int:
 
 
 def _keep(args) -> int:
+    from tempfile import TemporaryDirectory
+
+    from .looks import Look
     from .project import Project, kept_file
 
     project = Project.open(args.folder, args.video)
-    if not project.look.is_file():
-        raise Problem(f"{project.folder} has no look yet. Choose one with `lereels plan`.")
-    kept_file().parent.mkdir(parents=True, exist_ok=True)
-    kept_file().write_text(project.look.read_text("utf-8"), "utf-8")
-    print(f"Kept in {kept_file()}. `lereels looks` offers it first from now on, and `lereels plan DIR --look mine` uses it. Delete that file to forget it.")
+    path = kept_file(project)
+    with project.lock():
+        if args.forget:
+            path.unlink(missing_ok=True)
+            print("Cleared the saved style for this project. The edit is unchanged.")
+            return 0
+        if not project.look.is_file():
+            raise Problem(f"{project.folder} has no look yet. Choose one with `lereels plan`.")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = json.loads(project.look.read_text("utf-8"))
+        Look(raw)
+        with TemporaryDirectory(dir=project.work) as tmp:
+            saved = Path(tmp) / path.name
+            saved.write_text(json.dumps(raw, ensure_ascii=False), "utf-8")
+            saved.replace(path)
+    print(f"Kept in {path} for this project. Use --look mine, or `lereels keep DIR --forget` to clear it.")
     return 0
 
 
@@ -273,15 +345,26 @@ def _preview(args) -> int:
     _, opened = _open(args, 0.35)
     review = judge(opened)
     _tell(review, opened.plan)
-    out = Path(args.out) if args.out else opened.project.file("preview.jpg")
-    for note in storyboard(opened.stage, out):
-        print(note)
+    out = _output(opened.project, args, opened.project.file("preview.jpg"))
+    slip = opened.project.file("receipt.jpg")
+    with_slip = not review.stop and opened.board.raw.get("rules") != "captions"
+    # A custom preview may live on a different filesystem from its receipt.
+    together = with_slip and out.parent.resolve() == slip.parent.resolve()
+    if with_slip:
+        opened.project.output(slip)
+    with opened.project.render_target(out, *([slip] if together else [])) as staged:
+        for note in storyboard(opened.stage, staged):
+            print(note)
+        if together:
+            items, _ = _slip(opened, staged.with_name(slip.name))
     if review.stop:
         print(f"NEXT: {out} is only for you. Fix the lines above before the person sees it")
         return 1
-    if opened.board.raw.get("rules") != "captions":
-        slip = opened.project.file("receipt.jpg")
-        print(f"{slip}: {_summary(_slip(opened, slip)[0])}")
+    if with_slip:
+        if not together:
+            with opened.project.render_target(slip) as staged:
+                items, _ = _slip(opened, staged)
+        print(f"{slip}: {_summary(items)}")
     print(f"NEXT: look at {out} yourself first. When it is good, show it with the receipt and let the person choose: render, another look, or change one scene")
     return 0
 
@@ -297,8 +380,9 @@ def _frames(args) -> int:
         if not 1 <= args.scene <= len(scenes):
             raise Problem(f"There are scenes 1 to {len(scenes)}")
         first, last = scenes[args.scene - 1].t0, scenes[args.scene - 1].t1
-    out = Path(args.out) if args.out else opened.project.file("frames.jpg")
-    strip(opened.stage, first, last, out)
+    out = _output(opened.project, args, opened.project.file("frames.jpg"))
+    with opened.project.render_target(out) as staged:
+        strip(opened.stage, first, last, staged)
     print(f"{out}: {first:.1f} to {last:.1f} s")
     return 0
 
@@ -314,27 +398,46 @@ def _render(args) -> int:
     _tell(review, opened.plan)
     if review.stop:
         return 1
+    strict = args.strict or args.reviewed is not None
+    if strict:
+        from .review import CODES, report
+
+        result = report(job, opened, args.reviewed)
+        if result["status"] != "pass":
+            print(f"STOP: {result['status']}. Read `check --json` and review the current revision with the speaker.")
+            return CODES[result["status"]]
     project, stage = opened.project, opened.stage
-    out = Path(args.out) if args.out else project.file("draft.mp4") if args.draft else project.folder / f"{args.video or 'reel'}.mp4"
-    out.parent.mkdir(parents=True, exist_ok=True)
+    default = project.file("draft.mp4") if args.draft else project.folder / f"{args.video or 'reel'}.mp4"
+    out = Path(args.out) if args.out else default
+    captions = opened.board.raw.get("rules") == "captions"
+    extras = []
+    if not args.draft:
+        extras = [out.with_suffix(".srt"), out.with_name(out.stem + "-cover.jpg")]
+        if not captions:
+            extras.append(out.with_name(out.stem + "-receipt.jpg"))
+    _output(project, args, default, *extras)
     clock = time.time()
-    light = render.video(job, stage, np.load(project.sound), out, project.work, quick=args.draft)
+    with project.render_target(out, *extras) as staged:
+        light = render.video(job, stage, np.load(project.sound), staged, project.work, quick=args.draft)
+        if not args.draft:
+            render.cover(stage, staged.with_name(staged.stem + "-cover.jpg"))
+            staged.with_suffix(".srt").write_text(cut.srt(opened.plan.cues), "utf-8")
+            if not captions:
+                items, _ = _slip(opened, staged.with_name(staged.stem + "-receipt.jpg"))
+                print(_summary(items))
+            checks = verify.video(staged, opened.plan, stage, opened.take["language"], light)
+            for title, notes in (("ok      ", checks.good), ("LOOK    ", checks.look), ("FAILED  ", checks.bad)):
+                for note in notes:
+                    print(f"{title} {note}")
+            if checks.bad:
+                raise Problem("Verification failed. No previous output was replaced.")
+        if strict and report(*_open(args, 0.3), args.reviewed)["revision"] != result["revision"]:
+            raise Problem("Inputs changed during rendering. Check the latest edit again.")
     if args.draft:
         print(f"{out}: a small draft in {time.time() - clock:.0f} s. Watch it with the person, then {_next(args, 'render')}")
-        return 0
-    render.cover(stage, out.with_name(out.stem + "-cover.jpg"))
-    out.with_suffix(".srt").write_text(cut.srt(opened.plan.cues), "utf-8")
-    if opened.board.raw.get("rules") == "captions":
-        print(f"{out}: rendered in {time.time() - clock:.0f} s, with {out.stem}.srt and {out.stem}-cover.jpg")
     else:
-        items, _ = _slip(opened, out.with_name(out.stem + "-receipt.jpg"))
-        print(f"{out}: rendered in {time.time() - clock:.0f} s, with {out.stem}.srt, {out.stem}-cover.jpg and {out.stem}-receipt.jpg")
-        print(_summary(items))
-    report = verify.video(out, opened.plan, stage, opened.take["language"], light)
-    for title, notes in (("ok      ", report.good), ("LOOK    ", report.look), ("FAILED  ", report.bad)):
-        for note in notes:
-            print(f"{title} {note}")
-    return 1 if report.bad else 0
+        print(f"{out}: rendered in {time.time() - clock:.0f} s, with {', '.join(p.name for p in extras)}")
+    return 0
 
 
 def _srt(args) -> int:
@@ -346,8 +449,9 @@ def _srt(args) -> int:
     _tell(review, plan)
     if review.stop:
         return 1
-    out = Path(args.out) if args.out else project.file("captions.srt")
-    out.write_text(cut.srt(plan.cues), "utf-8")
+    out = _output(project, args, project.file("captions.srt"))
+    with project.render_target(out) as staged:
+        staged.write_text(cut.srt(plan.cues), "utf-8")
     print(f"{out}: {len(plan.cues)} captions, timed for a video of {plan.seconds:.1f} s")
     return 0
 
@@ -430,13 +534,19 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("effects").add_argument("name", nargs="?")
     commands.add_parser("icons").add_argument("word")
     hear = commands.add_parser("listen")
-    hear.add_argument("file")
+    hear.add_argument("file", nargs="+")
     hear.add_argument("--out")
     hear.add_argument("--terms")
-    hear.add_argument("--lang", choices=[*PAIRS, "auto"], default="auto")
+    hear.add_argument("--lang", default="auto", metavar="{auto,en,zh}")
     hear.add_argument("--photo")
     keep = commands.add_parser("keep")
     keep.add_argument("folder")
+    keep.add_argument("--forget", action="store_true", help="Forget the saved choice without deleting the current edit.")
+    for name in ("variant", "compare"):
+        sub = commands.add_parser(name)
+        sub.add_argument("folder")
+        sub.add_argument("--name", dest="video", required=True)
+        sub.add_argument("--from", dest="source", help="Use a named version instead of the original.")
     keep.add_argument("--name", dest="video")
     for name in ("looks", "plan", "check", "preview", "receipt", "frames", "render", "srt"):
         sub = commands.add_parser(name)
@@ -459,12 +569,17 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--captions", action="store_true")
             sub.add_argument("--pace", choices=["tight", "normal", "calm", "original"])
             sub.add_argument("--force", action="store_true")
+        if name == "check":
+            sub.add_argument("--json", action="store_true", help="Return pass (0), blocked (1), error (2) or needs_review (3).")
+        if name in ("check", "render"):
+            sub.add_argument("--reviewed", metavar="REVISION", help="Use the revision explicitly approved by the speaker.")
         if name == "frames":
             sub.add_argument("scene", type=int, nargs="?", default=1)
             sub.add_argument("--at", type=float)
             sub.add_argument("--seconds", type=float, default=1.5)
         if name == "render":
             sub.add_argument("--draft", action="store_true")
+            sub.add_argument("--strict", action="store_true", help="Require a passing structured check before encoding.")
         if name == "srt":
             sub.add_argument("--pace", choices=["tight", "normal", "calm", "original"], default="original")
     args = parser.parse_args(argv)
@@ -486,6 +601,8 @@ def main(argv: list[str] | None = None) -> int:
             "preview": lambda: _preview(args),
             "receipt": lambda: _receipt(args),
             "keep": lambda: _keep(args),
+            "variant": lambda: _variant(args),
+            "compare": lambda: _compare(args),
             "frames": lambda: _frames(args),
             "render": lambda: _render(args),
             "srt": lambda: _srt(args),
@@ -493,12 +610,16 @@ def main(argv: list[str] | None = None) -> int:
     except Problem as problem:
         print(f"STOP: {problem}")
         return 2
+    except (ValueError, KeyError, TypeError, IndexError, EOFError, AttributeError) as error:
+        print(f"STOP: Invalid project data. Check the recording, script, look and storyboard. {error}")
+        return 2
     except BrokenPipeError:  # the reader of the output left early, such as `| head`
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 0
     except OSError as error:
         if error.errno not in (errno.EROFS, errno.EACCES, errno.EPERM):
-            raise
+            print(f"STOP: {error}. Check the folder and available space.")
+            return 2
         print(f"STOP: {error.filename or 'A file'}: {error.strerror}. The app that runs this command may not touch that place. Ask the person, then run it again with permission.")
         return 2
 

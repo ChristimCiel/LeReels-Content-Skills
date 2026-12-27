@@ -365,7 +365,7 @@ class Review:
 
 
 def _confirmed(line: Line) -> bool:
-    return bool(re.search(r"已確認|confirmed|(?<![a-z])ok(?![a-z])", line.note, re.I))
+    return bool(re.fullmatch(r"已確認|confirmed|ok", line.note.strip(), re.I))
 
 
 def read(text: str, take: dict) -> tuple[list[Line], Review]:

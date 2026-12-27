@@ -178,15 +178,21 @@ class Kept(unittest.TestCase):
 
     def test_keep(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LEREELS_HOME": tmp}):
-            self.assertIsNone(project.kept())
             folder = Path(tmp) / "a.reel"
             (folder / ".work").mkdir(parents=True)
             (folder / ".work" / "take.json").write_text("{}")
+            current = project.Project(folder)
+            self.assertIsNone(project.kept(current))
             self.assertEqual(cli.main(["keep", str(folder)]), 2)  # there is no look yet
             look = draw_look(5, "retro")
             (folder / "look.json").write_text(json.dumps(look))
             self.assertEqual(cli.main(["keep", str(folder)]), 0)
-            self.assertEqual(project.kept(), json.loads(json.dumps(look)))
+            self.assertEqual(project.kept(current), json.loads(json.dumps(look)))
+            self.assertIsNone(project.kept(project.Project(Path(tmp) / "b.reel")))
+            self.assertFalse((Path(tmp) / "look.json").exists())
+            self.assertEqual(cli.main(["keep", str(folder), "--forget"]), 0)
+            self.assertIsNone(project.kept(current))
+            self.assertTrue(current.look.exists())
 
     def test_no_two_looks_are_the_same(self):
         seen = {json.dumps({k: v for k, v in draw_look(seed * 7919).items() if k != "seed"}, sort_keys=True) for seed in range(1500)}

@@ -14,33 +14,38 @@ import re
 import shutil
 import subprocess
 import tarfile
+import tempfile
 from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
 
 from . import Problem
-from .languages import ENGLISH
+from .languages import CHINESE, ENGLISH
 from .media import home
-from .text import _ENGLISH_NUMBER, is_han, joined, likeness, mostly_english, numbers, to_traditional, units
+from .text import _ENGLISH_NUMBER, is_han, joined, likeness, numbers, ordinary, to_traditional, units
 
 HOP = 0.01  # seconds between two loudness readings
 _RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
+_FILES = ("model.int8.onnx", "tokens.txt")
 MODELS = {
     "sensevoice": {
         "file": "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17",
         "sha256": "7d1efa2138a65b0b488df37f8b89e3d91a60676e416f515b952358d83dfd347e",
         "megabytes": 163,
+        "sizes": (239_233_841, 315_894),
     },
     "parakeet": {
         "file": "sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8",
         "sha256": "17f945007b52ccd8b7200ffc7c5652e9e8e961dfdf479cefcabd06cf5703630b",
         "megabytes": 104,
+        "sizes": (131_652_171, 9_953),
     },
     "paraformer": {
         "file": "sherpa-onnx-paraformer-zh-small-2024-03-09",
         "sha256": "da92b3db5218c5be53aad53e57d1b6e63e7fc98a0e054fbdd6dbe18e9c6b1450",
         "megabytes": 78,
+        "sizes": (81_828_675, 75_352),
     },
 }
 # For every language: the model that writes the words down, and the one that checks them.
@@ -52,8 +57,26 @@ def model_folder(name: str) -> Path:
     return home() / "models" / MODELS[name]["file"]
 
 
+def _complete(folder: Path, name: str) -> bool:
+    """Also catch truncated files left by older versions of setup."""
+    for file, size in zip(_FILES, MODELS[name]["sizes"], strict=True):
+        path = folder / file
+        if not path.is_file() or path.stat().st_size != size:
+            return False
+    return True
+
+
+def check_language(language: str) -> None:
+    if language not in PAIRS:
+        raise Problem(
+            "UNSUPPORTED LANGUAGE. Choose English (`--lang en`) or Mandarin (`--lang zh`) only if it matches the recording. "
+            "For other languages, ask for a transcript for manual review."
+        )
+
+
 def missing_models(language: str) -> list[str]:
-    return [n for n in PAIRS[language] if not all((model_folder(n) / f).is_file() for f in ("model.int8.onnx", "tokens.txt"))]
+    check_language(language)
+    return [n for n in PAIRS[language] if not _complete(model_folder(n), n)]
 
 
 def megabytes(names: list[str]) -> int:
@@ -66,41 +89,55 @@ def need_models(language: str) -> None:
         raise Problem(f"The speech models for {SPOKEN[language]} are not on this computer yet ({megabytes(missing)} MB). Run `lereels setup --lang {language}` first.")
 
 
+def _stage_model(name: str, packed: Path, staged: Path) -> None:
+    with packed.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    if digest != MODELS[name]["sha256"]:
+        raise Problem(f"{packed.name} arrived damaged or was changed. Please run setup again.")
+    staged.mkdir()
+    try:
+        with tarfile.open(packed, "r:bz2") as bundle:
+            for member in bundle:
+                base = os.path.basename(member.name)
+                if member.isfile() and base in _FILES and "test_wavs" not in member.name:
+                    with bundle.extractfile(member) as source, (staged / base).open("wb") as target:
+                        shutil.copyfileobj(source, target, 1 << 20)
+    except (tarfile.TarError, EOFError):
+        raise Problem(f"{packed.name} could not be unpacked. Please run setup again.") from None
+    if not _complete(staged, name):
+        raise Problem(f"{packed.name} is incomplete. Please run setup again.")
+
+
 def download_models(language: str, say=print) -> None:
-    """Fetch the two speech models of a language, check them against their known fingerprints and unpack them."""
+    """Check both extracted files before publishing either. A failed setup is safe to retry."""
     for name in missing_models(language):
         model, folder = MODELS[name], model_folder(name)
+        if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+            raise Problem(f"Cannot safely install {name} here. Choose a separate LEREELS_HOME and run setup again.")
         folder.parent.mkdir(parents=True, exist_ok=True)
-        packed = folder.parent / (model["file"] + ".tar.bz2")
         say(f"Downloading {model['file']} ({model['megabytes']} MB)")
         curl = shutil.which("curl")
         if not curl:
             raise Problem("`curl` is needed to download the speech models")
-        done = subprocess.run(
-            [curl, "--fail", "--location", "--silent", "--show-error", "--retry", "3", "--output", str(packed), _RELEASE + packed.name],
-            capture_output=True,
-            text=True,
-        )
-        if done.returncode:
-            raise Problem(
-                f"The speech model could not be downloaded from github.com: {done.stderr.strip()[-200:]}. "
-                "Check whether this environment can download the speech models from github.com and retry setup."
+        with tempfile.TemporaryDirectory(prefix=".download-", dir=folder.parent) as tmp:
+            packed, staged = Path(tmp) / (model["file"] + ".tar.bz2"), Path(tmp) / "ready"
+            done = subprocess.run(
+                [curl, "--fail", "--location", "--silent", "--show-error", "--retry", "3", "--output", str(packed), _RELEASE + packed.name],
+                capture_output=True,
+                text=True,
             )
-        digest = hashlib.sha256()
-        with packed.open("rb") as file:
-            for block in iter(lambda: file.read(1 << 20), b""):
-                digest.update(block)
-        if digest.hexdigest() != model["sha256"]:
-            packed.unlink()
-            raise Problem(f"{packed.name} arrived damaged or was changed. It has been deleted; please run setup again.")
-        folder.mkdir(exist_ok=True)
-        with tarfile.open(packed, "r:bz2") as bundle:
-            for member in bundle:
-                base = os.path.basename(member.name)
-                if member.isfile() and base in ("model.int8.onnx", "tokens.txt") and "test_wavs" not in member.name:
-                    with bundle.extractfile(member) as source, (folder / base).open("wb") as target:
-                        shutil.copyfileobj(source, target, 1 << 20)
-        packed.unlink()
+            if done.returncode:
+                raise Problem(
+                    f"The speech model could not be downloaded from github.com: {done.stderr.strip()[-200:]}. "
+                    "Check whether this environment can download the speech models from github.com and retry setup."
+                )
+            _stage_model(name, packed, staged)
+            if folder.exists():
+                # Repair an old partial installation without removing unrelated files.
+                for file in _FILES:
+                    (staged / file).replace(folder / file)
+            else:
+                staged.rename(folder)
 
 
 # ---------------------------------------------------------------- loudness over time
@@ -380,37 +417,111 @@ def _threads() -> int:
 
 
 _OTHER = {"Japanese": re.compile("[\u3040-\u30ff]"), "Korean": re.compile("[\uac00-\ud7af]")}
+_OTHER_TAGS = {"ja": "Japanese", "ko": "Korean", "yue": "Cantonese", "fr": "French"}
+_NO_SPEECH = "NO SPEECH. Choose a recording with clear, audible speech or ask the speaker for a clearer take."
+_UNCERTAIN = (
+    "LANGUAGE UNCERTAIN. Ask the speaker to confirm English (`--lang en`) or Mandarin (`--lang zh`) before retrying. "
+    "For other languages, ask for a transcript for manual review."
+)
+
+
+def _speech_chunks(sound: np.ndarray, rate: int) -> list[tuple[float, float]]:
+    """Silence, faint hiss and isolated clicks should never reach a language decision."""
+    level = loudness(sound, rate)
+    if not np.isfinite(level).all() or np.count_nonzero(level > -60) * HOP < 0.3:
+        raise Problem(_NO_SPEECH)
+    chunks = _chunks(level, quiet_level(level))
+    if not chunks:
+        raise Problem(_NO_SPEECH)
+    return chunks
+
+
+def _tag(result, key: str) -> str:
+    """SenseVoice tags may be wrapped in <|...|>."""
+    return (getattr(result, key, "") or "").strip(" <>|").lower()
+
+
+def _speech(result) -> bool:
+    return _tag(result, "event") in ("", "speech") and _tag(result, "lang") != "nospeech"
+
+
+def _language_tokens(text: str, language: str) -> list[str]:
+    """Ignore numbers, names alone and punctuation as evidence for a spoken language."""
+    if language == "zh":
+        return [ch for ch in to_traditional(text) if is_han(ch)]
+    return [word for word in units(text.lower().replace("’", "'")) if word[0].isascii() and word[0].isalpha()]
+
+
+def _plausible(tokens: list[str], language: str) -> bool:
+    """Look for everyday grammar as well as a few distinct words. Latin letters alone prove little."""
+    if len(tokens) < 6 or len(set(tokens)) < 4:
+        return False
+    if language == "zh":
+        return bool(set(tokens) & CHINESE.glue)
+    return len(set(tokens) & ENGLISH.dull) >= 2 and sum(map(ordinary, tokens)) >= 0.7 * len(tokens)
 
 
 def language_of(sound: np.ndarray, rate: int) -> str:
-    """en or zh, judged from the first words of the recording."""
+    """Require positive evidence from the language tag, words and an independent recognizer."""
+    chunks = _speech_chunks(sound, rate)
     if "sensevoice" in missing_models("en"):
-        need_models("en")
-    level, heard = loudness(sound, rate), ""
+        raise Problem("Language detection needs SenseVoice. Ask before running `lereels setup --lang en` or `lereels setup --lang zh`.")
     recognizer = _recognizer("sensevoice", "auto", _threads())
-    for a, b in _chunks(level, quiet_level(level))[:5]:
-        heard += " " + _decode(recognizer, sound[int(a * rate) : int(b * rate)], rate).text
-        if len(units(heard)) >= 12:
-            break
-    for name, script in _OTHER.items():
-        if len(script.findall(heard)) > 5:
-            raise Problem(f"This recording seems to be in {name}. LeReels understands English and Mandarin so far.")
-    if not units(heard):
-        raise Problem("No speech was found in this recording")
-    return "en" if mostly_english(heard) else "zh"
+    samples, tags = [], set()
+    for i in sorted({0, len(chunks) // 2, len(chunks) - 1}):
+        a, b = chunks[i]
+        piece = sound[int(a * rate) : int(b * rate)]
+        result = _decode(recognizer, piece, rate)
+        if not _speech(result):
+            continue
+        tag, text = _tag(result, "lang"), result.text.strip()
+        other = next((name for name, script in _OTHER.items() if len(script.findall(text)) >= 3), None)
+        if tag not in PAIRS and tag not in ("", "unk", "unknown", "auto") and re.fullmatch("[a-z]{2,3}", tag):
+            other = _OTHER_TAGS.get(tag, tag)
+        if other:
+            raise Problem(
+                f"UNSUPPORTED LANGUAGE. This sounds like {other}. Only English and Mandarin are supported. "
+                "Choose a supported recording or request a transcript for manual review."
+            )
+        if text:
+            tags.add(tag)
+            samples.append((piece, text))
+    if not samples:
+        raise Problem(_NO_SPEECH)
+    if len(tags) != 1 or not tags.issubset(PAIRS):
+        raise Problem(_UNCERTAIN)
+    language = tags.pop()
+    heard = " ".join(text for _, text in samples)
+    tokens = _language_tokens(heard, language)
+    if not _plausible(tokens, language) or len(tokens) < 0.65 * len(units(heard)):
+        raise Problem(_UNCERTAIN)
+
+    # A model limited to five languages may produce English-sounding words for other speech.
+    # Require two models to hear the same words in order before selecting a language.
+    need_models(language)
+    name = next(name for name in PAIRS[language] if name != "sensevoice")
+    check = _recognizer(name, language, _threads())
+    other = " ".join(_decode(check, piece, rate).text for piece, _ in samples)
+    theirs = _language_tokens(other, language)
+    matched = sum(block.size for block in SequenceMatcher(None, tokens, theirs, autojunk=False).get_matching_blocks())
+    if matched < max(4, 0.5 * max(len(tokens), len(theirs))):
+        raise Problem(_UNCERTAIN)
+    return language
 
 
 def transcribe(sound: np.ndarray, rate: int, language: str = "en", twice: bool = True) -> tuple[list[dict], list[dict]]:
     """Every word with its start time and, when listening twice, the places where the two models disagree."""
     need_models(language)
-    level = loudness(sound, rate)
-    limit, english = quiet_level(level), language == "en"
+    chunks = _speech_chunks(sound, rate)
+    english = language == "en"
     first = _recognizer(PAIRS[language][0], language, _threads())
     second = _recognizer(PAIRS[language][1], language, _threads()) if twice else None
     words, notes = [], []
-    for a, b in _chunks(level, limit):
+    for a, b in chunks:
         piece = sound[int(a * rate) : int(b * rate)]
         result = _decode(first, piece, rate)
+        if not _speech(result):
+            continue
         found = _to_units(result.tokens, result.timestamps, a)
         if english:
             found = _figures(found)
@@ -418,7 +529,10 @@ def transcribe(sound: np.ndarray, rate: int, language: str = "en", twice: bool =
             continue
         if second and (english or sum(is_han(u["s"]) for u in found) >= 0.5 * len(found)):
             compare = _second_opinion_english if english else _second_opinion
-            for note in compare(found, _decode(second, piece, rate).text):
+            opinion = _decode(second, piece, rate)
+            if not _speech(opinion):
+                continue
+            for note in compare(found, opinion.text):
                 one = found[note["from"]]
                 if english and not note["alt"] and note["to"] - note["from"] == 1 and re.fullmatch("[^AaIi0-9]", one["s"]):
                     one["s"] = "um"  # a sound that only one of them took for a letter
@@ -426,7 +540,7 @@ def transcribe(sound: np.ndarray, rate: int, language: str = "en", twice: bool =
                 notes.append({**note, "from": note["from"] + len(words), "to": note["to"] + len(words)})
         words += found
     if not words:
-        raise Problem("No speech was found in this recording")
+        raise Problem(_NO_SPEECH)
     if second:
         known = {(n["from"], n["alt"]) for n in notes}
         again = _listen_again(words, sound, rate, [first, second])

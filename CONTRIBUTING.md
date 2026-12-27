@@ -1,20 +1,28 @@
 # Contributing to LeReels Content Skills
 
-## Report an issue
+A useful first contribution can be a single sentence. If a caption breaks between a number and its unit, show the expected line break with an invented phrase. The team can turn that into a repeatable test.
 
-Use the [coffee example](examples/coffee/README.md) or an invented sentence to show one problem at a time. Include the version, operating system, step, expected result and actual result. For setup issues, report whether `engine/lereels doctor` showed `READY` or name the missing requirement.
+## Start with an issue
 
-Keep recordings, transcripts, screenshots, full logs, personal details, file paths and credentials out of reports. Do not include material you lack permission to share. If a safe example is impossible, leave the details out.
+| What you noticed | Where to start | What helps |
+|---|---|---|
+| A step fails | [Report a problem](https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=01-problem.yml) | Name the step, system, version and expected result. |
+| A workflow is awkward | [Suggest a change](https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=02-idea.yml) | Show one small improvement and how to check it. |
+| Words need a better translation | [Request a language](https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=03-language.yml) | Identify the locale, task and preferred wording. |
 
-## Suggest a change
+Use the [coffee example](examples/coffee/README.md) or an invented sentence. For setup issues, report whether `engine/lereels doctor` showed `READY` or name the missing requirement. Local edits stay on your machine until you choose to share them.
 
-Describe the task, the smallest change that would help and how to verify it. For a caption issue, show the expected line breaks using an invented phrase. For an effect, describe its trigger and what the viewer should see. Include the language when relevant.
+Leave out recordings, transcripts, prompts, screenshots, logs, personal details, file paths and credentials. Check the title, too. If you cannot describe something safely, stop. For a security concern, use GitHub's private vulnerability reporting only if the repository offers it.
 
-Use Issues for suggestions. Code pull requests are currently closed by project policy.
+## What happens next
+
+A maintainer can ask for a smaller example, invite a focused change or close the issue with a reason. Wait for an invitation before sending a patch. Documentation corrections, translations and small test cases are good places to start. Please keep unrelated refactors, new dependencies, generated media and workflow changes separate.
+
+If invited, work on a branch and reference the issue in your pull request. Explain the change, how you tested it and how to undo it. Submit only material you can share under the [project license](LICENSE.md). The maintainer reviews the diff and checks, may request revisions and decides whether to merge. A new commit needs another look.
 
 ## Check a local change
 
-Read [the editing workflow](AGENTS.md). From the repository root, run the following checks after [setup](README.md#set-it-up).
+Read [the editing workflow](AGENTS.md). From the repository root, run these checks after [setup](README.md#set-it-up). The test runner uses `uv` and FFmpeg.
 
 ```sh
 engine/test.sh
@@ -23,4 +31,4 @@ engine/lereels selftest
 
 Compare any changed pictures by eye. Keep the original reference images until the change has been reviewed. When updating a command, update the corresponding skill, English instructions and [Traditional Chinese instructions](docs/zh-TW/README.md).
 
-Keep original copyright notices and review the [license](LICENSE.md), [asset credits](THIRD_PARTY.md) and [name and logo guidance](TRADEMARKS.md) before distributing a modified copy.
+Keep original copyright notices and review the [asset credits](THIRD_PARTY.md) and [name and logo guidance](TRADEMARKS.md) before distributing a modified copy.

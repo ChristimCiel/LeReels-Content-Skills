@@ -140,6 +140,8 @@ class Scene:
         where = f"scene {self.index + 1}"
         if not isinstance(wish, dict):
             raise Problem(f'{where}: an effect is {{"use": "name", ...}} or {{"made": "a name of its own", "layers": [...]}}')
+        if "confirmed" in wish and not isinstance(wish["confirmed"], bool):
+            raise Problem(f"{where}: use a boolean for an effect's confirmed field.")
         if "use" in wish:
             name = wish["use"]
             if name not in effects.EFFECTS:
@@ -193,6 +195,9 @@ class Board:
     """The whole storyboard, bound to the captions of the cut."""
 
     def __init__(self, raw: dict, cues: list[Cue], seconds: float, look: Look, folder: Path, has_picture: bool = True):
+        known = raw.get("confirmed", [])
+        if not isinstance(known, list) or not all(isinstance(item, str) and item.strip() for item in known):
+            raise Problem("Use a list of confirmed words at the top of the storyboard.")
         self.raw, self.cues, self.look, self.folder, self.has_picture = raw, cues, look, folder, has_picture
         energy = str(raw.get("energy", "normal")).lower()
         self.energy = ENERGIES.get(energy, energy)

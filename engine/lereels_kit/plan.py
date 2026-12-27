@@ -8,7 +8,7 @@ import json
 import random
 import re
 
-from . import effects
+from . import Problem, effects
 from .board import ENERGY
 from .cut import Cue, find
 from .languages import Language, spoken_in
@@ -50,6 +50,8 @@ def _group(cues: list[Cue], ends: set[int], energy: str, tongue: Language) -> li
 
 def key_word(cues: list[Cue], most: float = 4.0) -> str:
     """The word of a scene that deserves to be large. A speaker's own name is not it."""
+    if not cues:
+        return ""
     tongue = _tongue(cues)
     cues = [c for c in cues if not tongue.greeting.match(c.text.replace("*", ""))] or cues
     marked = [m for c in cues for m in re.findall(r"\*([^*]+)\*", c.text)]
@@ -146,6 +148,8 @@ def _short(text: str, most: float) -> str:
 def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: Look, energy: str, goal: str, has_picture: bool, tail: float, outline: bool = True, hook: str | None = None) -> dict:
     """Scenes with roles, shots, cuts and effects. `words` and `ids` tell where sentences end in the recording,
     `outline` whether the speaker can be cut out of the picture, and `hook` is an opening line that is already chosen."""
+    if not cues:
+        raise Problem("There are no captions to plan. Keep at least one spoken line in the script.")
     dice = random.Random(int(look.raw.get("seed", 1)) + 5)
     ends = sentence_ends(cues, words, ids)
     tongue = _tongue(cues)
@@ -329,8 +333,11 @@ def _unseen(part: list[Cue], wishes: list[dict], word: str, scenes: list[dict], 
 
 def _hook(cues: list[Cue], ends: set[int] | None = None) -> str:
     """A first line for the first screen: the sharpest question of the opening third, or the first words."""
+    if not cues:
+        return ""
     tongue = _tongue(cues)
-    text, early = [c.text.replace("*", "") for c in cues], max(4, round(len(cues) * 0.45))
+    text = [c.text.replace("*", "") for c in cues]
+    early = min(len(text), max(4, round(len(text) * 0.45)))
     line = _asked(text[:early], tongue, ends).replace("\n", " ") if tongue.code != "zh" else ""
     for k in range(early if tongue.code == "zh" else 0):
         if text[k].endswith("？") or tongue.question.search(text[k]):
@@ -371,6 +378,8 @@ def hook_rows(line: str) -> str:
 
 def openings(cues: list[Cue], ends: set[int] | None = None) -> list[str]:
     """Rough starting points for the opening line. The AI should write better ones."""
+    if not cues:
+        return []
     text, tongue = [c.text.replace("*", "") for c in cues], _tongue(cues)
     asked = [q for k, t in enumerate(text) if re.search("[？?]", t) and length(q := _asked(text[: k + 1], tongue, ends)) >= 5][:1]
     figure = [" ".join(text[k : k + (1 if tongue.code == "zh" or k in (ends or ()) else 2)]) for k, t in enumerate(text) if numbers(t) and length(t) >= 4][:1]

@@ -1,0 +1,48 @@
+name: Suggest an improvement
+description: Describe a change and a way to check it.
+title: '[Idea] '
+body:
+- type: markdown
+  attributes:
+    value: '**Use only information safe to publish.** Use invented wording or the bundled Coffee example. Do not paste raw output or private data. For security reports, use private vulnerability reporting if available. Otherwise stop here.'
+- type: dropdown
+  id: area
+  attributes:
+    label: Area
+    options:
+    - Getting started
+    - Editing
+    - Reviewing
+    - Documentation
+    - Effect idea
+    - Other
+  validations:
+    required: true
+- type: input
+  id: task
+  attributes:
+    label: What task is difficult?
+    placeholder: Use an invented situation
+  validations:
+    required: true
+- type: input
+  id: idea
+  attributes:
+    label: What single change would help?
+    placeholder: Use a short description, without code
+  validations:
+    required: true
+- type: input
+  id: proof
+  attributes:
+    label: How could we check the result?
+    placeholder: Give a public pass or fail example
+  validations:
+    required: true
+- type: checkboxes
+  id: public-only
+  attributes:
+    label: Before sending
+    options:
+    - label: I checked the title and all answers. They contain no personal or confidential details, prompts, files, raw logs, credentials or private links.
+      required: true

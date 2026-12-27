@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="22" viewBox="0 0 140 22" role="img" aria-label="license FSL-1.1-ALv2">
+  <rect width="140" height="22" rx="5" fill="#343040"/>
+  <path d="M54 0h81q5 0 5 5v12q0 5-5 5H54z" fill="#53418d"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle">
+    <text x="27.0" y="15">license</text>
+    <text x="97.0" y="15" font-weight="bold">FSL-1.1-ALv2</text>
+  </g>
+</svg>

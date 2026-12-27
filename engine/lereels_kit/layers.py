@@ -11,6 +11,7 @@ import ast
 import json
 import math
 import re
+import stat
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -969,18 +970,23 @@ class Layer:
         shape = skia.Path()
         shape.addRoundRect(place, self.radius, self.radius)
         if self.shadow or self.stroke:
-            keep, self.fill, self.box = self.fill, Ink("black", self.world.look), (place.left(), place.top(), place.right(), place.bottom())
+            keep, bounds = self.fill, self.box
+            self.fill, self.box = Ink("black", self.world.look), (place.left(), place.top(), place.right(), place.bottom())
             self.measure = None
             if self.shadow:
                 stroke, self.stroke = self.stroke, None
+                canvas.save()
+                if not image.isOpaque():  # keep the frame's black backing out of transparent parts of a logo
+                    canvas.clipPath(shape, skia.ClipOp.kDifference, True)
                 self._shape(canvas, env, show, shape)
+                canvas.restore()
                 self.stroke = stroke
             if self.stroke:
                 self.fill = None
                 glow, self.glow, shadow, self.shadow = self.glow, None, self.shadow, None
                 self._shape(canvas, env, show, shape)
                 self.glow, self.shadow = glow, shadow
-            self.fill = keep
+            self.fill, self.box = keep, bounds
         canvas.save()
         if self.radius:
             canvas.clipPath(shape, skia.ClipOp.kIntersect, True)
@@ -1030,9 +1036,11 @@ class Layer:
             if self.stroke:
                 fat = cv2.dilate(alpha, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
                 fat = cv2.GaussianBlur(fat, (0, 0), 1.2)
-                canvas.drawImage(_stencil(fat, self.stroke.first), 0, 0, sampling)
+                outline = _stencil(fat, self.stroke.first)
+                canvas.drawImage(paint.image(outline), 0, 0, sampling)
         if self.fill and "fill" in self.spec:
-            canvas.drawImage(_stencil(pixels[..., 3], self.fill.first), 0, 0, sampling, skia.Paint(Alphaf=show))
+            silhouette = _stencil(pixels[..., 3], self.fill.first)
+            canvas.drawImage(paint.image(silhouette), 0, 0, sampling, skia.Paint(Alphaf=show))
         else:
             canvas.drawImage(paint.image(pixels), 0, 0, sampling, skia.Paint(Alphaf=show))
 
@@ -1120,12 +1128,13 @@ def _perspective(tilt_x: float, tilt_y: float, far: float = 1500.0) -> skia.Matr
     )
 
 
-def _stencil(alpha: np.ndarray, rgb: RGB) -> skia.Image:
+def _stencil(alpha: np.ndarray, rgb: RGB) -> np.ndarray:
+    """Return the buffer so the caller can keep it alive through the draw."""
     out = np.empty((*alpha.shape, 4), np.uint8)
     for k in range(3):
         out[..., k] = cv2.LUT(alpha, np.arange(256, dtype=np.float32).__mul__(rgb[k] / 255).astype(np.uint8))
     out[..., 3] = alpha
-    return paint.image(out)
+    return out
 
 
 @lru_cache(maxsize=16)
@@ -1148,27 +1157,43 @@ def _shader(code: str) -> skia.RuntimeEffect:
         raise Problem(f"The shader does not compile: {str(e)[:300]}") from None
 
 
-@lru_cache(maxsize=64)
-def _load(path: str) -> skia.Image:
-    pixels = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+# Live layers keep their pictures. Hold only a few extra images between previews.
+@lru_cache(maxsize=8)
+def _load(path: Path, _stamp: tuple[int, ...]) -> skia.Image:
+    try:
+        data = path.read_bytes()
+        # UNCHANGED preserves PNG alpha, but would ignore a phone photo's EXIF orientation.
+        jpeg = data.startswith(b"\xff\xd8")
+        flags = cv2.IMREAD_COLOR if jpeg else cv2.IMREAD_UNCHANGED
+        pixels = cv2.imdecode(np.frombuffer(data, np.uint8), flags) if data and (not jpeg or b"\xff\xd9" in data) else None
+    except (OSError, cv2.error):
+        pixels = None
     if pixels is None:
         raise Problem(f"The picture {path} cannot be read. Use a JPG or PNG file.")
     if pixels.dtype != np.uint8:
-        pixels = (pixels / 257).astype(np.uint8)
-    if pixels.ndim == 2:
-        pixels = cv2.cvtColor(pixels, cv2.COLOR_GRAY2BGR)
-    most = max(pixels.shape[:2])
+        pixels = cv2.convertScaleAbs(pixels, alpha=1 / 257)
+    transparent = pixels.ndim == 3 and pixels.shape[2] == 4
+    if transparent:  # premultiply before resizing so hidden colours cannot bleed into the edges
+        pixels = cv2.cvtColor(cv2.cvtColor(pixels, cv2.COLOR_BGRA2RGBA), cv2.COLOR_RGBA2mRGBA)
+    h, w = pixels.shape[:2]
+    most = max(h, w)
     if most > 2400:
-        pixels = cv2.resize(pixels, None, fx=2400 / most, fy=2400 / most, interpolation=cv2.INTER_AREA)
-    pixels = cv2.cvtColor(pixels, cv2.COLOR_BGRA2RGBA if pixels.shape[2] == 4 else cv2.COLOR_BGR2RGBA)
-    alpha = pixels[..., 3:4].astype(np.uint16)
-    pixels[..., :3] = (pixels[..., :3] * alpha + 127) // 255
-    return paint.image(pixels)
+        size = (max(1, round(w * 2400 / most)), max(1, round(h * 2400 / most)))
+        pixels = cv2.resize(pixels, size, interpolation=cv2.INTER_AREA)
+    if not transparent:
+        pixels = cv2.cvtColor(pixels, cv2.COLOR_GRAY2RGBA if pixels.ndim == 2 else cv2.COLOR_BGR2RGBA)
+    # A cached picture outlives this array. Only borrow pixels when drawing a frame immediately.
+    alpha = skia.kPremul_AlphaType if transparent else skia.kOpaque_AlphaType
+    return skia.Image.fromarray(pixels, colorType=skia.kRGBA_8888_ColorType, alphaType=alpha, copy=True)
 
 
 def picture(folder: Path, name: str) -> skia.Image:
     path = Path(name).expanduser()
     path = path if path.is_absolute() else folder / path
-    if not path.is_file():
+    try:
+        info = path.stat()
+    except OSError:
+        info = None
+    if info is None or not stat.S_ISREG(info.st_mode):
         raise Problem(f"There is no picture at {path}")
-    return _load(str(path))
+    return _load(path, (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns))

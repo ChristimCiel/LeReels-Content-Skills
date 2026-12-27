@@ -5,7 +5,7 @@ Every question is multiple choice, and every question leaves room for their own 
 - **In Claude**, use the question tool (`AskUserQuestion` or a similar one) to show a card with four questions at most. The tool adds "Other" by itself, so don't add it as an option.
 - **In Codex, or without such a tool**, number the questions, letter the options A B C D, and end with: "Just answer 1A 2B 3C, or say it in your own words."
 
-Use whatever they said in their first message ("make it go wild", "it's for our brand account") and don't ask it again. The same goes for `~/.lereels/taste.md`.
+Use whatever they said in their first message ("make it go wild", "it's for our brand account") and don't ask it again. Use only preferences approved for this project.
 
 They write in Chinese? Use the [Traditional Chinese wording](questions.zh-TW.md). In any other language, translate these.
 
@@ -23,7 +23,7 @@ The first time, the fourth question is this one instead:
 > Setup downloads about 400 MB of tools and speech models. Editing runs locally. Your AI app can see files you share with it, including scripts and previews. May I download the tools?
 > **Yes, download** / **Not now**
 
-If they gave you a **sound recording**, the fourth question is:
+For a **sound recording**, ask about visuals instead of materials. If the fourth question was about setup, ask this separately after permission and before listening.
 
 > There is no picture yet. What should people see?
 > **Moving words are fine** / **My photo** / **I have pictures for you**
@@ -44,16 +44,16 @@ If the receipt lists lines they did not say, ask this on the same card. Quote th
 > These lines are on the screen, but you didn't say them: "Stop blaming the beans", "Hotter is better?" Do you stand behind them?
 > **Yes, keep them** / **Use my own words** / **Change some of them**
 
-- **Another style**: `lereels looks FOLDER --again 1 --hook "the opening they chose"`. When they have chosen, write a new skeleton with `lereels plan … --force`, and carry your words and your own effects over.
-- **Change one scene**: ask which one and how, and show only that scene afterwards (`lereels frames FOLDER 6`).
-- **More or fewer effects**: change `energy` in `board.json`, then add or remove effects until `check` passes.
+- **Another style**: `lereels looks FOLDER --again 1 --hook "the opening they chose"`. After they choose, use `lereels variant FOLDER --name b` with a fresh name. With permission, replan only that copy using `--name b --force`. Carry the chosen words and custom effects over.
+- **Change one scene**: ask which one and how. Use `lereels variant FOLDER --name b` with an unused name. Edit only the copy, then show that scene with `lereels frames FOLDER 6 --name b` for scene six.
+- **More or fewer effects**: make a variant as above and change `energy` in `b.json`. Recheck the copy. Include `--name b` in every subsequent check, preview and approved export.
 - **Use my own words**: the receipt shows the closest thing they said. Shorten that without changing what it means, and check again.
 
-After three rounds, stop asking. Decide the rest yourself, and mention it in a sentence or two when you deliver.
+After three rounds, decide the remaining style details. Still ask for any missing permissions, content decisions or approval to replace work or export.
 
 ## When you hand it over: one last question
 
-> Should your next video start from this look?
+> Save this look for other versions of this recording?
 > **Yes, keep it** / **No, draw a new one every time**
 
-If yes, `lereels keep FOLDER`. The next style sheet then shows it first, next to three new ones. Don't ask again when they made this video with the look they kept.
+If yes, `lereels keep FOLDER`. The next style sheet in this project shows it first, next to three new ones. Don't ask again when they made this video with the look they kept.

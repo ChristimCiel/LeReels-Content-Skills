@@ -1,0 +1,100 @@
+name: Report a problem
+description: Use public examples and short summaries only.
+title: '[Problem] '
+body:
+- type: markdown
+  attributes:
+    value: '**Use only information safe to publish.** Use invented wording or the bundled Coffee example. Do not paste raw output or private data. For security reports, use private vulnerability reporting if available. Otherwise stop here.'
+- type: input
+  id: version
+  attributes:
+    label: LeReels version
+    placeholder: Version number or unknown
+  validations:
+    required: true
+- type: dropdown
+  id: app
+  attributes:
+    label: App
+    options:
+    - Codex
+    - Claude Code
+    - Claude app
+    - Command line
+    - Other or unknown
+  validations:
+    required: true
+- type: dropdown
+  id: platform
+  attributes:
+    label: Platform family
+    options:
+    - Linux
+    - macOS
+    - Windows with WSL
+    - Other or unknown
+  validations:
+    required: true
+- type: dropdown
+  id: step
+  attributes:
+    label: Step
+    options:
+    - Install or setup
+    - Listen
+    - Looks or plan
+    - Check or receipt
+    - Preview or frames
+    - Render
+    - Other
+  validations:
+    required: true
+- type: dropdown
+  id: readiness
+  attributes:
+    label: Local readiness
+    options:
+    - Ready
+    - Missing a requirement
+    - Could not run
+    - Not checked
+  validations:
+    required: true
+- type: dropdown
+  id: case
+  attributes:
+    label: Safe reproduction
+    options:
+    - Bundled Coffee sample
+    - Invented example
+    - Not reproduced on a public example
+  validations:
+    required: true
+- type: input
+  id: steps
+  attributes:
+    label: Smallest reproduction in words
+    placeholder: "Example \u2014 open the Coffee sample and request a preview"
+  validations:
+    required: true
+- type: input
+  id: expected
+  attributes:
+    label: Expected result
+    placeholder: Describe the visible outcome
+  validations:
+    required: true
+- type: input
+  id: observed
+  attributes:
+    label: Observed result
+    placeholder: Short symptom or exit code only
+  validations:
+    required: true
+- type: checkboxes
+  id: public-only
+  attributes:
+    label: Before sending
+    options:
+    - label: I checked the title and all answers. They contain no personal or confidential details, prompts, files, raw logs, credentials or private links.
+      required: true
