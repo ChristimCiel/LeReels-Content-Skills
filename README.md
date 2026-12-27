@@ -13,7 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="#set-it-up"><img src="docs/images/button-quickstart.svg" height="48" alt="Quickstart"></a>
+  <a href="#set-it-up"><img src="docs/images/button-quickstart.svg" height="48" alt="Quickstart"></a><br>
+  <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/archive/refs/heads/main.zip"><b>Download ZIP</b></a> &nbsp;·&nbsp; <sub>Public preview · Try the included coffee lesson without connecting a social account.</sub>
 </p>
 
 <p align="center">
@@ -59,6 +60,8 @@ When the speaker says “92 degrees,” a thermometer rises. Keep that idea, cha
 </p>
 
 ## Set it up
+
+The local workflow was tested on Linux. On macOS, WSL or with an assistant, try the sample through export before editing personal footage.
 
 Download the code as a ZIP from the green **Code** menu. Unzip the copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
 

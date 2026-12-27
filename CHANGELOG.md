@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 · Unreleased
+## 0.5.0 · Public preview · 2026-12-27
 
 - Check for curl before fetching models and keep FFmpeg setup instructions in the selected recording language.
 - Walk through corrections on a copy of the coffee lesson. Build the audio-only example from its own transcript.

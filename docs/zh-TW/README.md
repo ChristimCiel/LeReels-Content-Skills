@@ -13,7 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="#本機安裝"><img src="images/button-quickstart.svg" height="48" alt="快速開始"></a>
+  <a href="#本機安裝"><img src="images/button-quickstart.svg" height="48" alt="快速開始"></a><br>
+  <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/archive/refs/heads/main.zip"><b>下載 ZIP</b></a> &nbsp;·&nbsp; <sub>公開預覽版 · 先用內附的咖啡教學試剪，無須連結社群帳號。</sub>
 </p>
 
 <p align="center">
@@ -59,6 +60,8 @@
 </p>
 
 ## 本機安裝
+
+本機流程已在 Linux 驗證。使用 macOS、WSL、Claude Code 或 Codex 時，請先用範例確認安裝與匯出，再處理自己的素材。
 
 從綠色的 **Code** 選單下載 ZIP，解壓縮後，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
 
