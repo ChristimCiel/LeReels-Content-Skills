@@ -1,5 +1,7 @@
 # How to edit the script
 
+Follow the [editorial workflow](../../captions/references/editorial.md) before the first cut. Work on the named script, such as `proof.txt`, and keep the original script unchanged. Resolve the edits yourself.
+
 ## The format
 
 ```
@@ -37,7 +39,7 @@ For captions timed to the original recording, keep every passage in order. Fix r
 
 ## The engine's notes
 
-- `? this / that`: the two listenings heard different words. Decide from the context. If it is a year, an amount or a person's name, ask. Deleting the note means that you have decided.
+- `? this / that`: the two listenings heard different words. Check the surrounding speech and re-listen. Include unresolved names, figures and other material differences in one short question. Remove only resolved notes.
 - `? “…” may be missing before “…”`: the first listening may have skipped a word, often a brand or a name.
 - `? “…” may not have been said`: only one of them heard it.
 - `= said again in 014`: the same words come again later. Usually only the last take stays, because that is the one the speaker was happy with. If the first one has more life, keep that one instead.
@@ -45,12 +47,12 @@ For captions timed to the original recording, keep every passage in order. Fix r
 
 ## For an edited video
 
-1. **Read it all once**, and say in one sentence what this video is about. If you can't, ask the person first.
-2. **Delete repeats and detours.** After every cut, make sure that what comes before still leads into what comes after.
-3. **Find the opening.** The first line has to make people want the answer. If the strongest line is in the middle, move it to the front and make sure the rest still follows. Greetings ("Hi everyone, today I want to share") can almost always go.
+1. **Read it all once** and trace the main point to the source IDs supporting and qualifying it. If the recording leaves the answer uncertain, preserve that uncertainty.
+2. **Trim within the agreed scope.** Keep deliberate repetition, objections and corrections. Check the speaker and meaning on both sides of every cut.
+3. **Find the opening.** The first line has to make people want the answer. Only move a line forward if the listener can still tell who said it, when and under what conditions. Greetings ("Hi everyone, today I want to share") can almost always go.
 4. **Fix words and line breaks**, following the [caption rules](../../captions/SKILL.md).
 5. **Mark the key words.** About one in every three or four lines, and no more than one in a line. Mark what makes people stop: figures, contrasts, conclusions. Not "very" or "really".
-6. **Leave an ending.** The last line gives the viewer one thing to do or one question. Don't let it drag.
+6. **Leave an ending.** Let the last line answer the opening, including any uncertainty. Use at most one call to action when requested. Recheck the edited script with `--anchors` as described in the editorial workflow.
 
 Editing may make somebody clearer, but it may not change what they mean. Take away a "not", an "unless" or a "sometimes", and the sentence says something else. Leave those words in.
 

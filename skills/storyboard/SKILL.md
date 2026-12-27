@@ -7,7 +7,7 @@ description: The storyboard and rhythm of a talking-head short video. Writes the
 
 ## Write one sentence first
 
-Before anything else, finish this sentence: **When they have swiped on, they still remember …** Every scene has to help that sentence. If one doesn't, take it out, however pretty it is.
+Reuse the [editorial workflow](../captions/references/editorial.md) from the cut. For a recording, keep the main point and supporting source IDs in view. Test each scene against that point, including what might disprove or qualify it. Preserve necessary context. For a topic alone, label the proposed angle as a draft and never invent a source ID.
 
 ## The frame
 
@@ -20,13 +20,13 @@ Before anything else, finish this sentence: **When they have swiped on, they sti
 | **Turn** `turn` | "but", "then", "it turns out" | Another shot, another color, another sound, so people feel the change before they understand it |
 | **Rehook** `rehook` | about every 13 s with strong energy, 17 s with medium, 24 s with calm | A second and a third opening: a new question, something left open, a reversal |
 | **Payoff** `payoff` | the last quarter | The answer to the opening, with the biggest effect of the whole video |
-| **Ending** `closing` | the last 3 s | One line to take away, and one thing to do |
+| **Ending** `closing` | the last 3 s | One takeaway, plus an action only if requested |
 
-`lereels plan` arranges a whole video on this frame. Your work is to replace the words and pictures of every scene with better ones.
+`lereels plan` arranges a whole video on this frame. Review proposed screen text against the source. Keep spoken captions verbatim.
 
-## The opening: write three, let them choose
+## The opening
 
-For a title, try two short rows and put asterisks around the one that carries the point. Check the lettering at phone size. These rows appear together, while [spoken captions](../captions/SKILL.md) appear one cue at a time. Try three different approaches.
+For a title, try two short rows and put asterisks around the one that carries the point. Check the lettering at phone size. These rows appear together, while [spoken captions](../captions/SKILL.md) appear one cue at a time. For Quick, select one opening yourself. For Director, offer three approaches to the same point with your recommendation first. Only use a hook the recording can support.
 
 | Way | Example | Good for |
 |---|---|---|
@@ -40,7 +40,7 @@ For a title, try two short rows and put asterisks around the one that carries th
 - Don't repeat the caption that is on the screen at the same time. The caption is what is being said, and the opening is why to keep listening.
 - Don't write "You won't believe", "Shocking" or "99% get this wrong". The engine also refuses figures nobody said.
 - Stay close to their own words. A line they did not say is listed on the receipt, and they have to stand behind it.
-- If the strongest line of the recording is in the middle, move it to the front.
+- Move a line forward only if its speaker, context and qualifications stay clear.
 
 ## The rehook: before they want to leave
 
@@ -55,10 +55,10 @@ A rehook doesn't repeat the opening. It **opens the next door**. Look at what co
 
 Make every one look different. `rehook` has five kinds of `style`: 0 everything stops, 1 the world turns one color, 2 a card covers the screen, 3 a strip tears through, 4 large words with a symbol.
 
-## The ending: get them to do something
+## The ending
 
 - Let the large words answer the opening. If it asked "So why the lawsuit?", this is where the answer goes.
-- **Ask for one thing only**, and be specific. "Comment yes or no" works better than "Let me know in the comments". "Save it for your next cup" works better than "Don't forget to save".
+- For `remember`, stop on the answer. If the creator wants an action, choose one concrete request such as "Save it for your next cup" and put new wording on the receipt.
 - If the last line leads back into the first one, the video loops nicely.
 
 ## Rhythm
@@ -91,13 +91,13 @@ The format, the shots, the cuts and the 37 built-in effects are in the [board.js
 
 **Tool**: `${CLAUDE_PLUGIN_ROOT}/engine/lereels`. If the text above did not turn into a real path, use `engine/lereels` two folders above this file.
 
-**They have a recording**: follow steps 1 to 7 of [reel](../reel/SKILL.md) and hand over `preview.jpg`. Nothing has to be rendered. Explain in plain words why every scene is the way it is.
+**They have a recording**: follow steps 1 to 7 of [reel](../reel/SKILL.md) and hand over the selected preview and receipt (for example `proof-preview.jpg` and `proof-receipt.jpg`). Nothing has to be rendered. Explain in plain words why every scene is the way it is.
 
-**They only have a script or a topic**: you don't need the tool. Ask three questions (energy, feeling, what viewers should do), offer three openings, then hand over a table: second, job, what they say, picture, effects, sounds. Add a short note for the shoot: say the opening line first, pause for a second between passages, and pronounce names clearly. That makes the edit much faster.
+**They only have a script or a topic**: you don't need the tool. Use the stated goal and tone. When delegated, choose a single opening. In Director, offer three approaches. Then hand over a table covering second, job, what they say, picture, effects, sounds. Add a short note for the shoot: say the opening line first, pause for a second between passages, and pronounce names clearly. That makes the edit much faster.
 
 ## Ask yourself six questions when you are done
 
-1. With the sound off, does `preview.jpg` tell me what this video is about?
+1. With the sound off, does the selected preview tell me what this video is about?
 2. Would the opening make me stop?
 3. What would be missing without this scene? If nothing, take it out.
 4. Is there a scene that only writes the caption a second time?

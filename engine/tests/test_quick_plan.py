@@ -88,6 +88,12 @@ class QuickPlan(unittest.TestCase):
             rehook = next(s for s in board["scenes"] if s["role"] == "rehook")
             self.assertEqual(rehook["effects"][0]["text"], measure[3:] + "\n" + qualifier)
 
+    def test_a_long_measure_wraps_without_splitting_the_number_and_unit(self):
+        rows = ["Start here", "grab a scale", "fill the cup", "let it bloom for 30 seconds", "pour slowly", "brew slowly", "enjoy"]
+        board = quick_board(*short(rows), sample.scene().look, "calm", "remember", True, 1.0)
+        rehook = next(s for s in board["scenes"] if s["role"] == "rehook")
+        self.assertEqual(rehook["effects"][0]["text"], "let it bloom\nfor 30 seconds")
+
     def test_voice_only_typing_does_not_drop_the_last_word(self):
         rows = ["How hot?", "Most people", "Too hot and it turns bitter", "Just right", "the water", "turns sweet", "try again"]
         board = quick_board(*short(rows), sample.scene().look, "calm", "remember", False, 1.0)

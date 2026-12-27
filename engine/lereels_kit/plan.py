@@ -317,6 +317,13 @@ def _quick_rehook(cues: list[Cue], a: int, b: int, tongue: Language) -> str:
             if tongue.code == "zh":
                 return text if length(text) <= 8 else figure["value"]
             measure = re.sub(r"^(?:to|for|at|with) ", "", text, flags=re.I)
+            # A spoken cue can be wider than a title. Keep the measure together
+            # and wrap its context rather than shortening the speaker's words.
+            if length(measure) > 10:
+                options = [k for k, ch in enumerate(measure) if ch == " " and not measure[k - 1].isdigit()]
+                if options:
+                    k = min(options, key=lambda cut: max(length(measure[:cut]), length(measure[cut + 1:])))
+                    measure = measure[:k] + "\n" + measure[k + 1:]
             if i + 1 < len(cues):
                 after = cues[i + 1].text.replace("*", "")
                 if re.fullmatch(r"celsius|fahrenheit|of .+", after, re.I) and length(after) <= 8:

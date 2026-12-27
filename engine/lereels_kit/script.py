@@ -18,7 +18,7 @@ from functools import lru_cache
 
 from . import Problem
 from .languages import CHINESE, ENGLISH, Language, spoken_in
-from .text import _converter, align, caption_stop, is_han, joined, likeness, mostly_english, negations, numbers, simplified_left, tidy, units
+from .text import _converter, align, amounts, caption_stop, is_han, joined, likeness, mostly_english, negations, numbers, ordinary, places, simplified_left, tidy, units
 
 MOST = 7  # one Han character, English word or figure per slot
 ENGLISH_TARGET = 6
@@ -316,6 +316,9 @@ def draft(words: list[dict], notes: list[dict], terms: list[str]) -> tuple[list[
         remarks: list[str] = []
         doubts: dict[str, list[str]] = {}
         for note in notes:
+            if note.get("uncertain") and note["from"] < line["to"] and note["to"] > line["from"]:
+                remarks.append("? 只有一次辨識聽到這段，請重聽" if tongue.code == "zh" else "? Only one recognizer heard this passage. Listen again.")
+                continue
             if line["from"] <= note["from"] < line["to"]:
                 said = joined([w["t"] for w in words[note["from"] : note["to"]]])
                 if not note["alt"]:
@@ -532,6 +535,21 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
         _check(group, group.pairs[start:], words, notes, terms, review)
 
 
+def repeated_spelling(word, other, protected):
+    """One exact duplicated run inside an unknown lowercase word, when there is a unique ordinary spelling."""
+    if not all(re.fullmatch("[a-z]{3,48}", w) and w not in protected and not (amounts(w) or places(w) or negations(w))
+               for w in (word, other)):
+        return False
+    if ordinary(word) or not ordinary(other):
+        return False
+    candidates = set()
+    for match in re.finditer(r"(?=([a-z]{2,})\1)", word):
+        shorter = word[:match.start()] + word[match.start() + len(match[1]):]
+        if ordinary(shorter):
+            candidates.add(shorter)
+    return candidates == {other}
+
+
 def _check(
     group: _Group, pairs: list[tuple[int | None, int | None]], words: list[dict], notes: list[dict], terms: set[str], review: Review
 ) -> None:
@@ -593,6 +611,16 @@ def _check(
         )
     new_names = [b for a, b in changed if likeness(a, b) < (0.8 if english else 0.45)] + added
     new_names = [u for u in new_names if not is_han(u[0]) and u.lower() not in terms and not re.search(r"\d", u) and (not english or u[0].isupper())]
+    # A corrected sentence opener can be capitalized without being a name.
+    # Keep the correction in the receipt. Only skip the duplicate spelling
+    # question when a common word is backed by the other reading or a repeat.
+    if english and len(fresh) > 1 and heard and new_names:
+        initial = fresh[0][1]
+        lower = initial.lower()
+        if initial in new_names and initial.istitle() and ordinary(initial) and (
+            (lower in ENGLISH.dull and lower in backed_by) or repeated_spelling(words[heard[0]]["t"], lower, terms)
+        ):
+            new_names.remove(initial)
     if new_names:
         review.ask.append(f"{name}: check the spelling of {', '.join(dict.fromkeys(new_names))}")
 

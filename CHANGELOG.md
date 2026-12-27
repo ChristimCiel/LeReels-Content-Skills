@@ -2,6 +2,8 @@
 
 ## 0.5.0 · Unreleased
 
+- Read the whole recording before cutting. Check the main point and its limits against the retained passages. Revisit uncertain words in context with the installed speech models.
+- Use `proofread` to inspect a transcript or start a separate working script. Keep the original text and timing. Flag disputed figures, negatives and passages that only one recognizer heard.
 - Break captions at punctuation and pauses. Use at most seven Chinese characters or seven English words per cue, aiming for six English words or fewer when space is tight.
 - Keep captions, progress bars and grouped overlays in the safe area of new storyboards. Check the preview again when switching an older edit to the new layout.
 - Fit the full width of landscape footage in new picture windows. Keep existing edits intact and offer an explicit crop option.

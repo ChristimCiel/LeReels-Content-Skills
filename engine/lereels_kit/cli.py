@@ -24,6 +24,8 @@ usage: engine/lereels <command>
 
   listen FILE [--out DIR] [--terms A,B] [--lang en|zh] [--photo FACE.jpg]
                               read a video or a sound recording once and write DIR/script.txt
+  proofread DIR [--json] [--relisten 001,003 | --save-as NEW | --anchors 001,003]
+                              inspect the whole take, hear a passage again or make a separate working script
   looks DIR [--feel bold|clean|story|tech] [--hook "FIRST ROW|SECOND ROW"] [--count 4] [--again N]
                               draw new looks on the person's own picture: DIR/looks.jpg
   plan DIR --energy high|normal|calm --goal comment|save|follow|share|link|remember [--look A|mine] [--hook "…|…"]
@@ -137,8 +139,22 @@ def _listen(args) -> int:
         check_language(args.lang)
     terms = [t.strip() for t in re.split(r"[,，、]", args.terms or "") if t.strip()]
     project = start(args.file, args.out, terms, args.lang, args.photo)
-    print(f"NEXT: review {project.script} against the recording. Check every line, even without a ? mark. Deleting a line cuts it. Then `engine/lereels looks {quote(str(project.folder))}`")
+    print(f"NEXT: use `engine/lereels proofread {quote(str(project.folder))} --json` to read the whole take. Check even lines without a ? mark. Deleting a line cuts it.")
     return 0
+
+
+def _proofread(args) -> int:
+    from .proofread import inspect, summary
+
+    try:
+        result = inspect(args.folder, args.video, args.relisten, args.save_as, args.expect, args.anchors)
+    except (Problem, OSError, ValueError, KeyError, TypeError, IndexError, EOFError, AttributeError) as error:
+        if not args.json:
+            raise
+        print(json.dumps({"schema": 1, "status": "error", "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False) if args.json else summary(result))
+    return 1 if result["status"] == "missing" else 0
 
 
 def _variant(args) -> int:
@@ -580,6 +596,15 @@ def main(argv: list[str] | None = None) -> int:
     hear.add_argument("--terms")
     hear.add_argument("--lang", default="auto", metavar="{auto,en,zh}")
     hear.add_argument("--photo")
+    proof = commands.add_parser("proofread", help="Review speech in context before planning. No account or network required.")
+    proof.add_argument("folder")
+    proof.add_argument("--name", dest="video", help="Read this version instead of the original script.")
+    proof.add_argument("--json", action="store_true", help="Include every source row, current cue and local spelling hint.")
+    proof.add_argument("--expect", metavar="REVISION", help="Stop if the script or transcript changed since the previous read.")
+    action = proof.add_mutually_exclusive_group()
+    action.add_argument("--relisten", metavar="IDS", help="Hear up to 12 numbered passages again with the installed models.")
+    action.add_argument("--save-as", metavar="NEW", help="Create a new named script before planning, with supported spelling repairs.")
+    action.add_argument("--anchors", metavar="IDS", help="Check supporting lines after edits. Missing evidence returns exit 1.")
     keep = commands.add_parser("keep")
     keep.add_argument("folder")
     keep.add_argument("--forget", action="store_true", help="Forget the saved choice without deleting the current edit.")
@@ -637,6 +662,7 @@ def main(argv: list[str] | None = None) -> int:
             "effects": lambda: _effects(args.name),
             "icons": lambda: _icons(args.word),
             "listen": lambda: _listen(args),
+            "proofread": lambda: _proofread(args),
             "looks": lambda: _looks(args),
             "plan": lambda: _plan(args),
             "check": lambda: _check(args),

@@ -5,6 +5,8 @@ description: Captions in English or Traditional Chinese. Transcribes a video or 
 
 # Captions people can read at a glance
 
+Use the [editorial workflow](references/editorial.md) once per edit. When handling captions alone, introduce just the proofreading task in the creator's language. Let the full recording guide terminology and break points while retaining every speaker's actual words.
+
 ## The rules
 
 ### 1. One short line at a time
@@ -45,7 +47,7 @@ Write years, prices, percentages, measures and counts as figures: `2017`, `$500`
 
 ### 6. Names
 
-For people, brands, books, medicines and places, use the spelling the person gives you. If you aren't sure, ask. Never guess.
+For people, brands, books, medicines and places, use the spelling the person gives you for that referent. Check each occurrence in context. Re-listen before grouping unresolved spellings into one short question. Never guess.
 
 ### 7. Key words
 
@@ -55,11 +57,11 @@ Mark them with asterisks: `*not the beans*`. About one in every three or four li
 
 **Tool**: `${CLAUDE_PLUGIN_ROOT}/engine/lereels`. If the text above did not turn into a real path, use `engine/lereels` two folders above this file.
 
-1. Confirm the output and timing. Do they need a separate SRT or captions burned into a video? Should pauses stay? If setup is needed, ask before downloading. Use `lereels setup --lang en` and `lereels doctor --lang en` for English. Substitute `zh` for Mandarin.
-2. Run `lereels listen FILE --out PRIVATE/FRESH.reel` with an unused private path outside the installation. Use that path for `FOLDER` below. If recognition is uncertain, confirm the language with the speaker.
-3. [Edit script.txt](../reel/references/script.md). Listen to every line. Resolve each `?` note with the speaker when needed, especially for names and numbers. To match the original recording, keep every passage in order. Deleting or moving rows edits the timeline even with `--pace original`.
-4. Follow the route below. Ask before exporting or replacing earlier work.
+1. Use the requested format and keep pauses unless asked to cut. Clarify only if the choice between a separate SRT and burned-in captions is missing. If setup is needed, ask before downloading. Use `lereels setup --lang en` and `lereels doctor --lang en` for English. Substitute `zh` for Mandarin.
+2. Run `lereels listen FILE --out PRIVATE/FRESH.reel` with an unused private path outside the installation. Use that path for `FOLDER` below. Include `--terms` with any spellings the creator has already supplied. If recognition is uncertain, confirm the language with the speaker. For an existing project skip transcription and inspect the selected version.
+3. Run `lereels proofread FOLDER --json`, then follow the [editorial workflow](references/editorial.md) to create and [edit a named copy](../reel/references/script.md) yourself. Check every line, including unflagged speech. Use context and local re-listening to resolve doubtful words. Keep all source passages in order for the original. Deleting or moving rows changes the timeline even with `--pace original`. Skip hooks, story cuts, titles and calls to action.
+4. Use the active name in place of `proof` below. Ask before exporting or replacing earlier work.
 
-**Separate SRT.** For the untouched recording, run `lereels srt FOLDER --pace original` with the uncut script. Open `captions.srt` alongside the source to check timing. No board, preview or video render is needed. With an existing board, `lereels srt FOLDER` follows that edit by default. For an exported MP4, use the matching SRT from the same render.
+**Separate SRT.** For the untouched recording, run `lereels srt FOLDER --name proof --pace original` with the uncut script. Open `proof-captions.srt` alongside the source to check timing. No board, preview or video render is needed. For an existing cut, `lereels srt FOLDER --name proof` follows the selected board. Omit `--name proof` for the default board. For an exported MP4, use the matching SRT from the same render.
 
-**Burned-in captions.** Run `lereels looks FOLDER` if the person wants to choose a style. Plan with `lereels plan FOLDER --captions`, adding `--look A` for style A or `--pace normal` to shorten pauses. The default keeps pauses. Resolve every `FIX` and review any questions from `lereels check FOLDER`. Show the storyboard and receipt from `lereels preview FOLDER`. Check [placement on a phone](../../docs/review.md#review-the-frame), including small text and both edges of landscape footage. Ask before trying `--framing crop` on a separate plan. After approval, `lereels render FOLDER` creates the vertical MP4, matching SRT and cover. For captions-only plans, the receipt stays with the preview as `receipt.jpg`.
+**Burned-in captions.** Run `lereels looks FOLDER --name proof` if the person wants to choose a style. Plan with `lereels plan FOLDER --name proof --captions`, adding `--look A` for style A or `--pace normal` to shorten pauses. The default keeps pauses. Resolve every `FIX` and review any questions from `lereels check FOLDER --name proof`. Show the storyboard and receipt from `lereels preview FOLDER --name proof`. Check [placement on a phone](../../docs/review.md#review-the-frame), including small text and both edges of landscape footage. Ask before trying `--framing crop` on a separate plan. After approval, `lereels render FOLDER --name proof` creates the vertical MP4, matching SRT and cover. For captions-only plans, the receipt stays with the preview as `proof-receipt.jpg`.

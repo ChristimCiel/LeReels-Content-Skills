@@ -91,9 +91,11 @@ codex plugin add lereels@lereels-content-skills
 
 Give the assistant the path to an MP4, MOV, M4A, MP3 or WAV file it can read. The first portrait draft keeps the full width of a landscape recording.
 
-> Read AGENTS.md and use the reel skill to edit my-take.mp4. Keep the delivery natural. Show me the storyboard and flag any wording I didn’t say before you render.
+> Read AGENTS.md and use reel to edit my-take.mp4. Choose the main point and opening for me. Keep my wording and show me the storyboard and any new text before you render.
 
-Choose **Quick** for a storyboard and editable effects based on the speech. Check every line, even without a warning. Choose **Director** to pick the pace, style and opening yourself. Both pause for review. Choose one main recording in English or Mandarin. For photos alone, record a voice-over first.
+Your assistant [directs the cut, writes titles and checks captions](skills/captions/references/editorial.md). It listens for one point the recording supports, keeps the qualifications and checks the words against the audio. It edits a copy and groups any remaining questions about meaning into one message. You can answer in plain language.
+
+Choose **Quick** to see a first cut. Choose **Director** to pick the pace, style and one of three openings for the same point. Both pause for your review before export. For subtitles alone, the assistant keeps every passage in order. Start with one English or Mandarin recording. For photos alone, record a voice-over first.
 
 **Privacy** · Transcription and rendering run locally. Your AI app may send transcripts, preview frames or attached recordings to its provider. For sensitive material, use the local commands and keep those files out of chat.
 
@@ -135,7 +137,9 @@ You can try the bundled lesson without an AI assistant. The [prepared edit](exam
 | English | `engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel` |
 | Mandarin | `engine/lereels listen docs/zh-TW/take.mp4 --lang zh --out coffee.reel` |
 
-**2. Check the words.** Open `coffee.reel/script.txt` alongside the recording. Keep the source numbers. Correct the caption column and remove each `?` note after resolving it. Listen to unflagged lines too. Deleting a row cuts the passage. Moving one changes the order.
+**2. Check the words.** Run `engine/lereels proofread coffee.reel --json` to see the transcript, alternatives and suggested spelling fixes without changing the script. Check unflagged lines too. With the local speech models installed, try `engine/lereels proofread coffee.reel --relisten 001,003 --json` using IDs from your report.
+
+The commands below use the original script. Resolve any `?` notes before planning. To delegate, ask your assistant to finish the edit from this project. It works on a named copy, for example `proof.txt`, and includes `--name proof` from planning through export.
 
 **3. Make a storyboard.** Run these commands once the transcript is ready.
 

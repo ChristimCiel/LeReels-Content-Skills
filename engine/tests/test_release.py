@@ -56,8 +56,9 @@ class Release(unittest.TestCase):
         for skill in (ROOT / "skills").iterdir():
             text = (skill / "SKILL.md").read_text("utf-8")
             self.assertRegex(text, rf"(?m)\A---\nname: {re.escape(skill.name)}\n")
-            for path in re.findall(r"references/[\w-]+\.md", text):
-                self.assertTrue((skill / path).exists() or (ROOT / "skills/reel" / path).exists(), f"{skill.name}: {path}")
+            for path in re.findall(r"((?:[\w.-]+/)*references/[\w.-]+\.md)", text):
+                reference = (skill / path).resolve()
+                self.assertTrue(reference.is_relative_to(ROOT / "skills") and reference.is_file(), f"{skill.name}: {path}")
 
     def test_it_starts_without_uv_and_without_writing_once_it_is_set_up(self):
         """Codex lets a command write into the working folder only."""

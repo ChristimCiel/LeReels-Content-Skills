@@ -15,7 +15,7 @@ You can draw any shape, and let it do anything at the moment any word is spoken.
 
 ### 1. Dig for material
 
-Read `script.txt` again and write down at least 15 of these:
+Use the selected script and board throughout, for example `proof.txt` and `proof.json`. Read the script again and collect details that help explain the point without changing the claim. Look for
 
 - **Things**: everything they mention that you could see or touch
 - **Actions**: take apart, put together, fall, rise, crash, cover, hide, wait, win
@@ -64,7 +64,7 @@ lereels icons watch          # finds a symbol among more than a thousand
 lereels sounds               # which sounds there are
 ```
 
-Write it into the `effects` of its scene in `board.json`:
+Write it into the `effects` of its scene in the selected board.
 
 ```json
 {"made": "Gavel comes down", "why": "They took it to court: a gavel hits and the whole picture shakes", "layers": [...], "moves": [...], "sounds": [...]}
@@ -75,10 +75,10 @@ Write it into the `effects` of its scene in `board.json`:
 ### 7. Look, complain, make it again
 
 ```
-lereels frames FOLDER 6
+lereels frames FOLDER 6 --name proof
 ```
 
-Open the ten stills and be a difficult viewer:
+Substitute the actual version name or omit `--name proof` for an unnamed board. Open the ten stills and be a difficult viewer:
 
 - Which one could be the cover? If none, the composition is flat. Make the main thing bigger, change the angle.
 - Does the movement have weight? Or does it slide in like a presentation?

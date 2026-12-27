@@ -91,9 +91,11 @@ codex plugin add lereels@lereels-content-skills
 
 提供助理可讀取的 MP4、MOV、M4A、MP3 或 WAV 檔案路徑。橫式影片做成直式初稿時，預設保留完整寬度。
 
-> 先讀 AGENTS.md，用 reel 技能把 my-take.mp4 剪成直式短影音。保留自然的說話節奏。輸出前先給我看分鏡，標出所有我沒說過的文案。
+> 先讀 AGENTS.md，用 reel 把 my-take.mp4 剪成直式短片。主張和開場由你決定，保留我的說法。輸出前先給我看分鏡，標出我沒說過的文案。
 
-選 **Quick**，助理會依口播先做一版分鏡和動畫。逐句核對辨識結果，也要看沒有問號的句子。選 **Director**，自己決定節奏、畫風與開場。兩種流程都會停下來讓你確認。請選一段英語或華語主錄音或影片，只有照片時先錄旁白。
+助理會[擔任編導、撰寫畫面文案並校對字幕](../../skills/captions/references/editorial.md)。它會先聽完整段，找出原話支持的一個主張，保留必要的前提與例外，再對照原音逐句校稿。所有修改都在副本上完成。重聽後仍有影響意思的疑點，才會集中問你一次，你用平常的說法回答就好。
+
+選 **Quick**，直接看初剪。選 **Director**，自己決定節奏、畫風，並從同一主張的三種開場中選一種。兩種流程都會在輸出前請你確認。只做原片字幕時，每段原話和順序都會保留。請選一段英語或華語錄音或影片，只有照片時先錄旁白。
 
 **隱私** · 語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材時，請直接使用本機指令，避免把這些檔案放進對話。
 
@@ -135,7 +137,9 @@ codex plugin add lereels@lereels-content-skills
 | 英語 | `engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel` |
 | 華語 | `engine/lereels listen docs/zh-TW/take.mp4 --lang zh --out coffee.reel` |
 
-**2. 逐句核對。** 打開 `coffee.reel/script.txt`，播放錄音對照。保留來源編號，修正字幕欄，釐清備註欄中每個 `?` 標記後，再刪除該筆備註。沒標記的句子也要聽。刪除整列會剪掉該段，移動整列會改變播放順序。
+**2. 逐句核對。** 執行 `engine/lereels proofread coffee.reel --json`，查看逐字稿、其他辨識結果和錯字建議，原稿會保持不變。沒有標記的句子也要聽。已安裝本機語音模型時，可用 `engine/lereels proofread coffee.reel --relisten 001,003 --json` 重聽指定片段，請換成報告裡的來源編號。
+
+下方指令使用原稿，建立分鏡前請先釐清備註欄中的 `?`。也可以直接請助理接手這個專案，助理會建立校稿副本，例如 `proof.txt`，從建立分鏡到輸出都會加上 `--name proof`。
 
 **3. 建立分鏡。** 核對完逐字稿後執行下列指令。
 

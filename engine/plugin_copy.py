@@ -79,6 +79,7 @@ engine/lereels_kit/person.py
 engine/lereels_kit/plan.py
 engine/lereels_kit/preflight.py
 engine/lereels_kit/project.py
+engine/lereels_kit/proofread.py
 engine/lereels_kit/publish.py
 engine/lereels_kit/publish_history.py
 engine/lereels_kit/publish_media.py
@@ -99,6 +100,7 @@ engine/pyproject.toml
 engine/requirements.txt
 engine/uv.lock
 skills/captions/SKILL.md
+skills/captions/references/editorial.md
 skills/captions/references/traditional-chinese.md
 skills/check/SKILL.md
 skills/effects/SKILL.md

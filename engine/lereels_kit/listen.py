@@ -16,6 +16,7 @@ import subprocess
 import tarfile
 import tempfile
 from difflib import SequenceMatcher
+from numbers import Real
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,7 @@ import numpy as np
 from . import Problem
 from .languages import CHINESE, ENGLISH
 from .media import home
-from .text import _ENGLISH_NUMBER, caption_stop, is_han, joined, likeness, numbers, ordinary, to_traditional, units
+from .text import _ENGLISH_NUMBER, caption_stop, is_han, joined, likeness, negations, numbers, ordinary, to_traditional, units
 
 HOP = 0.01  # seconds between two loudness readings
 _RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
@@ -249,17 +250,23 @@ def _tokens(parts: list[str]) -> list[tuple[str, int, int]]:
             j += 1
         value = numbers("".join(parts[i:j])) if j > i else []
         if len(value) == 1:
-            out.append((value[0], i, j))
+            # Keep a spoken sign attached to the figure, including its span.
+            if out and out[-1][0] in ("負", "负", "正"):
+                sign, start, _ = out.pop()
+                out.append((("+" if sign == "正" else "-") + value[0], start, j))
+            else:
+                out.append((value[0], i, j))
         else:
             j = i + 1
-            out.append((parts[i].lower(), i, j))
+            out.append((parts[i].lower().replace("−", "-"), i, j))
         i = j
     return out
 
 
 def _second_opinion(heard: list[dict], other: str) -> list[dict]:
     """Where the second model heard something else: the units it is about and what it heard instead."""
-    mine, theirs = _tokens([u["s"] for u in heard]), _tokens(units(other))
+    # Use the same tokenizer on both sides. units() strips signs and currency.
+    mine, theirs = _tokens([u["s"] for u in heard]), _tokens([u["s"] for u in _to_units([other], [0.0], 0.0)])
     notes = []
     for kind, i0, i1, j0, j1 in SequenceMatcher(None, [t[0] for t in mine], [t[0] for t in theirs], autojunk=False).get_opcodes():
         if kind == "equal" or not mine:
@@ -267,17 +274,17 @@ def _second_opinion(heard: list[dict], other: str) -> list[dict]:
         first = mine[min(i0, len(mine) - 1)][1]
         last = mine[i1 - 1][2] if i1 > i0 else first + 1
         said, alt = "".join(t[0] for t in mine[i0:i1]), "".join(t[0] for t in theirs[j0:j1])
-        number = [c for c in said if c.isdigit()] != [c for c in alt if c.isdigit()]
+        number = [t[0] for t in mine[i0:i1] if re.search(r"\d", t[0])] != [t[0] for t in theirs[j0:j1] if re.search(r"\d", t[0])]
         alike = len(said) == len(alt) and said and all(likeness(x, y) >= 0.95 for x, y in zip(said, alt))
         tiny = len(said) <= 1 and len(alt) <= 1 and (not said or not alt or likeness(said, alt) < 0.5)
-        if not number and (alike or re.fullmatch("[a-z]", alt)) or tiny and not (said.isdigit() and alt.isdigit()):
+        if not number and negations(said) == negations(alt) and (alike or re.fullmatch("[a-z]", alt) or tiny):
             continue
         notes.append({"from": first, "to": last, "alt": to_traditional(alt), "number": number, "added": i1 == i0})
     return notes
 
 
 _SMALL_WORDS = frozenset("a an the and or so um uh er mm hmm m u ah eh oh well of to in is are it that this i you we they".split())
-_SPOKEN = re.compile(rf"[$€£]?(?:\d[\d,]*(?:\.\d+)?(?:[ ](?:hundred|thousand|million|billion)\b)?|{_ENGLISH_NUMBER.pattern})(?:%|[ ]percent\b|[ ]dollars?\b)?|[A-Za-zÀ-ɏ0-9]+(?:['’&\-./][A-Za-zÀ-ɏ0-9]+)*", re.I)
+_SPOKEN = re.compile(rf"[+−-]?[$€£]?(?:\d[\d,]*(?:\.\d+)?(?:[ ](?:hundred|thousand|million|billion)\b)?|{_ENGLISH_NUMBER.pattern})(?:%|[ ]percent\b|[ ]dollars?\b)?|[A-Za-zÀ-ɏ0-9]+(?:['’&\-./][A-Za-zÀ-ɏ0-9]+)*", re.I)
 
 
 def _english_tokens(parts: list[str]) -> list[tuple[str, int, int, str]]:
@@ -290,8 +297,10 @@ def _english_tokens(parts: list[str]) -> list[tuple[str, int, int, str]]:
     for m in _SPOKEN.finditer(text):
         found, written = numbers(m[0]), m[0]
         if len(found) == 1:
-            kind = "%" if re.search(r"%|percent", m[0], re.I) else "$" if re.search(r"\$|dollar", m[0], re.I) else ""
-            key = written = f"$ {found[0]}".replace(" ", "") if kind == "$" else found[0] + kind
+            prefix = re.match(r"[+−-]?[$€£]?", written)[0].replace("−", "-")
+            if re.search(r"dollar", written, re.I) and not prefix.endswith("$"):
+                prefix += "$"
+            key = written = prefix + found[0] + ("%" if re.search(r"%|percent", written, re.I) else "")
         else:
             key = "1" if m[0].lower() == "one" else _spelling(_single(m[0].lower()))
         out.append((key, places[m.start()], places[m.end() - 1] + 1, written))
@@ -313,7 +322,12 @@ def _second_opinion_english(heard: list[dict], other: str) -> list[dict]:
     """The same for English, word by word. Spellings of one word, and little words that change nothing, are no news."""
     mine, theirs = _english_tokens([u["s"] for u in heard]), _english_tokens(other.split())
     notes = []
-    for kind, i0, i1, j0, j1 in SequenceMatcher(None, [t[0] for t in mine], [t[0] for t in theirs], autojunk=False).get_opcodes():
+
+    # Apostrophe folding must not make "can't" and "cant" indistinguishable.
+    def keys(tokens):
+        return [(key, negations(written)) for key, _, _, written in tokens]
+
+    for kind, i0, i1, j0, j1 in SequenceMatcher(None, keys(mine), keys(theirs), autojunk=False).get_opcodes():
         # Matching normalised tokens can hide a repeated suffix in the actual
         # caption. Flag only what would reach the screen, never rewrite a name.
         if kind == "equal" or i1 - i0 == j1 - j0 == 1:
@@ -326,9 +340,10 @@ def _second_opinion_english(heard: list[dict], other: str) -> list[dict]:
         if kind == "equal" or not mine:
             continue
         said, alt = [t[0] for t in mine[i0:i1]], [t[0] for t in theirs[j0:j1]]
-        number = [w for w in said if w[-1:].isdigit() or w[:1] in "$0123456789"] != [w for w in alt if w[-1:].isdigit() or w[:1] in "$0123456789"]
+        number = [w for w in said if re.search(r"\d", w)] != [w for w in alt if re.search(r"\d", w)]
         cut_off = len(said) == len(alt) == 1 and said[0].startswith(alt[0])  # it lost the end of the word
-        if not number and ("".join(said) == "".join(alt) or not {*said, *alt} - _SMALL_WORDS or cut_off):
+        same_sign = negations(" ".join(t[3] for t in mine[i0:i1])) == negations(" ".join(t[3] for t in theirs[j0:j1]))
+        if not number and same_sign and ("".join(said) == "".join(alt) or not {*said, *alt} - _SMALL_WORDS or cut_off):
             continue
         first = mine[min(i0, len(mine) - 1)][1]
         last = mine[i1 - 1][2] if i1 > i0 else first + 1
@@ -449,6 +464,57 @@ def _speech(result) -> bool:
     return _tag(result, "event") in ("", "speech") and _tag(result, "lang") != "nospeech"
 
 
+def relisten(sound: np.ndarray, rate: int, language: str, windows: list[tuple[float, float]]) -> list[list[dict]]:
+    """Local, independent readings for each requested span, short context first.
+
+    Both models read both contexts. Report actual sample boundaries, including
+    the context, so a word heard outside the target cannot be mistaken for it.
+    """
+    if not isinstance(language, str) or language not in PAIRS:
+        raise Problem("Choose English (en) or Mandarin (zh) to listen again.")
+    if not isinstance(rate, (int, np.integer)) or not 8_000 <= rate <= 384_000:
+        raise Problem("Expected a valid audio sample rate in Hz.")
+    rate = int(rate)
+    if not isinstance(sound, np.ndarray) or sound.ndim != 1 or not len(sound) or sound.dtype.kind != "f":
+        raise Problem("Expected a non-empty mono recording of floating-point samples.")
+    if not isinstance(windows, (list, tuple)) or len(windows) > 12:
+        raise Problem("Choose up to 12 passages to listen to at once.")
+    if not windows:
+        return []
+
+    spans = []
+    for window in windows:
+        if not isinstance(window, (list, tuple)) or len(window) != 2 or not all(isinstance(t, Real) and not isinstance(t, bool) for t in window):
+            raise Problem("Each passage needs two times in seconds.")
+        start, end = window
+        if not 0 <= start < end <= len(sound) / rate:
+            raise Problem("Choose a passage inside the recording, up to 20 seconds long.")
+        first, last = round(float(start) * rate), round(float(end) * rate)
+        if not 0 < last - first <= 20 * rate:
+            raise Problem("Choose a passage inside the recording, up to 20 seconds long.")
+        bounds = [(max(0, first - round(pad * rate)), min(len(sound), last + round(pad * rate))) for pad in (0.25, 1.5)]
+        left, right = bounds[-1]
+        if not np.all(np.abs(sound[left:right]) <= np.finfo(np.float32).max):
+            raise Problem("Audio samples in this passage must be finite.")
+        spans.append(bounds)
+
+    need_models(language)
+    models = [(name, _recognizer(name, language, _threads())) for name in PAIRS[language]]
+    readings = []
+    for bounds in spans:
+        row = []
+        for left, right in bounds:
+            piece = np.ascontiguousarray(sound[left:right], dtype=np.float32)
+            for name, model in models:
+                result = _decode(model, piece, rate)
+                text = result.text.strip() if _speech(result) else ""
+                if language == "zh" and text:
+                    text = to_traditional(text)
+                row.append({"model": name, "start": left / rate, "end": right / rate, "text": text})
+        readings.append(row)
+    return readings
+
+
 def _language_tokens(text: str, language: str) -> list[str]:
     """Ignore numbers, names alone and punctuation as evidence for a spoken language."""
     if language == "zh":
@@ -534,14 +600,17 @@ def transcribe(sound: np.ndarray, rate: int, language: str = "en", twice: bool =
         if second and (english or sum(is_han(u["s"]) for u in found) >= 0.5 * len(found)):
             compare = _second_opinion_english if english else _second_opinion
             opinion = _decode(second, piece, rate)
-            if not _speech(opinion):
-                continue
-            for note in compare(found, opinion.text):
-                one = found[note["from"]]
-                if english and not note["alt"] and note["to"] - note["from"] == 1 and re.fullmatch("[^AaIi0-9]", one["s"]):
-                    one["s"] = "um"  # a sound that only one of them took for a letter
-                    continue
-                notes.append({**note, "from": note["from"] + len(words), "to": note["to"] + len(words)})
+            if not _speech(opinion) or not opinion.text.strip():
+                # The checker has no transcript. Keep the primary timing and
+                # mark the entire span for review instead of dropping speech.
+                notes.append({"from": len(words), "to": len(words) + len(found), "alt": "", "number": False, "added": False, "uncertain": True})
+            else:
+                for note in compare(found, opinion.text):
+                    one = found[note["from"]]
+                    if english and not note["alt"] and note["to"] - note["from"] == 1 and re.fullmatch("[^AaIi0-9]", one["s"]):
+                        one["s"] = "um"  # a sound that only one of them took for a letter
+                        continue
+                    notes.append({**note, "from": note["from"] + len(words), "to": note["to"] + len(words)})
         words += found
     if not words:
         raise Problem(_NO_SPEECH)
