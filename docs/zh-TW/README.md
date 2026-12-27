@@ -55,6 +55,8 @@
 
 從綠色的 **Code** 選單下載 ZIP，解壓縮後，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾。請在這個資料夾開啟終端機，執行下方所有指令。Windows 請使用 WSL。
 
+**先選語言** · 華語請直接執行 `engine/lereels setup --lang zh`，再執行 `engine/lereels doctor`。想用附帶的華語素材試剪，請助理用 Quick 剪輯 `docs/zh-TW/take.mp4`，逐句核對字幕，再給你看分鏡。下方英文教學可跳過。
+
 請先安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。英文模型約 267 MB，華語模型約 241 MB，另需安裝相依套件。
 
 ```sh
@@ -62,14 +64,21 @@ engine/lereels setup --lang en
 engine/lereels doctor
 ```
 
-下方的指令範例使用英文素材。要處理國語錄音，請執行 `engine/lereels setup --lang zh`。若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次 `engine/lereels doctor`，確認結果顯示 `READY`，且已安裝所需語言的模型。
+若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次 `engine/lereels doctor`，確認結果顯示 `READY`，且已安裝所需語言的模型。
 
 ### 搭配 AI 助理
 
-在這個資料夾請助理先讀取 [AGENTS.md](../../AGENTS.md)。用 Claude Code 時，執行 `claude --plugin-dir .` 就能在這次對話載入本機外掛。用 Codex 時，執行以下指令一次，再開啟新對話。
+先請助理讀取 [AGENTS.md](../../AGENTS.md)。**原始素材、專案與安裝資料夾請分開。** 外掛管理器可能把安裝來源整份複製到快取。用未改動的下載檔執行下列指令，依清單建立外掛副本。請使用尚未建立的資料夾。
 
 ```sh
-codex plugin marketplace add .
+umask 077
+python3 -I engine/plugin_copy.py "$HOME/lereels-plugin"
+```
+
+Claude Code 可執行 `claude --plugin-dir "$HOME/lereels-plugin"`。若使用 Codex，接著執行下列指令，再開啟新對話。
+
+```sh
+codex plugin marketplace add "$HOME/lereels-plugin" &&
 codex plugin add lereels@lereels-content-skills
 ```
 
@@ -77,7 +86,7 @@ codex plugin add lereels@lereels-content-skills
 
 > 先讀 AGENTS.md，用 reel 技能把 my-take.mp4 剪成直式短影音。保留自然的說話節奏。輸出前先給我看分鏡，標出所有我沒說過的文案。
 
-選 **Quick**，由助理先提一版預覽。選 **Director**，自己決定節奏、畫風與開場。兩種流程都會停下來讓你確認。請選一段英語或華語主錄音或影片，只有照片時先錄旁白。
+選 **Quick**，助理會依口播先做一版分鏡和動畫。逐句核對辨識結果，也要看沒有問號的句子。選 **Director**，自己決定節奏、畫風與開場。兩種流程都會停下來讓你確認。請選一段英語或華語主錄音或影片，只有照片時先錄旁白。
 
 **隱私** · 語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材時，請直接使用本機指令，避免把這些檔案放進對話。
 
@@ -103,6 +112,8 @@ codex plugin add lereels@lereels-content-skills
 <summary><b>安裝問題與移除方式</b></summary>
 
 安裝中斷時，先檢查硬碟空間與連線，再執行同一條指令。已安裝的模型與環境可離線使用。若要移除，請在助理中停用外掛，再將下載的資料夾與專用的 `~/.lereels` 移到垃圾桶。若設定過 `LEREELS_HOME`，請改查該位置。先備份每個專案，包含隱藏的 `.work` 資料夾。
+
+在共用電腦請使用獨立的系統帳號。移除 Codex 安裝快取可執行 `codex plugin remove lereels@lereels-content-skills`。確認沒有工作執行後，再檢查外掛副本、舊版快取與專案旁的隱藏 `.lereels-*` 暫存。刪除本機發佈紀錄會一併移除防重送保護。
 
 </details>
 
@@ -146,7 +157,7 @@ engine/lereels compare coffee.reel --name b
 engine/lereels preview coffee.reel --name b
 ```
 
-省略 `--name b` 就能切回原版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
+比較結果會列出改過的畫面文字。省略 `--name b` 就能切回原版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
 
 ## 發佈成片
 
@@ -158,7 +169,7 @@ engine/lereels preview coffee.reel --name b
 engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 ```
 
-選用 API 時，YouTube 可直接上傳本機影片，Instagram 和 Threads 需要 Meta 可讀取的 HTTPS 影片直連。只在自己的私人終端機輸入授權資料。每篇貼文都要另外確認。
+選用 API 時，YouTube 可直接上傳本機影片，Instagram 和 Threads 需要 Meta 可讀取的 HTTPS 影片直連。離線演練可加 `--lang zh`。授權資料只在自己的私人終端機輸入。逐站確認後，工具會先下載 Meta 影片比對內容，再交給平台另行讀取。中斷後用 `--status` 查本機紀錄，先核對帳號再決定是否重試。
 
 <p align="center">
   <a href="publishing.md"><img src="images/button-publish.svg" height="42" alt="發佈指南"></a><br>

@@ -16,7 +16,7 @@ from shlex import quote
 from . import Problem, __version__
 
 STEPS = """\
-usage: lereels <command>
+usage: engine/lereels <command>
 
   doctor                      is everything installed?
   setup [--lang en|zh] [--ffmpeg]
@@ -66,7 +66,7 @@ def _open(args, scale: float = 1.0):
 
 def _next(args, step: str) -> str:
     """The command for the next step, for the same video."""
-    command = f"lereels {step} {quote(str(args.folder))}"
+    command = f"engine/lereels {step} {quote(str(args.folder))}"
     if args.video:
         command += f" --name {quote(args.video)}"
     if step == "compare" and getattr(args, "source", None):
@@ -82,7 +82,7 @@ def _tell(review, plan) -> None:
             print(f"{title}: {note}")
     if not review.stop:
         whole = plan.seconds - plan.tail / FPS + plan.removed
-        print(f"OK: {plan.seconds:.1f} s of video from {whole:.1f} s of recording, {len(plan.cues)} captions, all short enough to read")
+        print(f"OK: {plan.seconds:.1f} s of video from {whole:.1f} s of recording, {len(plan.cues)} captions. Verify readability in playback.")
 
 
 def _doctor() -> int:
@@ -94,7 +94,7 @@ def _doctor() -> int:
         print(f"ok       FFmpeg: {media.ffmpeg()}")
         if "libx264" not in media.run("-encoders").stdout.decode("utf-8", "replace"):
             fine = False
-            print("MISSING  this FFmpeg cannot write H.264 (libx264). Run `lereels setup --ffmpeg` for a copy that can.")
+            print("MISSING  this FFmpeg cannot write H.264 (libx264). Run `engine/lereels setup --ffmpeg` for a copy that can.")
     except Problem as problem:
         fine = False
         print(f"MISSING  {problem}")
@@ -104,7 +104,7 @@ def _doctor() -> int:
         if not size:
             print(f"ok       speech models for {name}")
         else:
-            print(f"{'-      ' if ready else 'MISSING'}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx): `lereels setup --lang {code}`")
+            print(f"{'-      ' if ready else 'MISSING'}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx): `engine/lereels setup --lang {code}`")
     fine = fine and bool(ready)
     print("READY" if fine else "Ask the person before installing anything, and tell them the size.")
     return 0 if fine else 1
@@ -133,7 +133,7 @@ def _listen(args) -> int:
         check_language(args.lang)
     terms = [t.strip() for t in re.split(r"[,，、]", args.terms or "") if t.strip()]
     project = start(args.file, args.out, terms, args.lang, args.photo)
-    print(f"NEXT: review {project.script} against the recording. Deleting a line cuts it. Then `lereels looks {quote(str(project.folder))}`")
+    print(f"NEXT: review {project.script} against the recording. Check every line, even without a ? mark. Deleting a line cuts it. Then `engine/lereels looks {quote(str(project.folder))}`")
     return 0
 
 
@@ -189,7 +189,7 @@ def _looks(args) -> int:
     for letter, raw in zip(_LETTERS, offers):
         label, about = of(take["language"]).looks[raw["direction"]]
         print(f"{letter} {label} ({raw['direction']}, {DIRECTIONS[raw['direction']]['feel']}): {about}" + (". The look this person kept" if raw is own else ""))
-    print(f"NEXT: show {out} and let the person choose a letter, more looks (--again {args.again + 1}), or say what should be different. Then {_next(args, 'plan')[:-1]} --look A --energy ... --goal ...`")
+    print(f"NEXT: show {out} and let the person choose a letter, more looks (--again {args.again + 1}), or say what should be different. Then {_next(args, 'plan')[:-1]} --look A --energy normal --goal comment`")
     return 0
 
 
@@ -198,7 +198,7 @@ def _plan(args) -> int:
     from .languages import FEELS
     from .looks import DIRECTIONS, Look
     from .media import FPS
-    from .plan import first_board, openings, sentence_ends
+    from .plan import openings, quick_board, sentence_ends
     from .project import Project, cut_script, kept, remember
 
     project = Project.open(args.folder, args.video)
@@ -209,7 +209,7 @@ def _plan(args) -> int:
     if args.look == "mine":
         raw = kept(project)
         if not raw:
-            raise Problem("No look was kept yet. `lereels keep DIR` remembers the look of a video.")
+            raise Problem("No look was kept yet. `engine/lereels keep DIR` remembers the look of a video.")
     elif args.look and len(args.look) == 1 and args.look.upper() in _LETTERS and sheet:
         try:
             offers = json.loads(sheet.read_text("utf-8"))
@@ -242,7 +242,8 @@ def _plan(args) -> int:
         text = json.dumps({"rules": "captions", "pace": pace, "scenes": []}, ensure_ascii=False, indent=1) + "\n"
     else:
         ids = {x["id"]: x for x in take["lines"]}
-        board = first_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, take.get("cut", True), args.hook)
+        board = quick_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, take.get("cut", True), args.hook)
+        board["pace"] = pace
         text = dump(board)
     project.save_plan(text, raw, args.force)
     remember(raw["direction"])
@@ -250,10 +251,10 @@ def _plan(args) -> int:
         print(f"{project.board}: captions only, {len(plan.cues)} of them, {plan.seconds - plan.tail / FPS:.0f} s, look {raw['direction']}, pace {pace}")
         print(f"NEXT: {_next(args, 'check')}, then {_next(args, 'preview')}")
         return 0
-    print(f"{project.board}: {len(board['scenes'])} scenes, {plan.seconds:.0f} s, look {raw['direction']}, energy {args.energy}")
+    print(f"{project.board}: {len(board['scenes'])} scenes, {plan.seconds:.0f} s, look {raw['direction']}, energy {args.energy}, pace {pace}")
     for k, line in enumerate(openings(plan.cues, sentence_ends(plan.cues, take["words"], ids)), 1):
         print(f"opening {k} (only a start, write sharper ones): {line.replace(chr(10), ' / ')}")
-    print(f"NEXT: this plan is safe but generic. Rewrite the words, let the person choose the opening line, and invent your own effects (skills/effects/SKILL.md). Then {_next(args, 'check')}.")
+    print(f"NEXT: Review the opening, story roles and custom effects. Adapt the draft to the recording (skills/effects/SKILL.md). Then {_next(args, 'check')}.")
     return 0
 
 
@@ -270,12 +271,15 @@ def _check(args) -> int:
     review = judge(opened)
     _tell(review, opened.plan)
     board = opened.board
+    items, corrections = account(opened)
+    if corrections or any(x.kind != "said" for x in items) or review.ask:
+        print(f"REVIEW: technical checks alone do not approve the edit. Read the receipt and {_next(args, 'check')[:-1]} --json`.")
     if board.raw.get("rules") == "captions":
         print("NEXT: " + ("fix these lines, then check again" if review.stop else f"{_next(args, 'preview')}, or {_next(args, 'srt')} for a captions file alone"))
         return 1 if review.stop else 0
     used = [e for s in board.scenes for e in s.raw.get("effects", [])]
     print(f"{len(board.scenes)} scenes, {len(used)} effects ({sum('made' in e for e in used)} of your own), {sum(s.role == 'rehook' for s in board.scenes)} rehooks, look {opened.look['direction']}")
-    print(f"{_summary(account(opened)[0])} (`lereels receipt` lists them)")
+    print(f"{_summary(items)} (`engine/lereels receipt` lists them)")
     print("NEXT: " + ("fix these lines, then check again" if review.stop else _next(args, "preview")))
     return 1 if review.stop else 0
 
@@ -328,7 +332,7 @@ def _keep(args) -> int:
             print("Cleared the saved style for this project. The edit is unchanged.")
             return 0
         if not project.look.is_file():
-            raise Problem(f"{project.folder} has no look yet. Choose one with `lereels plan`.")
+            raise Problem(f"{project.folder} has no look yet. Choose one with `engine/lereels plan`.")
         path.parent.mkdir(parents=True, exist_ok=True)
         raw = json.loads(project.look.read_text("utf-8"))
         Look(raw)
@@ -336,7 +340,7 @@ def _keep(args) -> int:
             saved = Path(tmp) / path.name
             saved.write_text(json.dumps(raw, ensure_ascii=False), "utf-8")
             saved.replace(path)
-    print(f"Kept in {path} for this project. Use --look mine, or `lereels keep DIR --forget` to clear it.")
+    print(f"Kept in {path} for this project. Use --look mine, or `engine/lereels keep DIR --forget` to clear it.")
     return 0
 
 
@@ -349,7 +353,7 @@ def _preview(args) -> int:
     _tell(review, opened.plan)
     out = _output(opened.project, args, opened.project.file("preview.jpg"))
     slip = opened.project.file("receipt.jpg")
-    with_slip = not review.stop and opened.board.raw.get("rules") != "captions"
+    with_slip = not review.stop
     # A custom preview may live on a different filesystem from its receipt.
     together = with_slip and out.parent.resolve() == slip.parent.resolve()
     if with_slip:
@@ -444,10 +448,18 @@ def _render(args) -> int:
 
 def _srt(args) -> int:
     from . import cut
-    from .project import Project, cut_script
+    from .board import load
+    from .project import Project, cut_script, timing
 
     project = Project.open(args.folder, args.video)
-    _, review, plan = cut_script(project, project.take(), Path(args.script) if args.script else project.script, args.pace, 0.0)
+    board = Path(args.board) if args.board else project.board
+    if args.board or (board.is_file() and not args.pace):
+        pace, tail = timing(load(board))
+        if args.pace and args.pace != pace:
+            raise Problem("Conflicting timing. Use --board for the edited timeline or --pace alone for a separate cut.")
+    else:
+        pace, tail = args.pace or "original", 0.0
+    _, review, plan = cut_script(project, project.take(), Path(args.script) if args.script else project.script, pace, tail)
     _tell(review, plan)
     if review.stop:
         return 1
@@ -466,7 +478,7 @@ def _effects(name: str | None) -> int:
     if not name:
         for key, make in effects.EFFECTS.items():
             print(f"{key:9s} {inspect.getdoc(make).splitlines()[0]}")
-        print("\n`lereels effects NAME` shows its settings and its layers. Your own effects are written in the same layers: skills/effects/references/layers.md")
+        print("\n`engine/lereels effects NAME` shows its settings and its layers. Your own effects are written in the same layers: skills/effects/references/layers.md")
         return 0
     if name not in effects.EFFECTS:
         raise Problem(f"There is no effect `{name}`. Known: {', '.join(effects.EFFECTS)}")
@@ -589,7 +601,7 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--draft", action="store_true")
             sub.add_argument("--strict", action="store_true", help="Require a passing structured check before encoding.")
         if name == "srt":
-            sub.add_argument("--pace", choices=["tight", "normal", "calm", "original"], default="original")
+            sub.add_argument("--pace", choices=["tight", "normal", "calm", "original"], help="Override automatic board timing for a separate cut.")
     args = parser.parse_args(argv)
     if not args.command:
         print(STEPS)
@@ -616,7 +628,7 @@ def main(argv: list[str] | None = None) -> int:
             "srt": lambda: _srt(args),
         }[args.command]()
     except Problem as problem:
-        print(f"STOP: {problem}")
+        print("STOP: " + str(problem).replace("`lereels ", "`engine/lereels "))
         return 2
     except (ValueError, KeyError, TypeError, IndexError, EOFError, AttributeError) as error:
         print(f"STOP: Invalid project data. Check the recording, script, look and storyboard. {error}")
@@ -633,4 +645,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import signal
+
+    def interrupt(signum, frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, interrupt)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\nCancelled. Check the project folder for unfinished work before sharing.")
+        sys.exit(130)

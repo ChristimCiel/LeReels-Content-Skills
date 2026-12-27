@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 
 from . import Problem, __version__, script
+from .receipt import shown
 from .project import Opened, account, judge
 from .versions import referenced_assets
 
@@ -103,6 +104,10 @@ def compare(before: Opened, after: Opened) -> list[str]:
             continue
         kind = "added" if not a else "removed" if not b else "timing changed" if span(a) != span(b) else "changed"
         differences.append(f"Lines {ids[0]}-{ids[-1]} {kind}: {span(a)} -> {span(b)}")
+        if a and b:
+            old, new = ([item.row for item in shown(scene)] for scene in (a, b))
+            if old != new:
+                differences.append(f"On-screen text: {old!r} -> {new!r}")
     if before.plan.frames != after.plan.frames or before.plan.pieces != after.plan.pieces:
         differences.append("The cut changed. Recheck later captions and sound.")
     return differences

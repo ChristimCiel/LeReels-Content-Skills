@@ -141,6 +141,16 @@ class Receipt(unittest.TestCase):
                 self.assertEqual(recording.find(text).said, said)
         self.assertEqual(recording.find("Doctor approved").when, None)
         self.assertEqual(recording.find("92 °C").fresh, ["celsius"])
+        self.assertFalse(recording.find("How hot is yours?").said)
+
+    def test_corrected_mandarin_question_spanning_two_lines(self):
+        phrase = "你平常都用幾度的水"
+        words = [{"t": c, "a": k * .2, "b": (k + 1) * .2, "p": ""} for k, c in enumerate(phrase)]
+        lines = [SimpleNamespace(timed=[(phrase[k], k) for k in r], words=list(r), ids=[str(r.start)], plain=text)
+                 for r, text in [(range(3), "你平常"), (range(3, len(phrase)), "都用幾度的水？")]]
+        recording = receipt.Recording({"words": words}, lines, sample.stage("bold", language="zh").board.tongue)
+        self.assertTrue(recording.find("你平常\n都用幾度的水？").said)
+        self.assertFalse(recording.find(phrase).said)
 
     def test_a_lost_not_turns_a_sentence_around(self):
         words, t = [], 0.0

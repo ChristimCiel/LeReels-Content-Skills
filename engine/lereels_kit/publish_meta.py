@@ -47,6 +47,14 @@ def validate_url(url: str) -> str:
     return url
 
 
+def _threads_length(caption):
+    """Conservative estimate for emoji, including joiners, variants, flags and modifiers."""
+    return sum(len(c.encode("utf-8")) if (
+        0x1F000 <= ord(c) <= 0x1FAFF or 0x2190 <= ord(c) <= 0x2BFF or 0xE0020 <= ord(c) <= 0xE007F
+        or c in "\u200d\ufe0f\u20e3©®‼⁉™ℹ〰〽㊗㊙"
+    ) else 1 for c in caption)
+
+
 def validate_caption(platform: str, caption: str) -> str:
     _endpoint(platform)
     limit = 2200 if platform == "instagram" else 500
@@ -54,6 +62,8 @@ def validate_caption(platform: str, caption: str) -> str:
         raise MetaError(f"Shorten the caption to at most {limit} characters.")
     if re.search(r"[\x00-\x09\x0b-\x1f\x7f-\x9f\ud800-\udfff\u202a-\u202e\u2066-\u2069]", caption):
         raise MetaError("Remove control characters from the post text.")
+    if platform == "threads" and (length := _threads_length(caption)) > limit:
+        raise MetaError(f"Shorten the Threads post. Estimated {length}/{limit} including UTF-8 bytes for emoji.")
     if platform == "instagram" and (len(re.findall(r"(?<!\w)#\w", caption)) > 30 or len(re.findall(r"(?<!\w)@\w", caption)) > 20):
         raise MetaError("Use at most 30 hashtags and 20 mentions on Instagram.")
     return caption

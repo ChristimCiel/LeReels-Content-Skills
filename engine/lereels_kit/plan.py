@@ -5,6 +5,7 @@ It knows the shape that keeps people watching. The AI that reads it then makes i
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 
@@ -145,7 +146,189 @@ def _short(text: str, most: float) -> str:
     return out.strip() or text[: int(most)]
 
 
-def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: Look, energy: str, goal: str, has_picture: bool, tail: float, outline: bool = True, hook: str | None = None) -> dict:
+def _beats(cues: list[Cue], ends: set[int], energy: str, tongue: Language, tail: float) -> list[tuple[int, int]]:
+    """Cut on sentences where possible. Never split the captions of a single source line."""
+    starts = [0] + [i for i in range(1, len(cues)) if set(cues[i - 1].id.split("+")).isdisjoint(cues[i].id.split("+"))]
+    times = [0.0, *(cues[i].t0 for i in starts[1:]), cues[-1].t1 + tail]
+    starts.append(len(cues))
+    # Prefer breathing room over forcing seven very short scenes into a short clip.
+    target = min({"high": 2.7, "normal": 3.9, "calm": 5.2}[energy], max(1.7, times[-1] / 7))
+    # Keep the cheapest partition ending at each boundary, capped at seven roles.
+    scores = [{0: (0.0, 0, 0)}]
+    for j in range(1, len(starts)):
+        scores.append({})
+        end = starts[j] - 1
+        natural = end in ends or end + 1 == len(cues) or tongue.turns.match(cues[end + 1].text.strip("*"))
+        for i in range(j - 1, -1, -1):
+            life = times[j] - times[i]
+            desired = min(3.0, target) if not i or j == len(starts) - 1 else target
+            if i < j - 1 and life > (4.0 if not i else target * 1.75):
+                break
+            cost = ((life - desired) / target) ** 2 + (0 if natural else 0.26)
+            if life < (1.8 if j == len(starts) - 1 else 1.25):
+                cost += 2.5
+            for count, (score, _, _) in scores[i].items():
+                key = min(count + 1, 7)
+                if key not in scores[j] or score + cost < scores[j][key][0]:
+                    scores[j][key] = score + cost, i, count
+    groups = []
+    j = len(starts) - 1
+    minimum = min(7, j, max(2, int(times[-1] / 1.7)))
+    count = min((n for n in scores[j] if n >= min(j, 2)), key=lambda n: scores[j][n][0] + max(0, minimum - n) * 1.5)
+    while j:
+        _, i, count = scores[j][count]
+        groups.append((starts[i], starts[j] - 1))
+        j = i
+    return groups[::-1]
+
+
+def _story(roles: list[str], cues: list[Cue], groups: list[tuple[int, int]], tongue: Language) -> None:
+    """Reserve the conclusion and a second question without moving the spoken material."""
+    n = len(roles)
+    if n < 3:
+        return
+    roles[1] = "setup" if n >= 4 else "point"
+    if n >= 5:
+        roles[-2] = "payoff"
+    if n >= 6:
+        roles[-3] = "turn"
+    if n >= 7:
+        roles[2] = "point"
+        if "rehook" not in roles:
+            candidates = range(3, n - 3)
+            middle = cues[-1].t1 / 2
+
+            def distance(k: int) -> float:
+                a, b = groups[k]
+                question = any(tongue.asking.search(c.text) for c in cues[a : b + 1])
+                return abs(cues[a].t0 - middle) - (3 if question else 0)
+
+            roles[min(candidates, key=distance)] = "rehook"
+
+
+def _accent(part: list[Cue], y: int, tongue: Language, alternate: bool) -> dict:
+    """A quantity gets an instrument. Otherwise draw the actual cadence beneath the subject."""
+    figure, symbols = _figure(part), _icons(part, tongue)
+    subject = symbols[0] if symbols else None
+    word = key_word(part)
+    text = figure["value"] if figure else subject["text"] if subject else word
+    phrase = figure["at"] if figure else subject["say"] if subject else word
+    at = phrase if find(phrase, part) is not None else 0
+    icon = subject["icon"] if subject else None
+    if figure:
+        if re.search(r"°|度|degrees?", text):
+            icon = "thermometer-hot"
+        elif re.search(r"seconds?|minutes?|秒|分鐘", text):
+            icon = "timer"
+        elif re.search(r"grams?|克", text):
+            icon = "scales"
+    # The strips follow the actual syllable/word onsets, including the spaces between words.
+    onset = [t for c in part for _, t in c.units] or [c.t0 for c in part]
+    first = part[0].t0
+    duration = max(0.1, part[-1].t1 - first)
+    strip = []
+    for t in onset:
+        if not strip or t - strip[-1] > 0.14:
+            strip.append(t)
+    layers = []
+    if icon:
+        layers += [
+            {"circle": 130, "fill": "accent", "x": 275, "y": y, "in": "pop"},
+            {"icon": icon, "size": 165, "x": 275, "y": y, "fill": "onaccent", "in": "pop", "loop": "float"},
+        ]
+    else:
+        layers.append({"voice": "wave" if alternate else "bars", "x": 540, "y": y - 135, "size": [630, 85], "fill": "accent", "count": min(48, max(8, len(onset) * 3))})
+    layers.append({"text": text, "size": 154, "fit": 480 if icon else 825, "x": 690 if icon else 540, "y": y, "fill": "ink", "at": at, "in": "rise"})
+    for i, t in enumerate(strip):
+        progress = (t - first) / duration
+        interval = (strip[i + 1] if i + 1 < len(strip) else part[-1].t1) - t
+        height = min(64, 18 + round(100 * max(0, interval)))
+        tick = {"rect": [12, height], "radius": 6, "fill": "accent", "at": round(t - first, 3), "in": "pop"}
+        if alternate and icon:
+            angle = 2 * math.pi * progress
+            tick.update(x=round(275 + 172 * math.sin(angle)), y=round(y - 172 * math.cos(angle)), rotate=round(360 * progress))
+        else:
+            tick.update(x=round(155 + 770 * progress), y=y + 170)
+        layers.append(tick)
+    return {
+        "made": f"{text} · {'節拍' if tongue.code == 'zh' else 'spoken rhythm'}",
+        "why": f"Reveal {text} on its spoken beat. Each mark follows a word or syllable in this phrase.",
+        "layers": layers,
+        "sounds": [["tick" if figure else "pop", at, 0.5]],
+    }
+
+
+def _illustrate(scenes: list[dict], cues: list[Cue], groups: list[tuple[int, int]], tongue: Language, energy: str, picture: bool, seconds: float) -> None:
+    """Choose distinct moments in the body. Keep opening and call to action intact."""
+    candidates = []
+    for k in range(1, len(groups) - 1):
+        a, b = groups[k]
+        part = cues[a : b + 1]
+        if scenes[k]["role"] == "rehook":
+            continue
+        score = 4 * bool(_figure(part)) + 2 * bool(_icons(part, tongue)) + int(any("*" in c.text for c in part))
+        candidates.append((score, k))
+    wanted = ENERGY[energy]["own"] if seconds > 20 else 1
+    if not candidates and len(groups) == 2:
+        # A two-line clip has no middle scene. Draw the first line's timing in the
+        # title's top margin, leaving both its text and the closing action intact.
+        a, b = groups[0]
+        part = cues[a : b + 1]
+        marks = [t for c in part for _, t in c.units] or [c.t0 for c in part]
+        layers = [
+            {"circle": 12, "x": round(130 + 820 * t / max(0.1, part[-1].t1)), "y": 170, "fill": "accent", "in": "pop", "at": t}
+            for t in marks
+        ]
+        scenes[0]["effects"].append({"made": key_word(part), "why": "The dots trace the opening words as they arrive.", "layers": layers, "sounds": [["tick", marks[0], 0.35]]})
+    for order, (_, k) in enumerate(sorted(candidates, key=lambda x: -x[0])[:wanted]):
+        scene = scenes[k]
+        a, b = groups[k]
+        shot = "none"
+        if picture:
+            neighbors = {scenes[k - 1]["shot"], scenes[k + 1]["shot"]}
+            shot = "top" if "top" not in neighbors else "corner"
+        scene["shot"] = shot
+        custom = _accent(cues[a : b + 1], {"top": 1260, "corner": 930, "none": 800}[shot], tongue, bool(order))
+        scene["effects"] = [custom]
+        if energy == "high":
+            scene["effects"].append({"use": "push" if picture else "wave"})
+
+
+def _quick_hook(cues: list[Cue], ends: set[int] | None) -> str:
+    """A pause can bisect a paired comparison, e.g. 'the faster / the better'."""
+    line = _hook(cues, ends)
+    plain = " ".join(line.replace("*", "").split())
+    if not re.search(r"\bthe (?:[a-z]+er|more|less)$", plain, re.I):
+        return line
+    opening = " ".join(c.text.replace("*", "") for c in cues[:6])
+    pair = re.match(re.escape(plain) + r" the (?:[a-z]+er|more|less)\b", opening, re.I)
+    return hook_rows(three_rows(pair[0])) if pair and length(pair[0]) <= 20 else line
+
+
+def _quick_rehook(cues: list[Cue], a: int, b: int, tongue: Language) -> str:
+    """Prefer a spoken measure and its qualifier or the short phrase that turns the scene."""
+    part = cues[a : b + 1]
+    for i, cue in enumerate(part, a):
+        if figure := _figure([cue]):
+            text = cue.text.replace("*", "")
+            if tongue.code == "zh":
+                return text if length(text) <= 8 else figure["value"]
+            measure = re.sub(r"^(?:to|for|at|with) ", "", text, flags=re.I)
+            if i + 1 < len(cues):
+                after = cues[i + 1].text.replace("*", "")
+                if re.fullmatch(r"celsius|fahrenheit|of .+", after, re.I) and length(after) <= 8:
+                    return measure + "\n" + after
+            return measure
+    phrase = tongue.join([c.text.replace("*", "") for c in part])
+    return two_rows(phrase) if length(phrase) <= 13 else key_word(part)
+
+
+def quick_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: Look, energy: str, goal: str, has_picture: bool, tail: float, outline: bool = True, hook: str | None = None) -> dict:
+    """Build the editable preview. Keep the unillustrated layout for look sheets and self-test fixtures."""
+    return first_board(cues, words, ids, look, energy, goal, has_picture, tail, outline, hook, quick=True)
+
+
+def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: Look, energy: str, goal: str, has_picture: bool, tail: float, outline: bool = True, hook: str | None = None, *, quick: bool = False) -> dict:
     """Scenes with roles, shots, cuts and effects. `words` and `ids` tell where sentences end in the recording,
     `outline` whether the speaker can be cut out of the picture, and `hook` is an opening line that is already chosen."""
     if not cues:
@@ -153,7 +336,7 @@ def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: 
     dice = random.Random(int(look.raw.get("seed", 1)) + 5)
     ends = sentence_ends(cues, words, ids)
     tongue = _tongue(cues)
-    groups = _group(cues, ends, energy, tongue)
+    groups = _beats(cues, ends, energy, tongue, tail) if quick else _group(cues, ends, energy, tongue)
     n, limit = len(groups), ENERGY[energy]["rehook"]
     roles = ["point"] * n
     roles[0], roles[-1] = "hook", "closing"
@@ -169,6 +352,8 @@ def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: 
             roles[k] = "turn"
         elif k == 1:
             roles[k] = "setup"
+    if quick:
+        _story(roles, cues, groups, tongue)
     shots = [s for s in look.raw["shots"] if s != "none"] or ["full"]
     opening = list(look.raw.get("opening") or ["full", "stack", "push"])
     cuts, used, before, scenes = list(look.raw["cuts"]), {}, [], []
@@ -197,7 +382,7 @@ def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: 
         part, role = cues[a : b + 1], roles[k]
         rows, word, wishes = [c.text.replace("*", "") for c in part], key_word(part), []
         if role == "hook":
-            line = hook_rows(hook) if hook else _hook(cues, ends)
+            line = hook_rows(hook) if hook else _quick_hook(cues, ends) if quick else _hook(cues, ends)
             if opening[1] == "typed":
                 wishes.append({"use": "typed", "text": line.replace("\n", " ").replace("*", "")})
             else:
@@ -214,7 +399,9 @@ def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: 
             wishes.append({"use": "closing", "text": last if length(last) > 5 else two_rows(key_word(cues[: max(6, n)], 6)), "ask": tongue.asks[goal]})
         elif role == "rehook":
             asked = _asked(rows, tongue, {e - a for e in ends})
-            wishes.append({"use": "rehook", "text": asked if length(asked) >= 4 else again.pop(0) if again else tongue.rehooks[1]})
+            if length(asked) < 4:
+                asked = _quick_rehook(cues, a, b, tongue) if quick else again.pop(0) if again else tongue.rehooks[1]
+            wishes.append({"use": "rehook", "text": asked})
         else:
             years, figure, symbols = _years(part, tongue), _figure(part), _icons(part, tongue)
             name = [w for w in names("\n".join(rows), tongue.code == "en") if len(w) > 2]
@@ -256,6 +443,9 @@ def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: 
             used[more] = used.get(more, 0) + 1
         if not has_picture and role not in ("hook", "closing"):
             wishes = _unseen(part, wishes, word, scenes, used, seconds, energy, tongue)
+            if quick and wishes[0]["use"] == "typed":
+                phrase = tongue.join(rows)
+                wishes[0]["text"] = phrase if length(phrase) <= 14 else word
         for w in wishes[:1]:
             used[w["use"]] = used.get(w["use"], 0) + 1
         middle = next((c for c in part[1:] if c.t0 - part[0].t0 > (ENERGY[energy]["change"] * 0.55)), None)
@@ -278,6 +468,8 @@ def first_board(cues: list[Cue], words: list[dict], ids: dict[str, dict], look: 
         if not has_picture and k % 3 == 2:
             scene["ground"] = grounds[k // 3 % len(grounds)]
         scenes.append({**scene, "effects": wishes})
+    if quick:
+        _illustrate(scenes, cues, groups, tongue, energy, has_picture, seconds)
     return {"energy": energy, "goal": goal, "tail": tail, "scenes": scenes}
 
 
@@ -383,7 +575,7 @@ def openings(cues: list[Cue], ends: set[int] | None = None) -> list[str]:
     text, tongue = [c.text.replace("*", "") for c in cues], _tongue(cues)
     asked = [q for k, t in enumerate(text) if re.search("[？?]", t) and length(q := _asked(text[: k + 1], tongue, ends)) >= 5][:1]
     figure = [" ".join(text[k : k + (1 if tongue.code == "zh" or k in (ends or ()) else 2)]) for k, t in enumerate(text) if numbers(t) and length(t) >= 4][:1]
-    return list(dict.fromkeys([_hook(cues, ends).replace("*", ""), *asked, *[two_rows(_short(t, 14)) for t in [*figure, " ".join(text[:2])]]]))[:3]
+    return list(dict.fromkeys([_quick_hook(cues, ends).replace("*", ""), *asked, *[two_rows(_short(t, 14)) for t in [*figure, " ".join(text[:2])]]]))[:3]
 
 
 def sentence_ends(cues: list[Cue], words: list[dict], ids: dict[str, dict]) -> set[int]:

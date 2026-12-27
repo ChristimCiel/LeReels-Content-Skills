@@ -26,7 +26,7 @@
 | `energy` | `high`, `normal` or `calm`, from the first round of questions |
 | `goal` | `comment`, `save`, `follow`, `share`, `link` or `remember`. Decides the symbol and the usual words of the ending |
 | `tail` | how many seconds the picture stays after the last word. 1.2 if you leave it out |
-| `pace` | `tight`, `normal`, `calm`, or `original` to keep every pause. Without it, the pace follows `energy` |
+| `pace` | `tight`, `normal`, `calm`, or `original` to keep every pause. Plans save the chosen pace. Existing boards without it use tight for high energy and normal otherwise. |
 | `music` | a music file from the person, in the project folder. It gets quieter while they speak |
 | `sound` | loudness of the effects: 1 is normal, 0.5 half, 0 none |
 | `meter` | the progress bar: `none`, `top`, `bottom`, or `parts` for one piece per scene |

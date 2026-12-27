@@ -3,6 +3,7 @@
 
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,32 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Release(unittest.TestCase):
+    def test_plugin_copy_uses_an_explicit_file_list_and_ignores_local_work(self):
+        helper = runpy.run_path(str(ROOT / "engine/plugin_copy.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "clean"
+            helper["stage"](ROOT, target)
+            actual = sorted(p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file())
+            self.assertEqual(actual, sorted(helper["FILES"]))
+            self.assertFalse(any(f.endswith((".mp4", ".wav", ".srt", ".log")) for f in actual))
+            for name in ("skills", "engine/lereels_kit", "engine/assets", ".claude-plugin"):
+                for src in (ROOT / name).rglob("*"):
+                    if src.is_file() and src.suffix in (".py", ".md", ".json", ".ttf", ".onnx"):
+                        self.assertTrue((target / src.relative_to(ROOT)).is_file(), src.name)
+            self.assertEqual((target / "engine/lereels").stat().st_mode & 0o777, 0o700)
+            with self.assertRaises(FileExistsError):
+                helper["stage"](ROOT, target)
+            (target / ".env").write_text("private")
+            (target / "skills/private.txt").write_text("private")
+            copy = target.parent / "second"
+            helper["stage"](target, copy)
+            self.assertFalse((copy / ".env").exists() or (copy / "skills/private.txt").exists())
+            (target / "AGENTS.md").unlink()
+            (target / "AGENTS.md").symlink_to(target / ".env")
+            with self.assertRaises(ValueError):
+                helper["stage"](target, target.parent / "linked")
+            self.assertFalse((target.parent / "linked").exists())
+
     def test_every_file_names_the_same_version(self):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
         market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text("utf-8"))

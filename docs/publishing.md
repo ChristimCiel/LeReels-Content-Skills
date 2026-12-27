@@ -18,11 +18,11 @@ Ask your assistant to help with the copy. For example, “Write three separate p
 | YouTube | Open [YouTube Studio](https://studio.youtube.com/), choose Create → Upload videos, then select the MP4. | Check channel, title, description, audience, altered content and visibility. Start private. |
 | Threads | Start a post on the intended profile, attach the MP4 and add the text. | Play the attachment. Check audience, replies and AI label. |
 
-Use the app for custom covers, scheduling where available or other settings outside this guide. If you have no developer access or cannot share a video link safely, stop here. No API credentials are needed.
+Use the app for custom covers, scheduling where available or other settings outside this guide. Use the app if you lack developer access or cannot safely host a video for Meta. No API credentials are needed.
 
 ## Check the file locally
 
-After [installation](../README.md#set-it-up), run from the repository root. First launch may install dependencies. These checks make no platform requests. Use the included example for practice only.
+After [installation](../README.md#set-it-up), run from the repository root. First launch may install dependencies. These checks do not contact a platform. Use the sample for practice only.
 
 ```sh
 engine/lereels publish examples/coffee/reel.mp4 --platform instagram
@@ -30,7 +30,11 @@ engine/lereels publish examples/coffee/reel.mp4 --platform threads --rehearse
 engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 ```
 
-Omit the file to see setup instructions. Use `--rehearse` to practice the questions without credentials or uploads. The tool shows a summary, including account-independent settings. It never schedules a post. The check targets finished LeReels MP4s with one video and one audio track. It cannot certify every encoding detail or whether the platform will accept a file.
+Omit the file for setup help. Use `--rehearse` to review copy and settings offline without credentials, uploads or saved drafts. Add `--lang zh` for Traditional Chinese guidance during offline setup, checks and rehearsal. Account checks, live submission and recovery use English.
+
+- For captions, post text and descriptions, enter `/paste` on its own line, paste plain text, then type `/end` on a separate line. For single-line input, type `\n` to insert a line break. Keep the YouTube title on one line.
+- For Threads, the local estimate counts emoji and some symbols by UTF-8 bytes. Shorten the post if this conservative estimate exceeds 500.
+- A local pass covers common issues in MP4s with one video and one audio track. Platform acceptance is separate. **PREPARE COPY** means the file needs work before API use. A normal check or rehearsal can still exit 0. Add `--require-ready` to either to stop with exit 3 before any rehearsal questions if a copy is required.
 
 ### Prepare a copy for Instagram or Threads
 
@@ -38,16 +42,18 @@ When prompted, replace `final.mp4` with the approved export and choose a new out
 
 ```sh
 engine/lereels publish final.mp4 --platform instagram --prepare ready.mp4
-engine/lereels publish ready.mp4 --platform threads
+engine/lereels publish ready.mp4 --platform threads --require-ready
 ```
 
 This keeps the original, copies the video stream, moves the header forward, removes edit lists and encodes stereo AAC at 128 kbps. Play the copy again to check timing. Check it against each chosen platform. Instagram and Threads have different limits.
 
-For the API route, **you must supply a direct HTTPS link** to that exact file, accessible without login. The tool provides no storage. Anyone with the link may be able to read the video. Use a short-lived URL you control that stays valid throughout processing. Verify it in a private window. A sharing page, local file path or a link that needs cookies will not work. The tool checks the local file and link syntax only. Meta retrieves the remote content, which can differ from your local file. If you cannot verify it, use the app.
+For **Instagram and Threads API posts only**, host the exact approved copy yourself. Use a short-lived direct HTTPS link on a public domain. It must serve the same bytes repeatedly without redirects, cookies or login. A sharing page or single-use link will fail. Anyone with the link may see the video. Keep the file immutable and available throughout processing. If that is unsafe, use the app.
 
 ## Connect one account
 
-**Use your own private terminal.** Do not put credentials, video links or authorization codes into chat, command arguments, screenshots, logs, project files or issues. The tool asks for a user access token with hidden input. It never asks for a password, app secret, refresh token or API key. It sends the token to the selected provider to identify your account and keeps it only for that run. Use the correct token for each platform. Revoke exposed credentials at the provider.
+**Use a private interactive terminal without recording, pipes or redirection.** Only you may run `--check-account`, `--live` or `--resolve`. Never give an assistant a credential or media link. Keep tokens, authorization codes and private URLs out of chat, post text, command arguments, screenshots, logs, project files and issues.
+
+**Which credential?** Enter the selected platform’s user access token only at the hidden prompt. It goes to that provider to identify your account and lasts in the tool for this run only. Never enter a password, app secret, refresh token or API key. Revoke any exposed token at the provider.
 
 ### Instagram Reels
 
@@ -87,16 +93,36 @@ engine/lereels publish final.mp4 --platform youtube --live
 engine/lereels publish ready.mp4 --platform threads --live
 ```
 
-1. Enter the post text and settings. Use `\n` for a line break in a description or caption. Keep private links out of the copy. For Meta, supply the direct link at the hidden prompt only.
-2. Enter the correct platform token at the hidden prompt. Review the resolved account, exact text, file and audience. For Meta, verify and re-enter the same link. Confirm you have rights to the video, appearances and soundtrack.
-3. Only type the displayed **PUBLISH plus digits** if everything matches. Enter cancels at that final prompt. Ctrl+C stops the process but cannot undo a request already sent.
-4. Check the post ID and actual result on that profile. Meta processing can take several minutes. An accepted YouTube upload may still be processing. Revoke temporary media access after the platform has finished retrieving it.
+1. Enter the post text and settings. For Meta, enter the direct link once at the hidden prompt. Enter the platform token at its own hidden prompt.
+2. Review the resolved account, file, text, audience and disclosures. Meta uses the account audience with no private draft. Confirm the rights to footage, appearances and audio. Only then type the displayed **PUBLISH plus six digits** exactly. Enter cancels at this prompt.
+3. For Meta only, immediately after approval the CLI downloads the full video by HTTPS GET and checks its byte count and SHA-256 against the approved MP4 before sending the URL to Meta. A mismatch stops submission. Meta fetches the link separately, so a change after the check can still reach Meta. YouTube receives a temporary copy of the local MP4.
+4. Check the actual post or upload in the app or Studio, including visibility and processing. Remove temporary access once Meta finishes fetching the video. Ctrl+C cannot recall a sent request.
+
+## Recover after an interruption
+
+**The tool never retries a submission automatically.** If two destinations succeeded and Threads timed out, leave those two alone. Check the exact file used for Threads.
+
+```sh
+engine/lereels publish ready.mp4 --status
+```
+
+This offline view shows local records across platforms. Check each prepared copy separately. The duplicate guard in `$LEREELS_HOME/publishing` (default `~/.lereels/publishing`) stores the platform, file and account fingerprints and result. It stores no raw IDs, names, paths, text, tokens or URLs. A different file, device or storage folder may have no matching record.
+
+- `accepted` blocks a repeat for the same file, platform and account. Check visibility in the app.
+- `unknown` also blocks a repeat. First inspect the same profile or Studio manually, including pending and private uploads. If unsure, wait.
+- Once you have verified an `unknown` result, run the following yourself for the affected platform and file. `--resolve` contacts the provider to identify the same account. It updates only the local record and sends no post.
+
+```sh
+engine/lereels publish ready.mp4 --platform threads --resolve
+```
+
+Type `PRESENT` if you found it, or `VERIFIED ABSENT` only if you confirmed it is missing. The first records `accepted`. The second records `cleared` and allows a new attempt with fresh approval. Enter keeps the block.
 
 ### If anything goes wrong
 
 | Symptom | Next step |
 |---|---|
-| Wrong account, missing permission or expired token | Stop. Choose the correct account, authorize the scopes again and repeat only the identity check. |
-| Rejected media | Recheck the file and link expiry. Use the native app if you cannot safely provide a working link. |
-| Timeout, rate limit, connection loss or unclear outcome | Check that destination first. The tool does not retry writes or save sessions. Never repeat a successful destination when another fails. |
-| No private terminal | Use the native app. Never send secrets to an assistant to complete the post. |
+| Wrong account, expired token or missing permission | Stop. Reauthorize the intended profile and scopes, then repeat only the identity check. Check the YouTube API quota or Threads tester invitation if relevant. |
+| Cannot read the video or file differs | Check the exact prepared copy, link expiry and direct access. Do not substitute another export. |
+| Timeout, rate limit, connection loss or busy destination | Wait for any active session. Check local status and the affected account before resolving anything. |
+| No private terminal | Use the platform app. |

@@ -36,10 +36,12 @@ class Publishing(unittest.TestCase):
         self.channel = fake("lereels_kit.publish_youtube.identity", ("UCtest", "Coffee"))
         self.upload = fake("lereels_kit.publish_youtube.publish", "video-id")
         self.post = fake("lereels_kit.publish_meta.publish", "567")
+        self.verify = fake("lereels_kit.publish_source.verify")
         self.inspect = fake("lereels_kit.publish_media.inspect", "29 s")
         self.prepare = fake("lereels_kit.publish_media.prepare", "29 s")
         fake("secrets.randbelow", 42)
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        fake("lereels_kit.media.home", folder / "home")
         self.path = folder / "my coffee.mp4"
         self.path.write_bytes(b"offline fixture")
 
@@ -139,21 +141,73 @@ class Publishing(unittest.TestCase):
             self.assertEqual(self.command("youtube", "--live"), 1)
         self.no_send()
 
-    def test_different_links_stop_before_meta_write(self):
-        self.hidden.side_effect = [LINK, TOKEN, LINK + "b"]
-        self.input.side_effect = ["Caption", "yes"]
+    def test_different_bytes_stop_before_meta_write(self):
+        self.hidden.side_effect = [LINK, TOKEN]
+        self.input.side_effect = ["Caption", "yes", "yes", "PUBLISH 000042"]
+        self.verify.side_effect = publish.Problem("File differs.")
         self.assertEqual(self.command("threads", "--live"), 2)
+        self.verify.assert_called_once_with(LINK, self.path.stat().st_size, publish._digest(self.path))
         self.no_send()
 
     def test_one_meta_post_per_confirmation(self):
         for platform, settings in [("instagram", ["yes", "no"]), ("threads", ["yes"])]:
-            self.hidden.side_effect = [LINK, TOKEN, LINK]
+            self.hidden.side_effect = [LINK, TOKEN]
             self.input.side_effect = ["Nice", *settings, "yes", "PUBLISH 000042"]
             self.assertEqual(self.command(platform, "--live"), 0)
             self.post.assert_called_once_with(platform, TOKEN, "123", LINK, caption="Nice",
                                               share_to_feed=platform == "instagram", made_with_ai=platform == "threads")
             self.post.reset_mock()
         self.upload.assert_not_called()
+
+    def test_multiline_text_weighted_emoji_and_cancelled_permission(self):
+        self.input.side_effect = ["/paste", "旅途", "", "Coffee ☕", "/end", "是"]
+        self.assertEqual(self.command("threads", "--rehearse"), 0)
+        self.assertIn("旅途\n\nCoffee ☕", self.out.getvalue())
+        self.input.side_effect = ["Paste", "accidental second line", "no"]
+        self.assertEqual(self.command("threads", "--rehearse"), 2)
+        for caption, code in [("水" * 496 + "📷", 0), ("水" * 497 + "📷", 2),
+                              ("🌏" * 125, 0), ("👩‍💻" * 46, 2), ("a" * 498 + "☕️", 2)]:
+            self.input.side_effect = [caption, "no"]
+            self.assertEqual(self.command("threads", "--rehearse"), code)
+        self.hidden.side_effect = [LINK, TOKEN]
+        self.input.side_effect = ["Hi", "否", "yes", ""]
+        self.assertEqual(self.command("threads", "--live"), 1)
+        self.verify.assert_not_called()
+        self.no_send()
+
+    def test_two_successes_then_unknown_reconcile_only_one_destination(self):
+        def send(platform):
+            settings = {"youtube": VIDEO, "instagram": ["Hi", "no", "no"], "threads": ["Hi", "no"]}
+            self.input.side_effect = settings[platform] + ["yes", "PUBLISH 000042"]
+            self.hidden.side_effect = [TOKEN] if platform == "youtube" else [LINK, TOKEN]
+            return self.command(platform, "--live")
+
+        self.assertEqual(send("youtube"), 0)
+        self.assertEqual(send("instagram"), 0)
+        self.post.side_effect = TimeoutError(TOKEN)
+        self.assertEqual(send("threads"), 2)
+        self.assertEqual(cli.main(["publish", str(self.path), "--status"]), 0)
+        status = self.out.getvalue().split("Local records")[-1]
+        self.assertEqual(status.count("accepted"), 2)
+        self.assertIn("unknown", status)
+        for platform in publish.GUIDES:
+            self.assertEqual(send(platform), 2)
+        self.assertEqual(self.post.call_count, 2)
+        self.hidden.side_effect = [TOKEN, TOKEN]
+        self.input.side_effect = ["", "VERIFIED ABSENT"]
+        self.assertEqual(self.command("threads", "--resolve"), 1)
+        self.assertEqual(self.command("threads", "--resolve"), 0)
+        self.post.side_effect = None
+        self.assertEqual(send("threads"), 0)
+        self.assertEqual(self.post.call_count, 3)
+        self.upload.assert_called_once()
+        folder = self.path.parent / "home" / "publishing"
+        self.assertEqual(len(list(folder.iterdir())), 3)
+        for record in folder.iterdir():
+            self.assertEqual(record.read_bytes(), b"accepted")
+            self.assertEqual(record.stat().st_mode & 0o777, 0o600)
+            for name in (TOKEN, LINK, self.path.name, "testprofile", "UCtest", "Hi"):
+                self.assertNotIn(name, record.name)
 
     def test_approval_is_bound_to_the_file(self):
         answers = iter(VIDEO + ["yes", "PUBLISH 000042"])
@@ -200,11 +254,28 @@ class Publishing(unittest.TestCase):
                 if not link.startswith("https://"):
                     self.assertTrue((path.parent / link).exists(), link)
             rows = re.findall(r"^engine/lereels publish (.*)$", text, re.M)
-            self.assertEqual(len(rows), 11)
+            self.assertEqual(len(rows), 13)
             for row in rows:
                 publish._arguments(row.split())
             commands.append(rows)
         self.assertEqual(*commands)
+
+    def test_offline_ready_exit_and_mandarin_prompts(self):
+        self.inspect.return_value = "Use --prepare NEW.mp4 before posting."
+        self.assertEqual(self.command("instagram", "--require-ready", "--rehearse"), 3)
+        self.input.assert_not_called()
+        self.assertEqual(self.command("threads", "--require-ready", "--live"), 2)
+        self.inspect.return_value = "29 s"
+        for key, settings in [("youtube", ["課程", "", "", "否", "是"]),
+                              ("instagram", ["咖啡", "否", "是"]), ("threads", ["☕️", "否"])]:
+            self.assertEqual(self.command(key, "--lang", "zh", file=False), 0)
+            self.input.side_effect = settings
+            self.assertEqual(self.command(key, "--require-ready", "--rehearse", "--lang", "zh"), 0)
+        self.assertIn("未登入", self.out.getvalue())
+        self.assertIn("觀看權限　私人", self.out.getvalue())
+        self.assertIn("AI 揭露　否", self.out.getvalue())
+        self.hidden.assert_not_called()
+        self.no_send()
 
     def test_precommit_check_flags_common_credentials_without_showing_them(self):
         guard = runpy.run_path(str(ROOT / ".github/check_paths.py"))["PRIVATE_VALUE"]

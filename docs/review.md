@@ -42,6 +42,8 @@ The plain `check` command is interactive. An exit code of zero can include quest
 
 Check the exit code, schema number `1`, exact status, revision and complete report. Stop on unknown, missing or malformed data. Read `receipt` for text, scene, source quote, source time in seconds when available, and whether a phrase was said, confirmed or new. A match with the recording does not establish factual accuracy.
 
+Play every corrected line, including changes without an ASR warning. Inspect bottom shots for caption overlap and short animations for clipped text. Use the SRT saved beside the approved MP4. A separate `engine/lereels srt FOLDER` follows the current board when present. Use `--board FILE` for a specific edit, or `--pace` alone for a separate cut. Conflicting options stop the export.
+
 If the speaker approves this exact edit, record their decision locally with the revision. Supply that revision to `check --json --reviewed REVISION` and `render --strict --reviewed REVISION`. Never feed a revision back automatically. The revision is a content fingerprint, not proof of consent. It includes the version name, editable content, working media and referenced pictures and soundtrack. If any of these change, review again. Use `render --strict` even for a clean unattended check so unresolved input stops before encoding.
 
 A normal interactive render keeps the original workflow. Each successful render replaces the outputs of the selected version. Make a separate variant first if an earlier export must remain available.

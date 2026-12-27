@@ -55,6 +55,8 @@ When the speaker says “92 degrees,” a thermometer rises. Keep that idea, cha
 
 Download the code as a ZIP from the green **Code** menu. Unzip the copy and open a terminal in the folder containing `AGENTS.md`, `engine/` and `skills/`. Run all commands below from that folder. On Windows, use a WSL terminal.
 
+**Choose your language** · For Mandarin, run `engine/lereels setup --lang zh` and `engine/lereels doctor`. Ask the assistant to try Quick with `docs/zh-TW/take.mp4`, verify the transcript line by line and show a storyboard. You can skip the English example below.
+
 You need `uv` or Python 3.11–3.14 with `venv` and `pip`. If the archive lost file permissions, run `chmod +x engine/test.sh engine/lereels`. The first run downloads dependencies and speech models into `~/.lereels` by default. Allow about 267 MB for English or 241 MB for Mandarin, plus dependencies.
 
 ```sh
@@ -62,14 +64,21 @@ engine/lereels setup --lang en
 engine/lereels doctor
 ```
 
-The sample uses English. For Mandarin, run `engine/lereels setup --lang zh`. If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run `engine/lereels doctor` again and check for `READY` and the model for your language.
+If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup command. Run `engine/lereels doctor` again and check for `READY` and the model for your language.
 
 ### Use an AI assistant
 
-Open this folder and ask your assistant to read [AGENTS.md](AGENTS.md). In Claude Code, load the local plugin for one session with `claude --plugin-dir .`. For Codex, run these commands once, then start a new session.
+Ask your assistant to read [AGENTS.md](AGENTS.md). **Keep recordings and projects outside the installation folders.** Plugin managers may cache the entire source. From an unmodified download, stage only the listed plugin files into an unused folder.
 
 ```sh
-codex plugin marketplace add .
+umask 077
+python3 -I engine/plugin_copy.py "$HOME/lereels-plugin"
+```
+
+For Claude Code, run `claude --plugin-dir "$HOME/lereels-plugin"`. For Codex, continue in the same terminal, then start a new session.
+
+```sh
+codex plugin marketplace add "$HOME/lereels-plugin" &&
 codex plugin add lereels@lereels-content-skills
 ```
 
@@ -77,7 +86,7 @@ Give the assistant the path to an MP4, MOV, M4A, MP3 or WAV file it can read. A 
 
 > Read AGENTS.md and use the reel skill to edit my-take.mp4. Keep the delivery natural. Show me the storyboard and flag any wording I didn’t say before you render.
 
-Choose **Quick** for a first preview with suggested settings or **Director** to pick the pace, style and opening yourself. Both pause for review. Choose one main recording in English or Mandarin. For photos alone, record a voice-over first.
+Choose **Quick** for a storyboard and editable effects based on the speech. Check every line, even without a warning. Choose **Director** to pick the pace, style and opening yourself. Both pause for review. Choose one main recording in English or Mandarin. For photos alone, record a voice-over first.
 
 **Privacy** · Transcription and rendering run locally. Your AI app may send transcripts, preview frames or attached recordings to its provider. For sensitive material, use the local commands and keep those files out of chat.
 
@@ -103,6 +112,8 @@ The engine includes 14 art directions, 37 effects and 31 sounds. Compare [four t
 <summary><b>Troubleshooting and removal</b></summary>
 
 If setup stops, check free space and connectivity, then rerun the same command. An installed model and working environment can be reused offline. To remove the local tools, disable the plugin in your assistant and move the downloaded folder and the dedicated `~/.lereels` directory to the trash. If you set `LEREELS_HOME`, check that location instead. Back up your projects first, including each hidden `.work` folder.
+
+Use a separate OS account on shared computers. To remove the Codex installation cache, run `codex plugin remove lereels@lereels-content-skills`. Once all jobs stop, check the plugin copy, previous caches and hidden `.lereels-*` folders beside projects. Deleting local publishing records also removes duplicate protection.
 
 </details>
 
@@ -146,7 +157,7 @@ engine/lereels compare coffee.reel --name b
 engine/lereels preview coffee.reel --name b
 ```
 
-Use the original again by omitting `--name b`. See [editing and review](docs/review.md) for version names, saved styles and `check --json`.
+The comparison shows changed on-screen text. Use the original again by omitting `--name b`. See [editing and review](docs/review.md) for version names, saved styles and `check --json`.
 
 ## Share your video
 
@@ -158,7 +169,7 @@ Share through the platform app without any API setup. Or ask for three drafts, r
 engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 ```
 
-With the optional API workflow, YouTube accepts your local file. Instagram and Threads need a direct HTTPS video link that Meta can read. Enter credentials only in your own private terminal. Each post requires separate confirmation.
+With the optional API workflow, YouTube accepts your local file. Instagram and Threads need a direct HTTPS video link that Meta can read. Keep credentials in your private terminal. Confirm each post separately. After approval, the tool downloads and checks the linked MP4 before Meta fetches it independently. If interrupted, check local records with `--status` and verify the account before retrying.
 
 <p align="center">
   <a href="docs/publishing.md"><img src="docs/images/button-publish.svg" height="42" alt="Publishing guide"></a><br>

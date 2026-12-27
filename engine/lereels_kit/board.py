@@ -464,6 +464,10 @@ def _sight(board: Board, stage, need: list[str], out: Review) -> None:
         if what:
             need.append(f"scene {s.index + 1}: {what} cuts the speaker out of the picture, and that does not look clean in this recording. Use the shot full, close, card, top or corner, and nothing behind the speaker.")
     for s in board.scenes:
+        if s.shot == "bottom" and s.captions and not s.raw.get("caption_y"):
+            out.tips.append(f"scene {s.index + 1}: check mouth and caption placement in frames. Set caption_y in free space if needed.")
+        if s.t1 - s.t0 < 0.9 and any(e.get("use") in ("typed", "rehook") for e in s.raw.get("effects", [])):
+            out.tips.append(f"scene {s.index + 1}: short animation. Check the last frame for incomplete text or use static lettering.")
         if s.shot in ("top", "bottom", "corner", "side", "none"):
             empty = _bare(s, stage)
             if empty > 1.2:

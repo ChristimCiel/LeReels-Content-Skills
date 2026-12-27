@@ -60,7 +60,7 @@ This draws four styles on their own picture, in `looks.jpg`. If they kept a look
 lereels plan FOLDER --look A --hook "the opening they chose" --energy high --goal comment
 ```
 
-This writes a complete `board.json`: the job of every scene, its shot, its cut and its effects. It could be rendered as it is, but it is only a skeleton. Read [storyboard](../storyboard/SKILL.md), and replace the words and pictures of every scene with your own ideas.
+The draft in `board.json` includes scene roles and editable effects based on the recording. Read [storyboard](../storyboard/SKILL.md). Refine the draft yourself. Keep the creator out of JSON. For a very short take, combine story functions in one scene and protect the opening and ending. Ask about missing content before adding words.
 
 ### 5. Invent effects
 
@@ -74,7 +74,7 @@ lereels check FOLDER
 
 - `FIX`: do what it says, then check again. Don't change the engine, and don't write `"confirmed": true` just to get past it. That line means that the person really did confirm it.
 - `ASK THE PERSON`: ask them.
-- `TIP`: use your own judgment.
+- `TIP`: inspect the indicated frames. For bottom shots, move captions out of the mouth area with `caption_y`. For short animated text check the final frame, then lengthen the shot or switch to static lettering if it cuts off.
 
 Read all messages even when the command succeeds. For a batch or automated export, follow the [review protocol](../../docs/review.md). Stop on missing data, questions, a changed revision or failed checks. Never supply a revision on the speaker’s behalf without explicit approval. Ask about any unconfirmed figures in counters, bar labels or phrases such as "twice".
 
@@ -101,7 +101,7 @@ Allow enough time for rendering. Use a background job for longer recordings. The
 
 ### 9. Hand it over, and remember what they like
 
-Deliver `reel.mp4`, `reel.srt`, `reel-cover.jpg` and `reel-receipt.jpg`. Say in one sentence what the signature effect of this video is, and list any fact they have not confirmed yet. Stop here. If they separately ask to share it, follow [publish](../publish/SKILL.md).
+Deliver `reel.mp4`, the matching `reel.srt`, `reel-cover.jpg` and the receipt. Check the cover for incomplete text and offer a better frame if needed. Say in one sentence what the signature effect of this video is, and list any fact they have not confirmed yet. Stop here. If they separately ask to share it, follow [publish](../publish/SKILL.md).
 
 Then ask whether to save this look for other edits of this recording. People come back to a face and a look they recognize, so a new one every time is not always what they want. If yes:
 

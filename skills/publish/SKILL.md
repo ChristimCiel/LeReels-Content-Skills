@@ -21,16 +21,24 @@ Show the file and version, platform, intended audience, exact text and settings.
 - **YouTube** — suggest a title and description. Ask for visibility (private by default), made-for-kids status and realistic altered or synthetic media disclosure. Never guess either declaration.
 - **Threads** — suggest a short conversational post. Ask about AI disclosure. Check the intended account and audience.
 
-Start with the platform app for people without developer access. Explain where to upload the file and what to review. Leave the final action to them. No account secrets are needed for this route.
+Offer the platform app first, especially for custom covers, scheduling or creators without developer access. Explain where to upload the file and what to review. Leave the final action to them. No account secrets are needed for this route.
 
 ## 3. Guide optional API use
 
-After installation, run only the offline file check with the person's permission. For example, `lereels publish FILE.mp4 --platform instagram`. If needed, ask before creating a new file with `--prepare NEW.mp4`. Ask the person to play the new copy. They control any external storage. Never put a video online for them, inspect a private link, start a local server or solicit a link in chat.
+After installation and with permission, run local checks only. Use `lereels publish FILE.mp4 --platform instagram --require-ready`. The same flag works with `--rehearse`. Exit 3 means the file needs preparation. Without the flag, an advisory check or rehearsal can exit 0 even when it says PREPARE COPY. Ask before creating a separate Meta copy with `--prepare NEW.mp4`. Have the creator play it, then check it separately for each platform.
 
-Give one setup step at a time. Ask whether they have the right **kind** of authorization, never its value. Explain the required permissions from the guide and point to the official provider page. Stop if eligibility is unclear. Never request, read or store passwords, access tokens, private URLs, login codes or credential files. If one appears in chat, do not repeat or use it. Recommend revocation and replacement at the provider.
+Omit the file for setup help. Use `--lang zh` for Traditional Chinese guidance during offline setup, checks and rehearsal. Explain that rehearsal saves no draft. For multiline text or descriptions, type `/paste`, paste the text, then type `/end` on its own line. Keep YouTube titles on one line. The Threads estimate counts emoji and some symbols by UTF-8 bytes. Shorten text if it exceeds 500.
 
-Account checks and live commands are for the creator in their own private terminal. Do not run them, pipe input, enter a challenge or infer consent. Explain that account checks contact the provider and do not test posting rights. Meta fetches a separately supplied video link. YouTube receives the selected MP4.
+Give one setup step at a time. Ask only about the **kind** of authorization. Explain the required permissions from the guide and point to the official provider page. Stop if eligibility is unclear. Never request, read or store passwords, access tokens, private URLs, login codes or credential files. Keep them out of chat, post text, command arguments, screenshots and logs. If a secret appears, do not repeat or use it. Recommend revocation at the provider.
+
+Only the creator may run `--check-account`, `--live` or `--resolve` in a private terminal. Never invoke these commands, pipe input, enter a challenge or infer consent. Identity checks contact the provider and do not test posting rights. Each submission needs its own review, rights confirmation and explicit challenge response.
+
+YouTube receives a temporary local copy. For Meta, the creator hosts an immutable copy and enters its direct HTTPS link once at the hidden prompt. Anyone with the link may have access. Only after the final challenge does the CLI download the full file by HTTPS GET and compare its length and SHA-256 before sending the URL to Meta. Meta fetches it separately and could receive different content if it changes. Never request or fetch the link, start a server or upload anything for the creator.
 
 ## 4. Close the loop
 
-Ask whether the destination and post appear as intended. A successful export or upload does not prove a public post. On timeout, network loss or an unclear result, have them check the profile or Studio before any retry. Never retry a submission automatically. If only one destination failed, leave the others alone. Never ask for raw logs, IDs, links or screenshots to diagnose a problem.
+Verify actual visibility in the app or Studio. An upload may still be processing. Never retry automatically or repeat a successful destination. Do not ask for raw logs, IDs, links or screenshots.
+
+For a timeout, have the creator check `lereels publish FILE.mp4 --status` for the **exact file** used, including any prepared copy. Local records in `$LEREELS_HOME/publishing` (default `~/.lereels/publishing`) hold platform, file and account fingerprints and result, with no raw IDs. Both `accepted` and `unknown` block another submission to the same account on that platform.
+
+For `unknown`, first have the creator inspect the same profile manually, including pending and private uploads. If uncertain, keep the block. Only the creator can use `--resolve` with that file, platform and account. It checks identity and updates the local record without posting. `PRESENT` marks the item accepted. `VERIFIED ABSENT` clears the block only after confirmed absence. Another attempt requires fresh approval.

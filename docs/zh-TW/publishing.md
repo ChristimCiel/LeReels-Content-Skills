@@ -18,7 +18,7 @@
 | YouTube | 在 [YouTube Studio](https://studio.youtube.com/) 選「建立」→「上傳影片」，選取 MP4。 | 頻道、標題、說明、兒童觀眾設定、變造內容與公開範圍。第一次建議選私人。 |
 | Threads | 切到正確帳號，建立貼文並附上 MP4。 | 播放附件，核對文字、受眾、回覆權限和 AI 標示。 |
 
-需要指定封面、預約發佈或其他進階設定，請使用平台原生功能。沒有開發者帳號，或無法安全地提供影片網址，也可以在這一步完成。全程不必交出 API 憑證。
+需要指定封面、預約發佈或其他進階設定，請使用平台原生功能。沒有開發者帳號，或無法安全地提供 Meta 所需的影片網址，也可以在這一步完成。全程不必交出 API 憑證。
 
 ## 先在本機檢查
 
@@ -30,7 +30,11 @@ engine/lereels publish examples/coffee/reel.mp4 --platform threads --rehearse
 engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 ```
 
-省略影片路徑會顯示設定說明。加上 `--rehearse` 可演練文案與設定，不會要求授權或上傳。這項檢查以 LeReels 輸出的單一影像、單一音軌 MP4 為主，無法保證每種編碼細節和平台最終審核結果。
+省略影片路徑可查看設定說明。加上 `--rehearse` 可離線演練文案與設定，不需要憑證，不會上傳或儲存草稿。離線設定、預檢及演練可加 `--lang zh` 顯示繁體中文提示。帳號確認、正式發佈與中斷復原使用英文。
+
+- 貼文或影片說明有多行時，先輸入 `/paste` 並按 Enter，貼上純文字，最後另起一行輸入 `/end`。也可在單行輸入時用 `\n` 換行。YouTube 標題限單行。
+- 工具會用 UTF-8 位元組數保守估算 Threads 貼文中的 emoji 和部分符號。估算值超過 500 時，請縮短貼文。
+- 本機預檢針對單一影像、單一音軌的 MP4，無法保證平台收件。出現 **PREPARE COPY** 就要先製作副本才能用 API 發佈。一般預檢或演練即使需要副本，仍可能回傳 0。兩者都可加上 `--require-ready`，需要副本時會在演練提問前停止並回傳 3。
 
 ### 為 Instagram 或 Threads 準備副本
 
@@ -38,16 +42,18 @@ engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 
 ```sh
 engine/lereels publish final.mp4 --platform instagram --prepare ready.mp4
-engine/lereels publish ready.mp4 --platform threads
+engine/lereels publish ready.mp4 --platform threads --require-ready
 ```
 
 工具會保留原檔，直接複製影像串流，將影片標頭移至檔案前端，移除剪輯清單，並把聲音轉為 128 kbps 的立體聲 AAC。請重播副本，檢查聲畫同步。兩平台限制不同，要分別檢查。
 
-使用 API 時，**請自行提供可直接讀取這份影片的 HTTPS 網址**。Meta 必須能免登入下載。工具不提供儲存空間。拿到連結的人可能看得到影片，請用自己可控、有效期足以涵蓋處理時間的短效連結，並用無痕視窗核對。分享頁面、本機路徑、需要登入或 Cookie 的網址都不適用。工具只檢查本機檔案和網址格式，無法比對遠端內容。無法確認時請改用 App。
+**只有透過 Instagram 或 Threads API 發佈時**，才需要自行存放已核准的影片副本。請用公開網域的短效 HTTPS 直連網址，確保無須重新導向、Cookie 或登入，即可多次下載完全相同的檔案。分享頁面或一次性連結都不適用。任何取得網址的人都可能看見影片。處理期間請保持連結有效，並鎖定檔案版本。無法安全提供時，請用 App。
 
 ## 每次只連一個帳號
 
-**請自己在私人終端機操作。** 憑證、影片連結、授權碼都不要放進對話、指令參數、截圖、紀錄、專案或 Issue。工具只在隱藏輸入欄詢問該平台的使用者 access token，不需要密碼、app secret、refresh token 或 API key。輸入後會送到所選平台查詢身分，僅供這次操作使用。若不慎外洩，請到平台撤銷並重新授權。
+**請在私人互動式終端機操作，關閉錄製功能，不使用管線或重新導向。** `--check-account`、`--live` 和 `--resolve` 都只限本人執行。請勿把憑證或影片連結交給助理。Token、授權碼與私人網址都不要放進對話、貼文、指令參數、截圖、紀錄、專案或 Issue。
+
+**該用哪種憑證？** 請只在隱藏欄位輸入對應平台的使用者 access token。工具會將它送到該平台確認身分，僅供這次操作使用。請勿輸入密碼、app secret、refresh token 或 API key。若有外洩，立即到平台撤銷。
 
 ### Instagram Reels
 
@@ -87,16 +93,36 @@ engine/lereels publish final.mp4 --platform youtube --live
 engine/lereels publish ready.mp4 --platform threads --live
 ```
 
-1. 依序填寫貼文和設定。說明或貼文可用 `\n` 換行。私人連結不要寫在文案裡。Meta 影片連結只輸入隱藏欄位。
-2. 在隱藏欄位輸入對應平台的 token，核對實際帳號、文字、檔案與受眾。Meta 需自行打開連結確認影片，再貼一次同一網址。確認有影片、人物肖像與音樂的使用權。
-3. 全部正確才輸入畫面當次顯示的 **PUBLISH 加數字**。最後一題直接按 Enter 會取消。Ctrl+C 可停止程式，已送出的請求無法藉此撤回。
-4. 到指定帳號確認貼文 ID 和實際結果。Meta 可能需要數分鐘處理，YouTube 接受檔案後也可能仍在處理。確認平台已讀取完畢，再移除暫時開放的影片連結。
+1. 輸入文案與設定。使用 Meta 時，在隱藏欄位輸入一次影片直連網址。平台 token 另有專用隱藏欄位。
+2. 核對實際帳號、檔案、貼文、受眾和揭露設定。Meta 依帳號的受眾設定發佈，不會存成私人草稿。確認影片、肖像與音樂等權利無虞後，才照畫面輸入當次的 **PUBLISH 加六位數字**。這一步直接按 Enter 即取消。
+3. 只有 Meta 流程會在上述確認後，立即透過 HTTPS GET 下載完整影片，比對位元組數及 SHA-256。與本機核准檔一致才會把網址送給 Meta。Meta 會另外下載，若比對後換檔，平台仍可能收到不同內容。YouTube 收到的是本機 MP4 的暫存副本。
+4. 到 App 或 Studio 核對貼文、公開範圍和處理進度。等 Meta 讀取完畢，再移除暫時開放的連結。Ctrl+C 無法撤回已送出的請求。
+
+## 中斷後怎麼處理
+
+**工具不會自動重送。** 假設 Instagram 和 YouTube 都已成功，只有 Threads 逾時，保留前兩者，先查當時用於 Threads 的檔案。
+
+```sh
+engine/lereels publish ready.mp4 --status
+```
+
+這項離線查詢會列出各平台的本機紀錄，原檔與不同副本要分開查。防重送紀錄位於 `$LEREELS_HOME/publishing`，預設是 `~/.lereels/publishing`。只保存平台、檔案指紋、帳號指紋及結果，不保存原始 ID、名稱、路徑、文案、token 或網址。換檔案、裝置或儲存目錄後，可能查不到相符紀錄。
+
+- `accepted` 會阻止同一平台、帳號和檔案重送。請到 App 確認實際公開範圍。
+- `unknown` 也會阻止重送。請先親自到同一帳號或 Studio 查看，包含處理中和私人影片。仍無法確定就先等。
+- 查明 `unknown` 的實際結果後，請本人針對該平台和檔案執行下列指令。`--resolve` 會連到平台確認是同一帳號，只更新本機紀錄，不會發文。
+
+```sh
+engine/lereels publish ready.mp4 --platform threads --resolve
+```
+
+找到貼文或上傳紀錄就輸入 `PRESENT`，標記為 `accepted`。只有確定不存在時，才輸入 `VERIFIED ABSENT`，標記為 `cleared`。再次送出仍須重新核准。直接按 Enter 會維持封鎖。
 
 ### 遇到問題
 
 | 狀況 | 處理方式 |
 |---|---|
-| 帳號不符、權限不足或 token 過期 | 先停下，重新選帳號並授權，再只做身分檢查。 |
-| 影片遭拒 | 檢查檔案與連結有效期。無法提供安全連結時用 App。 |
-| 逾時、平台限流、斷線或結果不明 | 先查看目標平台，避免重複發文。工具不自動重送或保留工作階段。其他平台成功的貼文不必重發。 |
-| 沒有私人終端機 | 請使用官方 App，不要把機密資料交給助理代發。 |
+| 帳號不符、token 過期或權限不足 | 先停下，重新選帳號並授權，再只做身分檢查。視情況檢查 YouTube API 配額或 Threads 測試邀請。 |
+| 影片讀取失敗或內容不符 | 核對指定副本、連結有效期和直接下載權限。請勿換成其他版本。 |
+| 逾時、平台限流、斷線或另有操作進行中 | 等目前操作結束，先查本機狀態和該平台帳號，再判斷是否需要更新紀錄。 |
+| 沒有私人終端機 | 請用平台 App。 |

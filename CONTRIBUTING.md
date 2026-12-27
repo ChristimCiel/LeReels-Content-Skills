@@ -26,15 +26,13 @@ Use the bundled MP4 and the offline checks in the [publishing guide](docs/publis
 
 ## Check a local change
 
-Read [the editing workflow](AGENTS.md). From the repository root, run these checks after [setup](README.md#set-it-up). The test runner uses `uv` and FFmpeg.
+Read [the editing workflow](AGENTS.md). Stage only the intended changes. From the repository root, verify that snapshot after [setup](README.md#set-it-up). The test runner uses Git, Python 3, `uv`, tar and FFmpeg.
 
 ```sh
-engine/test.sh
-engine/lereels selftest
-python3 .github/check_paths.py --staged
+sh engine/verify.sh
 ```
 
-Run the last check after staging the intended files and before committing. It flags common credential patterns and unexpected paths. Inspect the entire staged diff yourself, including links. If a credential was shared, revoke it at its provider.
+The command checks whitespace, paths and common credential patterns, then runs the full tests and reference pictures from an isolated copy. With dependencies already cached, set `UV_OFFLINE=1` for offline use. Include the verified tree ID in the review. Repeat after any change. An unavailable remote check is still pending. Inspect the entire staged diff yourself, including links. If a credential was shared, revoke it at its provider.
 
 Compare any changed pictures by eye. Keep the original reference images until the change has been reviewed. When updating a command, update the corresponding skill, English instructions and [Traditional Chinese instructions](docs/zh-TW/README.md).
 

@@ -40,7 +40,5 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
-      - name: Run offline fixtures with locked dependencies
-        run: engine/test.sh
-      - name: Compare reference pictures
-        run: engine/lereels selftest
+      - name: Verify the merge tree with the same checks as a local review
+        run: sh engine/verify.sh HEAD^1 HEAD

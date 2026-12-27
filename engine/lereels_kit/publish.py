@@ -13,7 +13,13 @@ import warnings
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import Problem, publish_media, publish_meta, publish_youtube
+from . import Problem, publish_history, publish_media, publish_meta, publish_source, publish_youtube
+
+APPS = {
+    "instagram": "Instagram → Create Reel → select MP4 → review cover, caption, Feed and AI disclosure.",
+    "threads": "Threads → New thread → attach MP4 → review text, audience, replies and AI disclosure.",
+    "youtube": "YouTube Studio → Create → Upload videos → review audience and disclosure. Start private.",
+}
 
 GUIDES = {
     "instagram": (
@@ -47,16 +53,26 @@ def _arguments(argv):
     parser = _Parser(prog="lereels publish", allow_abbrev=False,
                      description="Check an MP4 offline. Use one platform per run. See docs/publishing.md.")
     parser.add_argument("file", nargs="?", type=Path, help="Local MP4. Omit for setup instructions.")
-    parser.add_argument("--platform", required=True, choices=list(GUIDES))
+    parser.add_argument("--platform", choices=list(GUIDES), help="Required except for the local status overview.")
+    parser.add_argument("--lang", choices=["en", "zh"], default="en", help="Offline setup and rehearsal prompts.")
+    parser.add_argument("--require-ready", action="store_true", help="Return 3 before rehearsal if a Meta copy is needed.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare", metavar="NEW.mp4", type=Path, help="Make a separate local copy for Meta.")
     mode.add_argument("--rehearse", action="store_true", help="Practice the prompts offline, with no login.")
     mode.add_argument("--check-account", action="store_true", help="Read the authorized profile only. Omit FILE.")
+    mode.add_argument("--status", action="store_true", help="Show local send records for this exact MP4. No network.")
+    mode.add_argument("--resolve", action="store_true", help="Check account identity and reconcile an unknown result. No post.")
     mode.add_argument("--live", action="store_true", help="Identify an account, then ask before sending one video.")
     args = parser.parse_args(argv)
+    if args.require_ready and (not args.file or args.live or args.check_account or args.resolve or args.status or args.prepare):
+        raise Problem("Use --require-ready with a local file check or rehearsal only.")
+    if args.lang == "zh" and (args.live or args.check_account or args.resolve or args.status or args.prepare):
+        raise Problem("--lang zh 僅供離線設定說明、檔案檢查及演練使用。")
     if args.check_account and args.file:
         raise Problem("Use --check-account without a file.")
-    if not args.file and (args.live or args.prepare or args.rehearse):
+    if not args.platform and not args.status:
+        parser.error("Choose a platform")
+    if not args.file and (args.live or args.prepare or args.rehearse or args.status or args.resolve):
         raise Problem("Choose the approved local MP4.")
     return args
 
@@ -102,18 +118,34 @@ def _account(platform):
 def _choice(prompt, choices, default=None):
     while True:
         reply = input(prompt + " > ").strip().lower() or default
+        if reply in ("cancel", "取消"):
+            raise KeyboardInterrupt
+        reply = {"是": "yes", "否": "no", "私人": "private", "公開": "public", "不公開": "unlisted"}.get(reply, reply)
         if reply in choices:
             return reply
-        print("Choose " + " / ".join(choices) + " or press Ctrl+C to cancel.")
+        raise Problem("Choose " + " / ".join(choices) + ". For multiline text use /paste. Nothing submitted.")
 
 
 def _yes(prompt):
     return _choice(prompt + " [yes/no]", ("yes", "no")) == "yes"
 
 
-def _text(prompt):
+def _text(prompt, multiline=False):
     text = input(prompt + " > ").strip()
-    if re.search(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff\u202a-\u202e\u2066-\u2069]", text):
+    if multiline and text == "/paste":
+        print("Paste plain text. Finish with /end on its own line. Ctrl+C cancels.")
+        lines = []
+        while True:
+            line = input()
+            if line == "/end":
+                break
+            lines.append(line)
+            if len(lines) > 5001:
+                raise Problem("Too many lines.")
+        text = "\n".join(lines)
+    elif multiline:
+        text = text.replace("\\n", "\n")
+    if re.search(r"[\x00-\x09\x0b-\x1f\x7f-\x9f\ud800-\udfff\u202a-\u202e\u2066-\u2069]", text):
         raise Problem("Remove hidden control characters from the post.")
     if re.search(r"(?i)(?:\b(?:bearer\s+|access_token=|refresh_token=|client_secret=)|"
                  r"\b(?:ya29\.|igaa|thaa|eaa|aiza|ghp_|github_pat_|gocspx-|sk-)[a-z0-9_.-]{8,}|"
@@ -122,31 +154,59 @@ def _text(prompt):
     return text
 
 
-def _settings(platform):
+def _settings(platform, zh=False):
+    if zh:
+        print("勿填入憑證或私人連結。多行文字請先輸入 /paste，貼完後另起一行輸入 /end。")
+        if platform == "youtube":
+            title = _text("影片標題")
+            description = _text("影片說明（可留白）", multiline=True)
+            visibility = _choice("觀看權限 [私人 / 不公開 / 公開，Enter 預設私人]", publish_youtube.VISIBILITY, "private")
+            kids = _yes("這是為兒童打造的影片嗎？")
+            synthetic = _yes("是否有需要揭露的擬真變造或合成內容？")
+            publish_youtube.validate(title, description, visibility, kids, synthetic)
+            return dict(title=title, description=description, visibility=visibility, made_for_kids=kids, synthetic=synthetic)
+        caption = _text("貼文（可留白）", multiline=True)
+        publish_meta.validate_caption(platform, caption)
+        feed = platform == "instagram" and _yes("也要分享到動態消息嗎？")
+        return dict(caption=caption, share_to_feed=feed, made_with_ai=_yes("要加上 AI 揭露標籤嗎？"))
     print("Post text may be public. Never paste tokens or private links in text fields.")
+    print("For multiple lines type /paste first, then paste and finish with /end on a separate line.")
     if platform == "youtube":
         title = _text("Title")
-        description = _text(r"Description (optional, use \n for line breaks)").replace("\\n", "\n")
+        description = _text(r"Description (optional, use \n for line breaks)", multiline=True)
         visibility = _choice("Visibility [private / unlisted / public, Enter for private]", publish_youtube.VISIBILITY, "private")
         kids = _yes("Is the video made for kids?")
         synthetic = _yes("Does it contain realistic altered or synthetic content requiring disclosure?")
         publish_youtube.validate(title, description, visibility, kids, synthetic)
         return dict(title=title, description=description, visibility=visibility, made_for_kids=kids, synthetic=synthetic)
-    caption = _text(r"Post text (optional, use \n for line breaks)").replace("\\n", "\n")
+    caption = _text(r"Post text (optional, use \n for line breaks)", multiline=True)
     publish_meta.validate_caption(platform, caption)
     feed = platform == "instagram" and _yes("Also share the Reel in Feed?")
     ai = _yes("Include an AI disclosure?")
     return dict(caption=caption, share_to_feed=feed, made_with_ai=ai)
 
 
-def _review(platform, source, summary, settings):
+def _review(platform, source, summary, settings, zh=False):
     print(f"\n{GUIDES[platform][0]} | {str(source)!r}\n{summary}")
+    if zh:
+        yes = {True: "是", False: "否"}
+        if platform == "youtube":
+            visibility = {"private": "私人", "unlisted": "不公開", "public": "公開"}
+            print(f"標題　{settings['title']}\n說明\n{settings['description']}")
+            print(f"觀看權限　{visibility[settings['visibility']]}　兒童向　{yes[settings['made_for_kids']]}　"
+                  f"合成內容揭露　{yes[settings['synthetic']]}　頻道通知　關閉")
+        else:
+            print(f"貼文\n{settings['caption']}\nAI 揭露　{yes[settings['made_with_ai']]}")
+            if platform == "instagram":
+                print(f"分享到動態消息　{yes[settings['share_to_feed']]}")
+            print("正式送出時適用帳號的受眾設定，無私人草稿。")
+        return
     if platform == "youtube":
-        print(f"Title: {settings['title']!r}\nDescription: {settings['description']!r}")
+        print(f"Title: {settings['title']!r}\nDescription:\n{settings['description']}")
         print(f"Visibility: {settings['visibility']} | Made for kids: {settings['made_for_kids']} | "
               f"Altered or synthetic: {settings['synthetic']} | Subscriber notifications: off")
     else:
-        print(f"Post: {settings['caption']!r}\nAI disclosure: {settings['made_with_ai']}")
+        print(f"Post:\n{settings['caption']}\nAI disclosure: {settings['made_with_ai']}")
         if platform == "instagram":
             print(f"Also share to Feed: {settings['share_to_feed']}")
         print("A live post uses the account audience settings. No private draft.")
@@ -155,6 +215,26 @@ def _review(platform, source, summary, settings):
 def _digest(path):
     with path.open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def _records(source, platform, resolve):
+    signature = _digest(source)
+    if not resolve:
+        print("Local records for this exact MP4 only. No account lookup. Check the actual result in the app.")
+        for key in ([platform] if platform else GUIDES):
+            rows = publish_history.status(signature, key)
+            print(GUIDES[key][0], ", ".join(f"{tag}: {state}" for tag, state in rows) or "no local record")
+        print("Check each prepared copy separately. For unknown results, verify the account before --resolve.")
+        return 0
+    _, account, _ = _account(platform)
+    with publish_history.record(signature, platform, account, resolving=True) as update:
+        print("Check that account in the app, including pending uploads. Leave uncertain results blocked.")
+        answer = input("Type PRESENT if found, VERIFIED ABSENT only if definitely missing, or Enter to stop > ")
+        if answer not in ("PRESENT", "VERIFIED ABSENT"):
+            return 1
+        update(answer == "PRESENT")
+        print("Local record updated. No post sent. Any new attempt requires a separate approval.")
+        return 0
 
 
 def _send(platform, source, directory):
@@ -175,12 +255,14 @@ def _send(platform, source, directory):
     if (url and token in url) or any(token in v or (url and url in v) for v in data.values() if isinstance(v, str)):
         raise Problem("Remove private values from the post.")
     _review(platform, source, summary, data)
+    tag = publish_history.label(platform, account)
     print(f"Account: {name!r} (ID {account}). Local file SHA-256: {signature}")
+    print(f"Approval saves a local duplicate guard: platform, file and account fingerprints ({tag}), and result.")
+    if any(key == tag and state != "cleared" for key, state in publish_history.status(signature, platform)):
+        raise Problem("Send blocked for this file and account. Check --status and the app before resolving unknown results.")
     if url:
-        print(f"Media host: {urlsplit(url).hostname}. This tool cannot verify the remote bytes.")
-        print("Open the approved link yourself. Verify the video and keep the link valid during publishing.")
-        if _hidden("Paste that verified link again (hidden) > ") != url:
-            raise Problem("The two video links differ. No submission made.")
+        print(f"Approval downloads the entire video from {urlsplit(url).hostname} for comparison before sending the link to Meta.")
+        print("Use an immutable file. Meta retrieves it separately and may see different bytes if it changes.")
     if not _yes("Have you reviewed the finished video and cleared all rights, including music and appearances?"):
         return False
     # A fresh challenge also prevents an accidental multi-line paste from approving a post.
@@ -189,7 +271,17 @@ def _send(platform, source, directory):
         return False
     if _digest(source) != signature or (reviewed != source and _digest(reviewed) != signature):
         raise Problem("The file changed. Review it again before submitting.")
-    print("Submitting once. If interrupted, check the account before trying again.", flush=True)
+    if url:
+        publish_source.verify(url, source.stat().st_size, signature)
+        if _digest(source) != signature:
+            raise Problem("The file changed during verification. No submission made.")
+    print("Submitting once. If interrupted, check --status and the account before trying again.", flush=True)
+    with publish_history.record(signature, platform, account):
+        _submit(platform, token, reviewed, account, url, data)
+    return True
+
+
+def _submit(platform, token, reviewed, account, url, data):
     if platform == "youtube":
         result = publish_youtube.publish(token, reviewed, **data)
         print(f"Upload accepted. Video ID {result}. Check YouTube Studio before sharing.")
@@ -197,36 +289,58 @@ def _send(platform, source, directory):
         print("Waiting for the video to process. This can take several minutes.", flush=True)
         result = publish_meta.publish(platform, token, account, url, **data)
         print(f"Publish request accepted. Post ID {result}. Verify the post in {GUIDES[platform][0]}.")
-    return True
 
 
 def main(argv):
     try:
         args = _arguments(argv)
         platform = args.platform
-        label, guide = GUIDES[platform]
-        if args.check_account or args.live:
+        if args.check_account or args.live or args.resolve:
             _terminal()
+        if platform:
+            label, guide = GUIDES[platform]
+            app = "No token needed in the app. " + APPS[platform] + " Stop before sharing."
+            if args.lang == "zh":
+                app = "用平台 App 不需要 token。" + {
+                    "instagram": "建立 Reel → 選成片和封面 → 核對裁切、文案、動態消息與 AI 標示。",
+                    "threads": "建立串文 → 附加影片 → 核對文字、受眾、回覆及 AI 標示。",
+                    "youtube": "YouTube Studio → 建立 → 上傳影片 → 核對頻道、觀眾和揭露。先選私人。",
+                }[platform] + "請停在送出前。"
         if args.check_account:
             _account(platform)
             print("Identity checked only. Posting rights and video acceptance remain untested.")
             return 0
         if not args.file:
-            print(f"{label} setup\n{guide}\nSee docs/publishing.md. No platform contacted.")
+            if args.lang == "zh":
+                print(f"{label} 離線設定說明\n{app}\n需要 API 時再看 docs/zh-TW/publishing.md。未連線。")
+                return 0
+            print(f"{label} setup\n{app}\nOptional API route only:\n{guide}\nSee docs/publishing.md. No platform contacted.")
             return 0
         source = args.file.expanduser().absolute()
         if source.suffix.lower() != ".mp4" or not source.is_file() or source.is_symlink() or not source.stat().st_size:
             raise Problem("Use one nonempty local MP4 file, not a link.")
+        if args.status or args.resolve:
+            return _records(source, platform, args.resolve)
         if args.prepare:
             print(publish_media.prepare(source, args.prepare.expanduser().absolute(), platform))
             print(f"Local copy only: {str(args.prepare)!r}. Watch it and check the audio before sharing.")
             return 0
         if not args.live:
             summary = publish_media.inspect(source, platform)
-            print(f"Offline only. No account lookup or upload.\n{label}\n{summary}\n{guide}")
+            state = "PREPARE COPY before API use" if "--prepare" in summary else "PASS local file checks"
+            notice = "離線檢查，未查詢帳號或上傳。" if args.lang == "zh" else "Offline only. No account lookup or upload."
+            print(f"{notice}\n{label} | {state}\n{summary}\n{app}")
+            if "--prepare" in summary:
+                print("需要先建立 API 用的副本。請加上 --prepare NEW.mp4。" if args.lang == "zh"
+                      else "API file is not ready. Rehearsal can still preview text and settings.")
+                if args.require_ready:
+                    return 3
+            print("選用 API 請見 docs/zh-TW/publishing.md。" if args.lang == "zh"
+                  else "Optional API setup: engine/lereels publish --platform " + platform)
             if args.rehearse:
-                _review(platform, source, summary, _settings(platform))
-                print("Rehearsal complete. Nothing sent or saved.")
+                data = _settings(platform, args.lang == "zh")
+                _review(platform, source, summary, data, args.lang == "zh")
+                print("演練結束。未登入、未傳送、未儲存貼文。" if args.lang == "zh" else "Rehearsal complete. Nothing sent or saved.")
             return 0
         with tempfile.TemporaryDirectory(prefix="lereels-publish-") as directory:
             if _send(platform, source, Path(directory)):

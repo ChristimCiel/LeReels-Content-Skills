@@ -198,7 +198,10 @@ class Recording:
         """Where a text was said. It counts as said when all its words come in this order close to each other, and
         neither a `not` nor a question mark was added or lost. `near` are the captions of the scene it stands in."""
         wanted = list(self._groups(text))
-        firm = [g for g in wanted if not all(w.names & self.tongue.glue for w in g[1])] or wanted
+        # A question needs its subject and object. "How hot is yours?" is a rewrite of
+        # "How hot is your water?", even though the possessive stems match.
+        question = text.rstrip(" *").endswith(("?", "？"))
+        firm = wanted if question else [g for g in wanted if not all(w.names & self.tongue.glue for w in g[1])] or wanted
         best, place = (0,) * 5, None
         for a in range(len(self.words)):
             k = next((k for k, (_, group) in enumerate(firm) if self._meets(group, a)), None)
@@ -225,6 +228,13 @@ class Recording:
             b += 1
         clause = joined(self.written[a:b])
         asks = self.heard[b - 1]["p"][:1] in ("?", "？") or bool(self.tongue.question.search(clause))
+        home = self.home.get(last)
+        if home is not None and last == self.lines[home].words[-1]:
+            asks = asks or self.lines[home].plain.rstrip().endswith(("?", "？"))
+        if asks and self.tongue.code == "en":
+            source = joined(self.written[first:last + 1])
+            if [x.lower() for x in _parts(text)] != [x.lower() for x in _parts(source)]:
+                return False
         return negations(clause) == negations(text) and asks == text.rstrip(" *").endswith(("?", "？"))
 
     def _groups(self, text: str) -> Iterator[tuple[str, list[_Word]]]:

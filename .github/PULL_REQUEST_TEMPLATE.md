@@ -9,6 +9,7 @@ Link the related issue and describe what a person will see. Include one example 
 - [ ] I used only offline fixtures when testing publishing. I included no account IDs, session links or app configuration.
 - [ ] I have permission to share the change and have read the contribution guide.
 - [ ] I listed the checks I ran, their outcomes and anything I could not test.
+- [ ] I recorded the tree ID from `sh engine/verify.sh` and checked that it matches the changes under review.
 - [ ] I described how to return to the previous behavior.
 
 Please wait for a maintainer to review the change. Leave the merge to them.
