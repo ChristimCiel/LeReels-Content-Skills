@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.4.0.svg" alt="Version 0.4.0"></a>
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.0.svg" alt="Version 0.5.0"></a>
   <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
@@ -95,6 +95,7 @@ codex plugin add lereels@lereels-content-skills
 | [storyboard](../../skills/storyboard/SKILL.md) | 在 [board.json](../../skills/storyboard/references/board.md) 規劃開場、場景順序、時間與結尾。 |
 | [effects](../../skills/effects/SKILL.md) | 讓動畫、音效跟著口播出現，或用[圖層](../../skills/effects/references/layers.md)設計特效。 |
 | [check](../../skills/check/SKILL.md) | 檢查剪接、文字、構圖與音訊，依時間點列出問題。 |
+| [publish](../../skills/publish/SKILL.md) | [準備發佈](#發佈成片)到 Instagram Reels、YouTube 或 Threads。先演練，再由你決定是否送出。 |
 
 引擎內建 14 個風格方向、37 種特效與 31 種音效。可比較[同一句話的四種畫面](images/four-looks.jpg)，或觀看[純錄音剪成的英文短片](../../examples/coffee/voice-only/reel.mp4?raw=true)。
 
@@ -147,6 +148,23 @@ engine/lereels preview coffee.reel --name b
 
 省略 `--name b` 就能切回原版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
 
+## 發佈成片
+
+**Instagram Reels · YouTube · Threads**
+
+已剪好影片，可以直接用平台 App 上傳，不必設定 API。也可以請助理先寫三份文案，逐站確認受眾、版本和貼文設定。下方演練使用範例影片，不需要 token，也不會發文。
+
+```sh
+engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
+```
+
+選用 API 時，YouTube 可直接上傳本機影片，Instagram 和 Threads 需要 Meta 可讀取的 HTTPS 影片直連。只在自己的私人終端機輸入授權資料。每篇貼文都要另外確認。
+
+<p align="center">
+  <a href="publishing.md"><img src="images/button-publish.svg" height="42" alt="發佈指南"></a><br>
+  <a href="../publishing.md">English guide</a>
+</p>
+
 ## 參與貢獻
 
 從一個小地方開始。看到字幕斷句不自然，可以寫一句虛構的例句，標示理想斷點。例如讓「25 公克」留在同一行。
@@ -163,4 +181,4 @@ engine/lereels preview coffee.reel --name b
 
 ## 專案資訊
 
-**版本**：0.4.0 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.5.0 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)

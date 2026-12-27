@@ -46,6 +46,7 @@ body:
     - Check or receipt
     - Preview or frames
     - Render
+    - Publish (omit account names, tokens and media links)
     - Other
   validations:
     required: true

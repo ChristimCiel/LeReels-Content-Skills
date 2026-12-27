@@ -1,0 +1,217 @@
+# Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
+"""Exercise the actual command dispatcher with fake account and publishing calls."""
+
+import getpass
+import io
+import re
+import runpy
+import tempfile
+import unittest
+import warnings
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from lereels_kit import cli, publish
+
+ROOT = Path(__file__).resolve().parents[2]
+TOKEN = "temporary-test-token"
+LINK = "https://media.example.org/clip.mp4?sig=example"
+VIDEO = ["Title", r"Line 1\nLine 2", "", "no", "yes"]
+
+
+class Publishing(unittest.TestCase):
+    def setUp(self):
+        def fake(target, value=None):
+            return self.enterContext(patch(target, return_value=value))
+
+        self.out = self.enterContext(redirect_stdout(io.StringIO()))
+        self.errors = self.enterContext(redirect_stderr(io.StringIO()))
+        self.input = fake("builtins.input")
+        self.hidden = fake("getpass.getpass", TOKEN)
+        self.phone = fake("socket.getaddrinfo")
+        self.phone.side_effect = AssertionError("Unexpected network")
+        self.terminal = fake("lereels_kit.publish._terminal")
+        self.meta = fake("lereels_kit.publish_meta.identity", ("123", "testprofile"))
+        self.channel = fake("lereels_kit.publish_youtube.identity", ("UCtest", "Coffee"))
+        self.upload = fake("lereels_kit.publish_youtube.publish", "video-id")
+        self.post = fake("lereels_kit.publish_meta.publish", "567")
+        self.inspect = fake("lereels_kit.publish_media.inspect", "29 s")
+        self.prepare = fake("lereels_kit.publish_media.prepare", "29 s")
+        fake("secrets.randbelow", 42)
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = folder / "my coffee.mp4"
+        self.path.write_bytes(b"offline fixture")
+
+    def tearDown(self):
+        self.phone.assert_not_called()
+        for value in (TOKEN, LINK, "?sig=example"):
+            self.assertNotIn(value, self.out.getvalue() + self.errors.getvalue())
+
+    def command(self, platform, *options, file=True):
+        return cli.main(["publish", *([str(self.path)] if file else []), "--platform", platform, *options])
+
+    def no_send(self):
+        self.post.assert_not_called()
+        self.upload.assert_not_called()
+
+    def test_setup_check_and_copy_are_offline(self):
+        for platform in publish.GUIDES:
+            self.assertEqual(self.command(platform, file=False), 0)
+            self.assertEqual(self.command(platform), 0)
+        self.assertEqual(self.command("threads", "--prepare", "new.mp4"), 0)
+        self.prepare.assert_called_once()
+        self.terminal.assert_not_called()
+        self.hidden.assert_not_called()
+        self.meta.assert_not_called()
+        self.channel.assert_not_called()
+        self.no_send()
+
+    def test_rehearse_all_choices_without_secrets_or_side_effects(self):
+        for platform, replies in [("youtube", VIDEO), ("threads", ["Draft", "yes"]), ("instagram", ["", "no", "no"])]:
+            self.input.side_effect = replies
+            self.assertEqual(self.command(platform, "--rehearse"), 0)
+        self.assertIn("Visibility: private", self.out.getvalue())
+        self.hidden.assert_not_called()
+        self.no_send()
+
+    def test_account_only_reads_one_profile(self):
+        self.assertEqual(self.command("instagram", "--check-account", file=False), 0)
+        self.assertEqual(self.command("youtube", "--check-account", file=False), 0)
+        self.assertEqual(self.command("threads", "--check-account"), 2)
+        self.assertEqual(self.command("youtube", "--live", file=False), 2)
+        self.meta.assert_called_once_with("instagram", TOKEN)
+        self.channel.assert_called_once_with(TOKEN)
+        self.inspect.assert_not_called()
+        self.no_send()
+
+    def test_no_tokens_as_options_and_no_ambiguous_live_switch(self):
+        for options in [("--token", TOKEN), ("--live", "--rehearse"), ("--live", "--prepare", "x.mp4"), ("--li",)]:
+            with self.assertRaises(SystemExit) as exc:
+                self.command("youtube", *options)
+            self.assertEqual(exc.exception.code, 2)
+        self.hidden.assert_not_called()
+        self.no_send()
+
+    def test_fail_closed_if_the_terminal_cannot_hide_entry(self):
+        with patch("sys.stdin.isatty", return_value=False), self.assertRaises(publish.Problem):
+            REAL_TERMINAL()
+
+        def fallback(*args):
+            warnings.warn("No private input", getpass.GetPassWarning)
+            return TOKEN
+
+        self.hidden.side_effect = fallback
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            self.assertEqual(self.command("instagram", "--check-account", file=False), 2)
+        self.meta.assert_not_called()
+        self.no_send()
+
+    def test_reject_common_credential_mixups(self):
+        for platform, value in (("youtube", "THAA" + "0" * 25), ("threads", "IGAA" + "0" * 25),
+                                ("instagram", "ya29." + "t" * 21), ("threads", "a" * 32),
+                                ("youtube", "1//" + "test" * 8), ("instagram", "a bad value"), ("youtube", "")):
+            self.hidden.return_value = value
+            self.assertEqual(self.command(platform, "--check-account", file=False), 2)
+        self.channel.assert_not_called()
+        self.meta.assert_not_called()
+        self.no_send()
+
+    def test_private_post_text_and_invalid_links_are_rejected(self):
+        for text in [LINK, "Bearer " + TOKEN, "a\x1b[2J", "ya29." + "x" * 18]:
+            self.input.return_value = text
+            self.assertEqual(self.command("threads", "--live"), 2)
+        self.hidden.assert_not_called()
+        self.hidden.return_value = "http://localhost/private"
+        self.input.side_effect = ["Hi", "no"]
+        self.assertEqual(self.command("threads", "--live"), 2)
+        self.meta.assert_not_called()
+        self.no_send()
+
+    def test_failed_or_wrong_account_and_rejected_approval(self):
+        self.channel.side_effect = RuntimeError(TOKEN)
+        self.input.side_effect = VIDEO
+        self.assertEqual(self.command("youtube", "--live"), 2)
+        self.channel.side_effect = None
+        for approval in [["no"], ["yes", ""], ["yes", "yes"], ["yes", "PUBLISH 000041"], [KeyboardInterrupt]]:
+            self.input.side_effect = VIDEO + approval
+            self.assertEqual(self.command("youtube", "--live"), 1)
+        self.no_send()
+
+    def test_different_links_stop_before_meta_write(self):
+        self.hidden.side_effect = [LINK, TOKEN, LINK + "b"]
+        self.input.side_effect = ["Caption", "yes"]
+        self.assertEqual(self.command("threads", "--live"), 2)
+        self.no_send()
+
+    def test_one_meta_post_per_confirmation(self):
+        for platform, settings in [("instagram", ["yes", "no"]), ("threads", ["yes"])]:
+            self.hidden.side_effect = [LINK, TOKEN, LINK]
+            self.input.side_effect = ["Nice", *settings, "yes", "PUBLISH 000042"]
+            self.assertEqual(self.command(platform, "--live"), 0)
+            self.post.assert_called_once_with(platform, TOKEN, "123", LINK, caption="Nice",
+                                              share_to_feed=platform == "instagram", made_with_ai=platform == "threads")
+            self.post.reset_mock()
+        self.upload.assert_not_called()
+
+    def test_approval_is_bound_to_the_file(self):
+        answers = iter(VIDEO + ["yes", "PUBLISH 000042"])
+
+        def replace_file(prompt):
+            if "PUBLISH" in prompt:
+                self.path.write_bytes(b"new contents")
+            return next(answers)
+
+        self.input.side_effect = replace_file
+        self.assertEqual(self.command("youtube", "--live"), 2)
+        self.no_send()
+
+    def test_upload_only_the_private_copy_then_remove_it(self):
+        self.input.side_effect = VIDEO + ["yes", "PUBLISH 000042"]
+        sent = []
+
+        def accept(token, path, **settings):
+            sent.append(path.read_bytes())
+            return "video-id"
+
+        self.upload.side_effect = accept
+        self.assertEqual(self.command("youtube", "--live"), 0)
+        self.assertEqual(sent, [self.path.read_bytes()])
+        snapshot = self.upload.call_args.args[1]
+        self.assertNotEqual(snapshot, self.path)
+        self.assertFalse(snapshot.exists())
+        self.upload.assert_called_once_with(TOKEN, snapshot, title="Title", description="Line 1\nLine 2", visibility="private",
+                                            made_for_kids=False, synthetic=True)
+        self.post.assert_not_called()
+
+    def test_unknown_result_is_never_retried_or_echoed(self):
+        self.input.side_effect = VIDEO + ["yes", "PUBLISH 000042"]
+        self.upload.side_effect = OSError(TOKEN)
+        self.assertEqual(self.command("youtube", "--live"), 2)
+        self.upload.assert_called_once()
+        self.assertFalse(self.upload.call_args.args[1].exists())
+
+    def test_bilingual_guide_examples_and_links(self):
+        commands = []
+        for path in [ROOT / "docs/publishing.md", ROOT / "docs/zh-TW/publishing.md"]:
+            text = path.read_text("utf-8")
+            for link in re.findall(r'(?:\]\(|src=")([^)"#]+)', text):
+                if not link.startswith("https://"):
+                    self.assertTrue((path.parent / link).exists(), link)
+            rows = re.findall(r"^engine/lereels publish (.*)$", text, re.M)
+            self.assertEqual(len(rows), 11)
+            for row in rows:
+                publish._arguments(row.split())
+            commands.append(rows)
+        self.assertEqual(*commands)
+
+    def test_precommit_check_flags_common_credentials_without_showing_them(self):
+        guard = runpy.run_path(str(ROOT / ".github/check_paths.py"))["PRIVATE_VALUE"]
+        for prefix in (b"IGAA", b"THAA", b"ya29.", b"authorization: Bearer ", b'"client_secret": "',
+                       b"refresh_token=", b"?X-Amz-Signature=", b"&sig="):
+            self.assertIsNotNone(guard.search(prefix + b"x" * 24))
+        self.assertIsNone(guard.search(b"See the authorization guide for the token type."))
+
+
+REAL_TERMINAL = publish._terminal

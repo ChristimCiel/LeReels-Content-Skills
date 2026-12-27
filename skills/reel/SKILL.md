@@ -101,7 +101,7 @@ Allow enough time for rendering. Use a background job for longer recordings. The
 
 ### 9. Hand it over, and remember what they like
 
-Deliver `reel.mp4`, `reel.srt`, `reel-cover.jpg` and `reel-receipt.jpg`. Say in one sentence what the signature effect of this video is, and list any fact they have not confirmed yet. They post it themselves.
+Deliver `reel.mp4`, `reel.srt`, `reel-cover.jpg` and `reel-receipt.jpg`. Say in one sentence what the signature effect of this video is, and list any fact they have not confirmed yet. Stop here. If they separately ask to share it, follow [publish](../publish/SKILL.md).
 
 Then ask whether to save this look for other edits of this recording. People come back to a face and a look they recognize, so a new one every time is not always what they want. If yes:
 

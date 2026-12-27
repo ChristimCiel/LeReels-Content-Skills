@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.4.0 · Unreleased
+## 0.5.0 · Unreleased
+
+- Prepare and rehearse a post for Instagram Reels, YouTube or Threads. Editing still ends at a local video.
+- Check one account separately. A live submission requires a private terminal and a fresh confirmation for that account.
+- Prepare a separate MP4 for Instagram or Threads without changing the original. A direct HTTPS link is required for those two APIs.
+- Follow the English or Traditional Chinese publishing guide for app-based sharing without API credentials.
+
+## 0.4.0
 
 - Check recording inputs before creating a project. Retry an interrupted setup without accepting partial speech models.
 - Protect overlapping version names and save edited plans and verified renders in stages. Copy and compare edits with `variant` and `compare`.

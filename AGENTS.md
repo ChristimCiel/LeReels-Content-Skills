@@ -14,6 +14,10 @@ LeReels Content Skills edits one spoken recording into a vertical video. Use `en
 
 Don't change the engine to get past a check, and never write `confirmed` for something the person has not confirmed.
 
+## When someone asks to publish a finished video
+
+Follow [publish](skills/publish/SKILL.md) only on request. Rendering, accepting an edit or asking for a caption never authorizes sharing. Offer the native app first. You can guide an offline check, but leave account checks and live commands to the person in a private terminal. Never collect tokens, private URLs or passwords in conversation. Do not fetch a media link or put a file online for them.
+
 ## When someone wants to change the code
 
 - `engine/lereels` starts the engine. The commands are in `engine/lereels_kit/cli.py`.

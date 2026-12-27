@@ -40,6 +40,8 @@ usage: lereels <command>
   frames DIR SCENE            ten stills of one scene, to see how something moves: DIR/frames.jpg
   render DIR [--draft] [--strict]
                                the finished video, captions file, cover and receipt, then checked again
+  publish [FILE] --platform instagram|youtube|threads
+                              show setup or check an MP4 offline. Use publish --help for other modes.
   keep DIR [--forget]         save or forget a look for this project only
   srt DIR                     only the captions file, without a video
 
@@ -519,6 +521,12 @@ def _selftest() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "publish":
+        from . import publish
+
+        return publish.main(argv[1:])
+
     from .board import ENERGY
     from .effects import _ASKS
     from .languages import ENERGIES

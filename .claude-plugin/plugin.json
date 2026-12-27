@@ -1,8 +1,8 @@
 {
   "name": "lereels",
   "displayName": "LeReels Content Skills",
-  "version": "0.4.0",
-  "description": "Edit a spoken recording into a vertical video. Review cuts, captions, a storyboard and timed effects, then render and verify the result locally. Supports English and Mandarin.",
+  "version": "0.5.0",
+  "description": "Edit a spoken recording into a vertical video. Review cuts, captions, a storyboard and timed effects, then render and verify the result locally. Supports English and Mandarin. Guide a separate, optional publishing step for Instagram Reels, YouTube or Threads.",
   "author": {
     "name": "LeReels"
   },
@@ -20,6 +20,7 @@
     "effects",
     "motion-graphics",
     "talking-head",
+    "publishing",
     "english",
     "traditional-chinese"
   ]

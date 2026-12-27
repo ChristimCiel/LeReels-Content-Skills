@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.4.0.svg" alt="Version 0.4.0"></a>
+  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.0.svg" alt="Version 0.5.0"></a>
   <a href="LICENSE.md"><img src="docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
 </p>
@@ -95,6 +95,7 @@ Choose **Quick** for a first preview with suggested settings or **Director** to 
 | [storyboard](skills/storyboard/SKILL.md) | Plan the opening, scene order, timing and ending in [board.json](skills/storyboard/references/board.md). |
 | [effects](skills/effects/SKILL.md) | Sync motion and sound to spoken words or build an effect from [layers](skills/effects/references/layers.md). |
 | [check](skills/check/SKILL.md) | Review cuts, text, framing and audio. Get a list of issues with timestamps. |
+| [publish](skills/publish/SKILL.md) | [Prepare a post](#share-your-video) for Instagram Reels, YouTube or Threads. Rehearse locally and decide whether to send it. |
 
 The engine includes 14 art directions, 37 effects and 31 sounds. Compare [four treatments of the same line](docs/images/four-looks.jpg) or watch the [voice-only edit](examples/coffee/voice-only/reel.mp4?raw=true).
 
@@ -147,6 +148,23 @@ engine/lereels preview coffee.reel --name b
 
 Use the original again by omitting `--name b`. See [editing and review](docs/review.md) for version names, saved styles and `check --json`.
 
+## Share your video
+
+**Instagram Reels · YouTube · Threads**
+
+Share through the platform app without any API setup. Or ask for three drafts, review the audience and settings for each one, then rehearse with the sample. This command needs no token and posts nothing.
+
+```sh
+engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
+```
+
+With the optional API workflow, YouTube accepts your local file. Instagram and Threads need a direct HTTPS video link that Meta can read. Enter credentials only in your own private terminal. Each post requires separate confirmation.
+
+<p align="center">
+  <a href="docs/publishing.md"><img src="docs/images/button-publish.svg" height="42" alt="Publishing guide"></a><br>
+  <a href="docs/zh-TW/publishing.md">繁體中文</a>
+</p>
+
 ## Contribute
 
 Start small. Spot an awkward caption break? Share an invented sentence and mark where the line should end. For example, keep **25 grams** on one line.
@@ -163,4 +181,4 @@ Open an issue first. Please use only the bundled example or invented material. K
 
 ## Project details
 
-**Version:** 0.4.0 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
+**Version:** 0.5.0 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)

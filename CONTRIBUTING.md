@@ -20,6 +20,10 @@ A maintainer can ask for a smaller example, invite a focused change or close the
 
 If invited, work on a branch and reference the issue in your pull request. Explain the change, how you tested it and how to undo it. Submit only material you can share under the [project license](LICENSE.md). The maintainer reviews the diff and checks, may request revisions and decides whether to merge. A new commit needs another look.
 
+## Test publishing privately
+
+Use the bundled MP4 and the offline checks in the [publishing guide](docs/publishing.md). Mock every network request in tests. Report the platform and the step that failed using invented text. Omit account names, post IDs, signed links, authorization screens and tokens.
+
 ## Check a local change
 
 Read [the editing workflow](AGENTS.md). From the repository root, run these checks after [setup](README.md#set-it-up). The test runner uses `uv` and FFmpeg.
@@ -27,7 +31,10 @@ Read [the editing workflow](AGENTS.md). From the repository root, run these chec
 ```sh
 engine/test.sh
 engine/lereels selftest
+python3 .github/check_paths.py --staged
 ```
+
+Run the last check after staging the intended files and before committing. It flags common credential patterns and unexpected paths. Inspect the entire staged diff yourself, including links. If a credential was shared, revoke it at its provider.
 
 Compare any changed pictures by eye. Keep the original reference images until the change has been reviewed. When updating a command, update the corresponding skill, English instructions and [Traditional Chinese instructions](docs/zh-TW/README.md).
 

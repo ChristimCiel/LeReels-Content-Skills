@@ -16,6 +16,12 @@ AREAS = {
     "engine": {".py", ".toml", ".sh", ".md"},
 }
 SPECIAL = {".github/CODEOWNERS", "engine/lereels", "engine/uv.lock", "engine/requirements.txt"}
+PRIVATE_VALUE = re.compile(
+    rb"(?:ya29\.|GOCSPX-|THAA|IGAA|AIza|ghp_|github_pat_)[a-zA-Z0-9._-]{20,}"
+    rb"|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
+    rb"|(?i:(?:access_token|refresh_token|client_secret|authorization)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?[a-z0-9_./+~-]{20,}"
+    rb"|[?&](?:x-amz-signature|x-goog-signature|signature|sig|token)=[^\s&\"']{20,})"
+)
 
 
 def allowed(name):
@@ -40,10 +46,18 @@ def main(base, head):
         if not allowed(name) or not git("ls-tree", head, "--", name).startswith((b"100644 ", b"100755 ")):
             raise SystemExit("Unexpected path or file type. Review changed files locally.")
         blob = f"{head}:{name}"
-        if int(git("cat-file", "-s", blob)) > 1_000_000 or b"\0" in git("cat-file", "blob", blob):
+        if int(git("cat-file", "-s", blob)) > 1_000_000:
             raise SystemExit("Review binary or large changes separately.")
-    print("Changed paths and file types checked.")
+        data = git("cat-file", "blob", blob)
+        if b"\0" in data:
+            raise SystemExit("Review binary or large changes separately.")
+        if PRIVATE_VALUE.search(data):
+            raise SystemExit("Possible credential or signed link. Review your changes privately before sharing.")
+    print("Checked changed paths, file types and common credential patterns.")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1:] == ["--staged"]:
+        main("HEAD", git("write-tree").decode().strip())
+    else:
+        main(*sys.argv[1:])
