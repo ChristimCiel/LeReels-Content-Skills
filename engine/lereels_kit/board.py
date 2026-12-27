@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import Problem, effects, paint
+from . import Problem, effects, layout, paint
 from .cut import Cue, find
 from .grounds import KINDS
 from .languages import ENERGIES, spoken_in
@@ -20,7 +20,7 @@ from .layers import Layer, World
 from .looks import Look
 from .paint import HEIGHT, WIDTH
 from .receipt import shown, written
-from .script import MOST, Review, length, short_lines
+from .script import Review, length, two_rows
 from .sounds import LEVEL, Hit
 from .text import CJK, amounts, han_names, mostly_english, names, places, simplified_left, units
 
@@ -61,7 +61,9 @@ class Scene:
     hits: list[Hit] = field(default_factory=list)
     hush: list[list[float]] = field(default_factory=list)  # stretches without captions, because the words stand elsewhere
     back: bool = False
+    fixed_back: bool = False
     decor: list[Layer] = field(default_factory=list)
+    placements: dict[int, layout.Placement] = field(default_factory=dict)
     cues: list[Cue] = field(default_factory=list)
     board: object = None
     doing: str = ""  # the effect that is being built, for messages
@@ -83,6 +85,11 @@ class Scene:
             if low > (self.caption_y or window.caption) + 4:
                 self.caption_y = low
                 self._build(world)
+        if self.board.safe_area:
+            y = self.caption_y or window.caption
+            self.caption_y = layout.caption_y(layout.viewport(self.board.meter), y)
+            if self.caption_y != y:
+                self._build(world)
 
     def _build(self, world: World) -> None:
         self.doing = ""
@@ -98,7 +105,7 @@ class Scene:
         self.layers, self.moves, self.hits, self.hush = [], [], [], []
         stage = effects.Scene(
             look=world.look, length=self.t1 - self.t0, when=self.when, zone=window.zone, face=world.face(min(0.3, self.t1 - self.t0)), full=window.full or window.cut, shown=window.show,
-            caption_y=self.caption_y or window.caption, seed=self.seed, goal=board.goal, hook=board.hook, dice=random.Random(self.seed), cut=window.cut, beside=window.beside, cuts=world.cuts, tongue=board.tongue,
+            caption_y=self.caption_y or window.caption, seed=self.seed, goal=board.goal, hook=board.hook, dice=random.Random(self.seed), cut=window.cut, beside=window.beside, cuts=world.cuts, tongue=board.tongue, safe_area=board.safe_area,
         )  # fmt: skip
         if window.cut:  # the person alone leaves the upper part free, but words there stand on the plain background
             stage.full = False
@@ -199,6 +206,11 @@ class Board:
         if not isinstance(known, list) or not all(isinstance(item, str) and item.strip() for item in known):
             raise Problem("Use a list of confirmed words at the top of the storyboard.")
         self.raw, self.cues, self.look, self.folder, self.has_picture = raw, cues, look, folder, has_picture
+        self.safe_area = raw.get("safe_area", False)  # Existing boards have already been composed by hand.
+        if not isinstance(self.safe_area, bool):
+            raise Problem("Use true or false for storyboard safe_area.")
+        if raw.get("framing", "crop") not in ("fit", "crop"):
+            raise Problem("Choose fit or crop for storyboard framing.")
         energy = str(raw.get("energy", "normal")).lower()
         self.energy = ENERGIES.get(energy, energy)
         self.tongue = spoken_in(" ".join(c.text for c in cues))
@@ -373,10 +385,15 @@ def review(board: Board, stage, said: str, known: list[str]) -> Review:
                 out.stop.append(f"{name}, {effect}: Simplified characters: {left}")
             if re.search(r"[，。、；]|(?<!\d),|,(?!\d)|(?<=[A-Za-z])\.(?=\s|$)", bare):
                 out.stop.append(f"{name}, {effect}: no commas or full stops on the screen: “{bare[:24]}”. Start a new row with \\n instead.")
-            if wish.get("use") in ("title", "slam", "rehook", "behind", "closing") and any(length(r) > MOST + 2 for r in bare.split("\n")):
-                long = max(length(r) for r in bare.split("\n"))
-                much = f"{long * 2:.0f} letters. About 16 are" if english else f"{long:.0f} characters. Eight are"
-                out.stop.append(f"{name}, {effect}: a row has {much} the most that is read in time: {' / '.join(short_lines(bare))}")
+            if wish.get("use") in ("title", "slam", "rehook", "behind", "closing") and any(length(r) > 10 for r in bare.split("\n")):
+                longest = max(bare.split("\n"), key=length)
+                suggested = two_rows(longest).splitlines()
+                hint = "Shorten the title or split it across more rows."
+                if all(length(r) <= 10 for r in suggested):
+                    hint = "Try shorter rows: " + " / ".join(suggested)
+                out.stop.append(f"{name}, {effect}: a title row is too wide. {hint}")
+    if not board.safe_area:
+        out.tips.append('Legacy layout. Check the edges or try "safe_area": true on a copy and review it again.')
     if board.raw.get("rules") == "captions":
         return out
     _frame(board, energy, need, out)
@@ -464,12 +481,20 @@ def _sight(board: Board, stage, need: list[str], out: Review) -> None:
         if what:
             need.append(f"scene {s.index + 1}: {what} cuts the speaker out of the picture, and that does not look clean in this recording. Use the shot full, close, card, top or corner, and nothing behind the speaker.")
     for s in board.scenes:
+        if s.shot == "bottom" and s.captions and not s.raw.get("caption_y"):
+            out.tips.append(f"scene {s.index + 1}: check mouth and caption placement in frames. Set caption_y in free space if needed.")
+        if s.t1 - s.t0 < 0.9 and any(e.get("use") in ("typed", "rehook") for e in s.raw.get("effects", [])):
+            out.tips.append(f"scene {s.index + 1}: short animation. Check the last frame for incomplete text or use static lettering.")
         if s.shot in ("top", "bottom", "corner", "side", "none"):
             empty = _bare(s, stage)
             if empty > 1.2:
                 where, instead = ("the screen shows nothing but its background", "") if s.shot == "none" else ("the space beside the speaker stays empty", ", or use the shot full, close or cutout")
                 need.append(f"scene {s.index + 1}: {where} for {empty:.1f} s. Let something arrive at the start of the scene{instead}.")
-        text_layers = [x for x in s.layers if x.z != "back" and x.kind in ("text", "group", "panel", "image", "icon")]
+        text_layers = [x for x in s.layers if x.z != "back" and x.kind in ("text", "group", "panel", "image", "icon", "voice")]
+        if board.safe_area:
+            for index, wish in enumerate(s.raw.get("effects", [])):
+                if wish.get("made") and index not in s.placements and any(x.owner == index and layout.protected(x) for x in s.layers):
+                    need.append(f"scene {s.index + 1}: no visible artwork found for {wish['made']}. Check position, timing and opacity.")
         if not text_layers:
             continue
         life, wishes = s.t1 - s.t0, s.raw.get("effects", [])
@@ -477,16 +502,20 @@ def _sight(board: Board, stage, need: list[str], out: Review) -> None:
         name, faces, caption = f"scene {s.index + 1}", 0, 0
         outside: list[str] = []
         above: dict[tuple[int, int], int] = {}
+
+        def group(layer):
+            return -1 if layer.z == "over" and not board.safe_area else layer.owner
+
         for t in times:
             env, each = stage._env(s, t), {}
-            for owner in dict.fromkeys(-1 if x.z == "over" else x.owner for x in text_layers if x.alive(t)):  # -1: what covers everything else
+            for owner in dict.fromkeys(group(x) for x in text_layers if x.alive(t)):
                 sheet = paint.Sheet(w + 80, h, 1.0)
                 sheet.canvas.translate(40, 0)
                 sheet.canvas.scale(k, k)
                 for layer in text_layers:
-                    if layer.alive(t) and owner == (-1 if layer.z == "over" else layer.owner):
+                    if layer.alive(t) and owner == group(layer):
                         sheet.canvas.save()
-                        layer.draw(sheet.canvas, t, env)
+                        layout.draw(sheet.canvas, s, layer, t, env)
                         sheet.canvas.restore()
                 each[owner] = sheet.pixels[..., 3].copy()
             alpha = np.maximum.reduce(list(each.values())) if each else np.zeros((h, w + 80), np.uint8)
@@ -497,11 +526,11 @@ def _sight(board: Board, stage, need: list[str], out: Review) -> None:
                 if small and int((one & two).sum()) / small > (0.45 if loose else 0.18):
                     above[a, b] = above.get((a, b), 0) + 1
             for x in text_layers:
-                if x.kind == "text" and x.alive(t) and not x.loops and x.turn == 0.0 and type(x.x) is float and t - x.start > 0.6 and x.count == 1 and not x.clip:
+                if not board.safe_area and x.kind == "text" and x.alive(t) and not x.loops and x.turn == 0.0 and type(x.x) is float and t - x.start > 0.6 and x.count == 1 and not x.clip:
                     left, right = x.x + x.anchor[0] + x.words.wide * -0.5 * _k(x), x.x + x.anchor[0] + x.words.wide * 0.5 * _k(x)
                     if left < -6 or right > WIDTH + 6:
                         outside.append(str(x.spec["text"])[:12].replace("\n", " "))
-            if s.window.show and s.window.full:
+            if s.window.show and (s.window.full or board.safe_area and stage.take.get("faces") and any(stage.take["faces"])):
                 fx, fy, tall = stage.face(s, t)
                 box = alpha[max(0, int((fy - tall * 0.40) * k)) : int((fy + tall * 0.42) * k), max(0, int((fx - tall * 0.30) * k)) + 40 : int((fx + tall * 0.30) * k) + 40]
                 faces += box.size > 0 and float((box > 150).mean()) > 0.34

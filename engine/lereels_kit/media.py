@@ -26,6 +26,18 @@ def home() -> Path:
     return Path(os.environ.get("LEREELS_HOME") or Path.home() / ".lereels")
 
 
+class FFmpegProblem(Problem):
+    """Setup also installs speech models, so never suggest an implicit language."""
+
+    def guidance(self, language: str | None = None) -> str:
+        choices = (language,) if language in ("en", "zh") else ("en", "zh")
+        commands = " or ".join(f"`engine/lereels setup --lang {code} --ffmpeg`" for code in choices)
+        return f"{super().__str__()} For a private copy (25 to 70 MB), run {commands}."
+
+    def __str__(self) -> str:
+        return self.guidance()
+
+
 @lru_cache(maxsize=1)
 def ffmpeg() -> str:
     """The FFmpeg to use: an explicit one, the private copy if the person asked for it, or the one on this computer."""
@@ -40,10 +52,7 @@ def ffmpeg() -> str:
             pass
     found = shutil.which("ffmpeg")
     if not found:
-        raise Problem(
-            "FFmpeg is not installed. Either install it (macOS: `brew install ffmpeg`, Ubuntu: `apt install ffmpeg`) "
-            "or run `lereels setup --ffmpeg` to download a private copy (25 to 70 MB)."
-        )
+        raise FFmpegProblem("FFmpeg is not installed. Install it with `brew install ffmpeg` on macOS or `sudo apt install ffmpeg` on Ubuntu.")
     return found
 
 

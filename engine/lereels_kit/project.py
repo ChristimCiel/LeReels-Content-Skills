@@ -246,6 +246,14 @@ def cut_script(project: Project, take: dict, file: Path, pace: str, tail: float)
     return lines, found, build(lines, take, project.level(), pace, found, tail)
 
 
+def timing(raw):
+    """Use one timing policy for rendering, review and subtitle export, including existing boards."""
+    energy = ENERGIES.get(str(raw.get("energy")), raw.get("energy"))
+    pace = raw.get("pace", "tight" if energy == "high" else "normal")
+    tail = raw.get("tail", 1.2 if raw.get("scenes") and raw.get("rules") != "captions" else 0.0)
+    return pace, float(tail)
+
+
 def open_stage(job, raw_board: dict | None = None, raw_look: dict | None = None) -> Opened:
     """Script + look + storyboard -> everything the renderer needs, with all complaints collected."""
     project = Project.open(job.folder, job.name)
@@ -257,8 +265,8 @@ def open_stage(job, raw_board: dict | None = None, raw_look: dict | None = None)
         if job.look and not file.is_file():
             raise Problem(f"There is no look at {file}. Check --look or use the project's own look.")
         raw_look = json.loads(file.read_text("utf-8")) if file.is_file() else draw_look(project.seed(), None, project.hues(take), recent())
-    pace = job.pace or raw.get("pace", "tight" if ENERGIES.get(str(raw.get("energy")), raw.get("energy")) == "high" else "normal")
-    lines, found, plan = cut_script(project, take, Path(job.script) if job.script else project.script, pace, float(raw.get("tail", 1.2 if raw.get("scenes") and raw.get("rules") != "captions" else 0.0)))
+    pace, tail = timing(raw)
+    lines, found, plan = cut_script(project, take, Path(job.script) if job.script else project.script, job.pace or pace, tail)
     if not plan.cues:
         raise Problem("No caption matches the recording: " + "; ".join(found.stop[:3]))
     raw_look = {**raw_look, "words": _key_words(plan)}
@@ -274,14 +282,15 @@ def open_stage(job, raw_board: dict | None = None, raw_look: dict | None = None)
 def judge(opened: Opened) -> Review:
     """Script and storyboard together: what must be fixed, what must be asked, and advice."""
     heard = joined([w["t"] for w in opened.take["words"]]) + " " + " ".join(n["alt"] for n in opened.take["notes"])
-    more = review(opened.board, opened.stage, heard + " " + spoken_words(opened.plan.cues), [*opened.take.get("terms", []), *opened.board.raw.get("confirmed", [])])
+    # A glossary helps with spelling. It is not approval for new screen text.
+    more = review(opened.board, opened.stage, heard + " " + spoken_words(opened.plan.cues), opened.board.raw.get("confirmed", []))
     both = Review(opened.review.stop + more.stop, opened.review.ask + more.ask, opened.review.tips + more.tips)
     return both
 
 
 def account(opened: Opened) -> tuple[list[Item], list[str]]:
     """The receipt: every text on the screen with its place in the recording, and the captions that correct what was heard."""
-    known = [*opened.take.get("terms", []), *opened.board.raw.get("confirmed", [])]
+    known = opened.board.raw.get("confirmed", [])
     return trace(opened.board, Recording(opened.take, opened.lines, opened.board.tongue), known), corrected(opened.lines, opened.take)
 
 

@@ -59,7 +59,7 @@ The screen is 1080 wide and 1920 high, and 0, 0 is the upper left corner. `x` an
 
 `face_x`, `face_y` and `face_h` are the center and the height of the face, and you can use them in formulas: `"y": "face_y - face_h"` is just above the head.
 
-Safe area: keep 60 free on the left and right and 150 at the top. The lowest 380 are covered by the buttons of the apps.
+**Safe area.** On the 1080 × 1920 canvas, keep essential text and graphics inside x = 60–1020 and y = 150–1540. Allow space for the full width of a label, including its outline and any overshoot. Align related labels to a common edge or center. Check entrances, holds and exits with `lereels frames FOLDER 1` for scene 1. Instagram Reels, YouTube Shorts and TikTok controls vary by device and view. Preview on the target phone before sharing.
 
 ## When
 

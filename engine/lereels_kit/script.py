@@ -17,13 +17,12 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from . import Problem
-from .languages import ENGLISH, Language, spoken_in
-from .text import _converter, align, is_han, joined, likeness, mostly_english, negations, numbers, simplified_left, tidy, units
+from .languages import CHINESE, ENGLISH, Language, spoken_in
+from .text import _converter, align, amounts, caption_stop, is_han, joined, likeness, mostly_english, negations, numbers, ordinary, places, simplified_left, tidy, units
 
-MOST = 8.0  # Chinese characters in one caption, or twice as many letters
-_STRONG, _SOFT = "。？！?!…", "，、；：,;:"
-# Where a caption changes: every comma and full stop, but not the point of 3.5 or the comma of 1,000.
-_STOPS = re.compile(r"(?<!\d)[,.](?!\d)|(?<=\d)[,.](?!\d)|(?<!\d)[,.](?=\d)|[，。、；;…]+|(?<!\d)[：:](?!\d)")
+MOST = 7  # one Han character, English word or figure per slot
+ENGLISH_TARGET = 6
+_ENGLISH_ROOM = 16.0  # visual width in Han equivalents, separate from the word limit
 FILLERS = {"um", "uh", "er", "erm", "uhm", "hmm", "mm", "嗯", "呃", "額", "啊", "欸", "誒", "哦", "喔", "唉"}
 # A word in Latin letters or a figure, with everything that belongs to it.
 _LATIN = re.compile(r"[$€£#@]?[A-Za-z0-9À-ɏ]+(?:[.'’&+\-/:,%][A-Za-z0-9À-ɏ]+)*[%+#°]*[?!]*")
@@ -89,7 +88,7 @@ def word_spans(text: str) -> tuple[tuple[int, int], ...]:
             at = m.end()
     whole: list[tuple[int, int]] = []
     for a, b in spans:  # a figure keeps its unit, also behind a space: 92 degrees, 92 度, 2017 年, 四年
-        unit = b - a == 1 and is_han(text[a]) or text[a:b].lower() in ENGLISH.units
+        unit = b - a == 1 and is_han(text[a]) or text[a:b] in CHINESE.units or text[a:b].lower() in ENGLISH.units
         if whole and unit and not text[whole[-1][1] : a].strip() and _FIGURE.fullmatch(text[whole[-1][0] : whole[-1][1]]):
             whole[-1] = (whole[-1][0], b)
         else:
@@ -116,32 +115,46 @@ def _hangs(before: list[str], after: list[str], tongue: Language) -> float:
     return cost
 
 
+def _density(text: str) -> float:
+    """One shared seven-slot budget for mixed speech. Long English words can need an earlier break."""
+    parts = units(text.replace("*", ""))
+    width = length(text.rstrip("?!？！"))
+    if any(is_han(p) for p in parts):
+        return max(len(parts), width)
+    return max(len(parts), width * MOST / _ENGLISH_ROOM)
+
+
+def fits_caption(text: str) -> bool:
+    """Never split one indivisible name or figure into fragments to meet the width target."""
+    return _density(text) <= MOST or len(units(text.replace("*", ""))) == 1
+
+
 def _split_long(text: str) -> list[str]:
-    """A caption that is too long as several short ones, broken between words where it reads best."""
-    if length(text) <= MOST:
+    """Break between whole words. Keep emphasis and prefer a balanced pair to a one-word tail."""
+    if fits_caption(text):
         return [text]
     bare, tongue = text.replace("*", ""), spoken_in(text)
     stops = [0]
     for a, b in word_spans(bare):
-        if is_han(bare[a]) and b - a > MOST:  # a single word that is too long for a line
-            stops += range(a + int(MOST), b, int(MOST))
+        if is_han(bare[a]) and b - a > MOST:
+            stops.extend(range(a + MOST, b, MOST))
         stops.append(b)
     if stops[-1] != len(bare):
         stops.append(len(bare))
     best: dict[int, tuple[float, int]] = {0: (0.0, 0)}
-    wanted = length(bare) / max(1, round(length(bare) / 6.5 + 0.49))
     for k, end in enumerate(stops[1:], 1):
-        options = []
-        for start in stops[:k]:
+        for j in range(k - 1, -1, -1):
+            start = stops[j]
             part = bare[start:end].strip()
-            long = length(part)
-            if start in best and part and (long <= MOST or k == stops.index(start) + 1):
-                cost = ((long - wanted) / 2.2) ** 2 + (6 if long < 2 else 0) + (40 * (long - MOST) if long > MOST else 0)
-                if end < len(bare):
-                    cost += _hangs(units(part), units(bare[end:]), tongue)
-                options.append((best[start][0] + cost, start))
-        if options:
-            best[end] = min(options)
+            if not part or start not in best:
+                continue
+            size = _density(part)
+            if size > MOST and j < k - 1:
+                break
+            cost = ((size - ENGLISH_TARGET) / 2.2) ** 2 + (6 if size < 2 else 0)
+            if end < len(bare):
+                cost += _hangs(units(part), units(bare[end:]), tongue)
+            best[end] = min(best.get(end, (float("inf"), 0)), (best[start][0] + cost, start))
     cuts, at = [], len(bare)
     while at:
         cuts.append((best[at][1], at))
@@ -174,15 +187,18 @@ def _with_stars(bare: str, marked: list[bool]) -> str:
 
 
 def short_lines(text: str) -> list[str]:
-    """Any text as captions: a new one at every comma and full stop, and never one that is too long to read."""
+    """Punctuation always ends the cue. A question or exclamation stays attached to its words."""
     bare, marked = text.replace("*", ""), _flags(text)
     found, at = [], 0
-    for m in [*_STOPS.finditer(bare), None]:
-        end = m.start() if m else len(bare)
+    for end in range(len(bare) + 1):
+        if end < len(bare) and not caption_stop(bare, end):
+            continue
         clause = _with_stars(bare[at:end], marked[at:end])
-        if clause.replace("*", "").strip():
+        if clause:
             found += _split_long(re.sub(r"\s+", " ", clause))
-        at = m.end() if m else end
+        if end < len(bare) and bare[end] in "?!？！" and found:
+            found[-1] += bare[end]
+        at = end + 1
     return found
 
 
@@ -208,6 +224,17 @@ def _word_ends(words: list[dict], terms: list[str]) -> set[int]:
             run = []
         if word["s"] and not is_han(word["s"][0]):
             ends.add(i + 1)
+    # A pause or punctuation can still force a boundary, but avoid placing a
+    # measure like 15 克 or 42 公分 on opposite sides of an ordinary wrap.
+    for i, word in enumerate(words[:-1], 1):
+        if not _FIGURE.fullmatch(word["t"]) or word["p"]:
+            continue
+        if words[i]["t"].lower() in ENGLISH.units:
+            ends.discard(i)
+        else:
+            after = "".join(w["t"] for w in words[i : i + 4])
+            measure = next((u for u in CHINESE.units if after.startswith(u)), "")
+            ends.difference_update(range(i, i + len(measure)))
     return ends
 
 
@@ -218,14 +245,15 @@ def _draft_lines(words: list[dict], ends: set[int], tongue: Language) -> list[tu
     text = lambda a, b: _caption(words[a:b])  # noqa: E731
 
     def must(i: int) -> bool:
-        """Does a caption have to end after word i? A comma nobody paused at, after one or two characters, may be ignored."""
-        if words[i]["p"]:
-            start = i
-            while start and not words[start - 1]["p"] and pause[start] < 0.35:
-                start -= 1
-            return not (length(text(start, i + 1)) <= 2 and pause[i + 1] < 0.16 and words[i]["p"] in _SOFT)
-        return pause[i + 1] > 0.55
+        return bool(words[i]["p"]) or pause[i + 1] > 0.55
 
+    # Even a custom term must wrap when the term itself exceeds the hard limit.
+    edge = 0
+    for stop in sorted(ends | {n}):
+        while stop - edge > MOST:
+            edge += MOST
+            ends.add(edge)
+        edge = stop
     stops = sorted({e for e in ends if 0 < e <= n} | {n} | {i + 1 for i in range(n) if must(i)})
     best: dict[int, tuple[float, int]] = {0: (0.0, 0)}
     places = [0, *stops]
@@ -234,10 +262,10 @@ def _draft_lines(words: list[dict], ends: set[int], tongue: Language) -> list[tu
         for start in reversed(places[:k]):
             if start not in best or (any(must(i) for i in range(start, end - 1)) and choice):
                 break
-            long = length(text(start, end))
+            long = _density(text(start, end))
             if long > MOST and choice:
                 break
-            cost = ((long - 6.5) / (2.6 if long < 6.5 else 1.8)) ** 2 + (30 * (long - MOST) if long > MOST else 0) + 0.8
+            cost = ((long - ENGLISH_TARGET) / (2.6 if long < ENGLISH_TARGET else 1.8)) ** 2 + (30 * (long - MOST) if long > MOST else 0) + 0.8
             mark = words[end - 1]["p"]
             cost -= 1.6 if pause[end] > 0.30 else 0.8 if pause[end] > 0.16 else 0.0
             for i in range(start, end - 1):
@@ -288,6 +316,9 @@ def draft(words: list[dict], notes: list[dict], terms: list[str]) -> tuple[list[
         remarks: list[str] = []
         doubts: dict[str, list[str]] = {}
         for note in notes:
+            if note.get("uncertain") and note["from"] < line["to"] and note["to"] > line["from"]:
+                remarks.append("? 只有一次辨識聽到這段，請重聽" if tongue.code == "zh" else "? Only one recognizer heard this passage. Listen again.")
+                continue
             if line["from"] <= note["from"] < line["to"]:
                 said = joined([w["t"] for w in words[note["from"] : note["to"]]])
                 if not note["alt"]:
@@ -313,7 +344,7 @@ def draft(words: list[dict], notes: list[dict], terms: list[str]) -> tuple[list[
 def _caption(words: list[dict]) -> str:
     """Heard words as a caption. Only what is not Chinese needs a space in between."""
     apart = lambda before, now: not is_han(before["t"][-1]) and not is_han(now["t"][0])  # noqa: E731
-    return tidy("".join((" " if i and apart(words[i - 1], w) else "") + w["t"] + w["p"] for i, w in enumerate(words)))
+    return tidy("".join((" " if i and apart(words[i - 1], w) else "") + w["t"] + "".join(c for c in w["p"] if c in "?!？！") for i, w in enumerate(words)))
 
 
 # ---------------------------------------------------------------- reading it back
@@ -484,11 +515,56 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
     if group.heard:
         for line in group.lines:
             line.span = (group.heard[0], group.heard[-1] + 1)
-    if any(_confirmed(line) for line in group.lines):
+
+    # A note belongs to one written row, including its automatic wraps. Keep the
+    # shared alignment, but check each stretch on either side of a confirmed row.
+    confirmed = {line.row for line in group.lines if _confirmed(line)}
+    if not confirmed:
+        _check(group, group.pairs, words, notes, terms, review)
         return
-    name, audible = group.name, []
+    start = 0
+    for at, (_, j) in enumerate(group.pairs):
+        if j is None:  # an omitted word at a boundary still needs checking
+            continue
+        k, _ = group.fresh[j]
+        if group.lines[k].row in confirmed:
+            if start < at:
+                _check(group, group.pairs[start:at], words, notes, terms, review)
+            start = at + 1
+    if start < len(group.pairs):
+        _check(group, group.pairs[start:], words, notes, terms, review)
+
+
+def repeated_spelling(word, other, protected):
+    """One exact duplicated run inside an unknown lowercase word, when there is a unique ordinary spelling."""
+    if not all(re.fullmatch("[a-z]{3,48}", w) and w not in protected and not (amounts(w) or places(w) or negations(w))
+               for w in (word, other)):
+        return False
+    if ordinary(word) or not ordinary(other):
+        return False
+    candidates = set()
+    for match in re.finditer(r"(?=([a-z]{2,})\1)", word):
+        shorter = word[:match.start()] + word[match.start() + len(match[1]):]
+        if ordinary(shorter):
+            candidates.add(shorter)
+    return candidates == {other}
+
+
+def _check(
+    group: _Group, pairs: list[tuple[int | None, int | None]], words: list[dict], notes: list[dict], terms: set[str], review: Review
+) -> None:
+    """Compare unconfirmed caption units with just their part of the recording."""
+    fresh = [group.fresh[j] for _, j in pairs if j is not None]
+    if not fresh:  # only omissions inside a confirmed stretch
+        return
+    name = group.name
+    if len(fresh) < len(group.fresh):
+        first, last = group.lines[fresh[0][0]].row, group.lines[fresh[-1][0]].row
+        name += f" (script line {first})" if first == last else f" (script lines {first}-{last})"
+    heard = [i for i, _ in pairs if i is not None]
+    audible: list[int] = []
     hidden: list[int] = []
-    for i, j in [*group.pairs, (None, -1)]:
+    for i, j in [*pairs, (None, None)]:
         if i is not None and j is None:
             hidden.append(i)
             continue
@@ -497,9 +573,9 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
         hidden = []
         if i is not None:
             audible.append(i)
-    whole, before = joined([words[i]["t"] for i in group.heard]), joined([words[i]["t"] for i in sorted(audible)])
-    after = joined([u for _, u in group.fresh])
-    others = [n for n in notes if n["from"] in group.heard]
+    whole, before = joined([words[i]["t"] for i in heard]), joined([words[i]["t"] for i in sorted(audible)])
+    after = joined([u for _, u in fresh])
+    others = [n for n in notes if n["from"] in heard]
     # A number may be written another way or dropped with a cut, but it may not turn into another number.
     new_numbers = [n for n in numbers(after) if n not in numbers(whole)]
     if new_numbers:
@@ -517,15 +593,15 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
         review.stop.append(
             f"{name}: a word such as {'not or never' if english else '不 or 沒'} was added or removed, which turns the meaning around. If that is right, write `confirmed` in the note column."
         )
-    changed = [(words[i]["t"], group.fresh[j][1]) for i, j in group.pairs if i is not None and j is not None]
+    changed = [(words[i]["t"], group.fresh[j][1]) for i, j in pairs if i is not None and j is not None]
     changed = [(a, b) for a, b in changed if a.lower() != b.lower()]
-    added = [group.fresh[j][1] for i, j in group.pairs if i is None]
+    added = [group.fresh[j][1] for i, j in pairs if i is None]
     counts = (lambda u: not re.search(r"\d", u)) if english else (lambda u: is_han(u[0]))  # noqa: E731
     backed = " ".join(o["alt"] for o in others).lower()
     backed_by = set(units(backed)) if english else backed
     strange = [f"{a}→{b}" for a, b in changed if counts(a) and counts(b) and likeness(a, b) < (0.5 if english else 0.3) and b.lower() not in backed_by]
     plain_added = [u for u in added if counts(u) and u.lower() not in backed_by]
-    unheard, spoken = len(strange) + len(plain_added), max(1, sum(bool(counts(u)) for _, u in group.fresh))
+    unheard, spoken = len(strange) + len(plain_added), max(1, sum(bool(counts(u)) for _, u in fresh))
     if len(plain_added) >= (3 if english else 4):
         review.stop.append(f"{name}: “{joined(plain_added)}” was not said")
     elif unheard >= (2 if english else 3) and unheard >= 0.4 * spoken:
@@ -535,6 +611,16 @@ def _judge(group: _Group, words: list[dict], notes: list[dict], terms: set[str],
         )
     new_names = [b for a, b in changed if likeness(a, b) < (0.8 if english else 0.45)] + added
     new_names = [u for u in new_names if not is_han(u[0]) and u.lower() not in terms and not re.search(r"\d", u) and (not english or u[0].isupper())]
+    # A corrected sentence opener can be capitalized without being a name.
+    # Keep the correction in the receipt. Only skip the duplicate spelling
+    # question when a common word is backed by the other reading or a repeat.
+    if english and len(fresh) > 1 and heard and new_names:
+        initial = fresh[0][1]
+        lower = initial.lower()
+        if initial in new_names and initial.istitle() and ordinary(initial) and (
+            (lower in ENGLISH.dull and lower in backed_by) or repeated_spelling(words[heard[0]]["t"], lower, terms)
+        ):
+            new_names.remove(initial)
     if new_names:
         review.ask.append(f"{name}: check the spelling of {', '.join(dict.fromkeys(new_names))}")
 

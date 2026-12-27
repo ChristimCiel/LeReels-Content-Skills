@@ -16,20 +16,23 @@ from shlex import quote
 from . import Problem, __version__
 
 STEPS = """\
-usage: lereels <command>
+usage: engine/lereels <command>
 
-  doctor                      is everything installed?
+  doctor [--lang en|zh]       check tools and the recording's language before editing
   setup [--lang en|zh] [--ffmpeg]
                               download the speech models for English (267 MB) or Mandarin (241 MB), and FFmpeg if asked
 
   listen FILE [--out DIR] [--terms A,B] [--lang en|zh] [--photo FACE.jpg]
                               read a video or a sound recording once and write DIR/script.txt
+  proofread DIR [--json] [--relisten 001,003 | --save-as NEW | --anchors 001,003]
+                              inspect the whole take, hear a passage again or make a separate working script
   looks DIR [--feel bold|clean|story|tech] [--hook "FIRST ROW|SECOND ROW"] [--count 4] [--again N]
                               draw new looks on the person's own picture: DIR/looks.jpg
   plan DIR --energy high|normal|calm --goal comment|save|follow|share|link|remember [--look A|mine] [--hook "…|…"]
                               the first complete storyboard: DIR/board.json
   plan DIR --captions [--pace original|calm|normal|tight] [--look A]
                               only captions on the full picture, no effects
+  plan DIR --framing fit|crop  landscape defaults to fit. Choose crop for a closer view.
   check DIR [--json]          check the edit, or return a structured review and revision
   variant DIR --name NEW [--from SOURCE]
                               copy a storyboard, script and look to a new name
@@ -40,6 +43,8 @@ usage: lereels <command>
   frames DIR SCENE            ten stills of one scene, to see how something moves: DIR/frames.jpg
   render DIR [--draft] [--strict]
                                the finished video, captions file, cover and receipt, then checked again
+  publish [FILE] --platform instagram|youtube|threads
+                              show setup or check an MP4 offline. Use publish --help for other modes.
   keep DIR [--forget]         save or forget a look for this project only
   srt DIR                     only the captions file, without a video
 
@@ -64,7 +69,7 @@ def _open(args, scale: float = 1.0):
 
 def _next(args, step: str) -> str:
     """The command for the next step, for the same video."""
-    command = f"lereels {step} {quote(str(args.folder))}"
+    command = f"engine/lereels {step} {quote(str(args.folder))}"
     if args.video:
         command += f" --name {quote(args.video)}"
     if step == "compare" and getattr(args, "source", None):
@@ -80,31 +85,43 @@ def _tell(review, plan) -> None:
             print(f"{title}: {note}")
     if not review.stop:
         whole = plan.seconds - plan.tail / FPS + plan.removed
-        print(f"OK: {plan.seconds:.1f} s of video from {whole:.1f} s of recording, {len(plan.cues)} captions, all short enough to read")
+        print(f"OK: {plan.seconds:.1f} s of video from {whole:.1f} s of recording, {len(plan.cues)} captions. Verify readability in playback.")
 
 
-def _doctor() -> int:
+def _doctor(language: str | None = None) -> int:
     from . import listen, media
 
+    missing = {code: listen.missing_models(code) for code in listen.PAIRS}
+    ready = [code for code, models in missing.items() if not models]
+    target = language or (ready[0] if len(ready) == 1 else None)
     fine = True
     print(f"LeReels Content Skills {__version__}, Python {sys.version.split()[0]}, {os.cpu_count()} cores")
     try:
         print(f"ok       FFmpeg: {media.ffmpeg()}")
         if "libx264" not in media.run("-encoders").stdout.decode("utf-8", "replace"):
-            fine = False
-            print("MISSING  this FFmpeg cannot write H.264 (libx264). Run `lereels setup --ffmpeg` for a copy that can.")
+            raise media.FFmpegProblem("This FFmpeg cannot write H.264 (libx264).")
     except Problem as problem:
         fine = False
-        print(f"MISSING  {problem}")
-    ready = [code for code in listen.PAIRS if not listen.missing_models(code)]
-    for code in listen.PAIRS:
-        size, name = listen.megabytes(listen.missing_models(code)), listen.SPOKEN[code]
+        failure = problem if isinstance(problem, media.FFmpegProblem) else media.FFmpegProblem(str(problem))
+        print(f"MISSING  {failure.guidance(target)}")
+    models_ready = language in ready if language else bool(ready)
+    if not models_ready:
+        try:
+            listen.require_curl()
+        except Problem as problem:
+            print(f"MISSING  {problem}")
+    for code, models in missing.items():
+        size, name = listen.megabytes(models), listen.SPOKEN[code]
         if not size:
             print(f"ok       speech models for {name}")
         else:
-            print(f"{'-      ' if ready else 'MISSING'}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx): `lereels setup --lang {code}`")
-    fine = fine and bool(ready)
-    print("READY" if fine else "Ask the person before installing anything, and tell them the size.")
+            required = language == code if language else not ready
+            label = "MISSING" if required else "optional"
+            command = f": `engine/lereels setup --lang {code}`" if fine and (required or not language) else ""
+            print(f"{label}  speech models for {name} ({size} MB, from github.com/k2-fsa/sherpa-onnx){command}")
+    fine = fine and models_ready
+    available = ", ".join(listen.SPOKEN[code] for code in ready)
+    print(f"READY for {available}" if fine else "Ask the person before installing anything, and tell them the size.")
     return 0 if fine else 1
 
 
@@ -112,12 +129,12 @@ def _setup(language: str, ffmpeg: bool) -> int:
     from . import listen, media
     from .project import own_mark
 
+    listen.download_models(language)
     if ffmpeg:
         mark = media.home() / "own-ffmpeg"
         mark.parent.mkdir(parents=True, exist_ok=True)
         mark.touch()
         print("A private FFmpeg will be used from the next command on.")
-    listen.download_models(language)
     own_mark()
     print(f"The speech models for {listen.SPOKEN[language]} are ready.")
     return 0
@@ -125,14 +142,32 @@ def _setup(language: str, ffmpeg: bool) -> int:
 
 def _listen(args) -> int:
     from .listen import check_language
+    from .media import FFmpegProblem
     from .project import start
 
     if args.lang != "auto":
         check_language(args.lang)
     terms = [t.strip() for t in re.split(r"[,，、]", args.terms or "") if t.strip()]
-    project = start(args.file, args.out, terms, args.lang, args.photo)
-    print(f"NEXT: review {project.script} against the recording. Deleting a line cuts it. Then `lereels looks {quote(str(project.folder))}`")
+    try:
+        project = start(args.file, args.out, terms, args.lang, args.photo)
+    except FFmpegProblem as problem:
+        raise Problem(problem.guidance(args.lang)) from None
+    print(f"NEXT: use `engine/lereels proofread {quote(str(project.folder))} --json` to read the whole take. Check even lines without a ? mark. Deleting a line cuts it.")
     return 0
+
+
+def _proofread(args) -> int:
+    from .proofread import inspect, summary
+
+    try:
+        result = inspect(args.folder, args.video, args.relisten, args.save_as, args.expect, args.anchors)
+    except (Problem, OSError, ValueError, KeyError, TypeError, IndexError, EOFError, AttributeError) as error:
+        if not args.json:
+            raise
+        print(json.dumps({"schema": 1, "status": "error", "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False) if args.json else summary(result))
+    return 1 if result["status"] == "missing" else 0
 
 
 def _variant(args) -> int:
@@ -179,7 +214,11 @@ def _looks(args) -> int:
     _, _, plan = cut_script(project, take, Path(args.script) if args.script else project.script, "normal", 0.0)
     ids, stages = {x["id"]: x for x in take["lines"]}, []
     for raw in offers:
-        draft = first_board(plan.cues, take["words"], ids, Look(raw), "high", "comment", project.reel() is not None, 0.0, take.get("cut", True), args.hook)
+        fit = _fit(take, None)
+        draft = first_board(plan.cues, take["words"], ids, Look(raw), "high", "comment", project.reel() is not None, 0.0, not fit and take.get("cut", True), args.hook)
+        draft["safe_area"] = True
+        if fit:
+            draft["framing"] = "fit"
         stages.append(open_stage(Job(args.folder, args.script, None, None, "normal", 0.3, args.video), raw_board=draft, raw_look=raw).stage)
     out = _output(project, args, project.file("looks.jpg"))
     with project.render_target(out, offers=offers) as staged:
@@ -187,8 +226,15 @@ def _looks(args) -> int:
     for letter, raw in zip(_LETTERS, offers):
         label, about = of(take["language"]).looks[raw["direction"]]
         print(f"{letter} {label} ({raw['direction']}, {DIRECTIONS[raw['direction']]['feel']}): {about}" + (". The look this person kept" if raw is own else ""))
-    print(f"NEXT: show {out} and let the person choose a letter, more looks (--again {args.again + 1}), or say what should be different. Then {_next(args, 'plan')[:-1]} --look A --energy ... --goal ...`")
+    print(f"NEXT: show {out} and let the person choose a letter, more looks (--again {args.again + 1}), or say what should be different. Then {_next(args, 'plan')[:-1]} --look A --energy normal --goal comment`")
     return 0
+
+
+def _fit(take, framing: str | None) -> bool:
+    width, height = take["size"]
+    if framing == "fit" and not width:
+        raise Problem("Choose a recording with a picture to use --framing fit.")
+    return width > height if framing is None else framing == "fit"
 
 
 def _plan(args) -> int:
@@ -196,7 +242,7 @@ def _plan(args) -> int:
     from .languages import FEELS
     from .looks import DIRECTIONS, Look
     from .media import FPS
-    from .plan import first_board, openings, sentence_ends
+    from .plan import openings, quick_board, sentence_ends
     from .project import Project, cut_script, kept, remember
 
     project = Project.open(args.folder, args.video)
@@ -207,7 +253,7 @@ def _plan(args) -> int:
     if args.look == "mine":
         raw = kept(project)
         if not raw:
-            raise Problem("No look was kept yet. `lereels keep DIR` remembers the look of a video.")
+            raise Problem("No look was kept yet. `engine/lereels keep DIR` remembers the look of a video.")
     elif args.look and len(args.look) == 1 and args.look.upper() in _LETTERS and sheet:
         try:
             offers = json.loads(sheet.read_text("utf-8"))
@@ -236,22 +282,28 @@ def _plan(args) -> int:
     _, review, plan = cut_script(project, take, Path(args.script) if args.script else project.script, pace, 1.2)
     if not plan.cues:
         raise Problem("No caption matches the recording: " + "; ".join(review.stop[:3]))
+    fit = _fit(take, args.framing)
     if args.captions:
-        text = json.dumps({"rules": "captions", "pace": pace, "scenes": []}, ensure_ascii=False, indent=1) + "\n"
+        board = {"rules": "captions", "pace": pace, "safe_area": True, "scenes": []}
     else:
         ids = {x["id"]: x for x in take["lines"]}
-        board = first_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, take.get("cut", True), args.hook)
-        text = dump(board)
+        board = quick_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, not fit and take.get("cut", True), args.hook)
+        board["pace"] = pace
+    if fit:
+        board["framing"] = "fit"
+    text = json.dumps(board, ensure_ascii=False, indent=1) + "\n" if args.captions else dump(board)
     project.save_plan(text, raw, args.force)
+    if fit:
+        print("Full frame in picture windows. Check edge detail and text size in the preview. For a closer view, ask before using --framing crop on a new edit.")
     remember(raw["direction"])
     if args.captions:
         print(f"{project.board}: captions only, {len(plan.cues)} of them, {plan.seconds - plan.tail / FPS:.0f} s, look {raw['direction']}, pace {pace}")
         print(f"NEXT: {_next(args, 'check')}, then {_next(args, 'preview')}")
         return 0
-    print(f"{project.board}: {len(board['scenes'])} scenes, {plan.seconds:.0f} s, look {raw['direction']}, energy {args.energy}")
+    print(f"{project.board}: {len(board['scenes'])} scenes, {plan.seconds:.0f} s, look {raw['direction']}, energy {args.energy}, pace {pace}")
     for k, line in enumerate(openings(plan.cues, sentence_ends(plan.cues, take["words"], ids)), 1):
         print(f"opening {k} (only a start, write sharper ones): {line.replace(chr(10), ' / ')}")
-    print(f"NEXT: this plan is safe but generic. Rewrite the words, let the person choose the opening line, and invent your own effects (skills/effects/SKILL.md). Then {_next(args, 'check')}.")
+    print(f"NEXT: Review the opening, story roles and custom effects. Adapt the draft to the recording (skills/effects/SKILL.md). Then {_next(args, 'check')}.")
     return 0
 
 
@@ -268,12 +320,15 @@ def _check(args) -> int:
     review = judge(opened)
     _tell(review, opened.plan)
     board = opened.board
+    items, corrections = account(opened)
+    if corrections or any(x.kind != "said" for x in items) or review.ask:
+        print(f"REVIEW: technical checks alone do not approve the edit. Read the receipt and {_next(args, 'check')[:-1]} --json`.")
     if board.raw.get("rules") == "captions":
         print("NEXT: " + ("fix these lines, then check again" if review.stop else f"{_next(args, 'preview')}, or {_next(args, 'srt')} for a captions file alone"))
         return 1 if review.stop else 0
     used = [e for s in board.scenes for e in s.raw.get("effects", [])]
     print(f"{len(board.scenes)} scenes, {len(used)} effects ({sum('made' in e for e in used)} of your own), {sum(s.role == 'rehook' for s in board.scenes)} rehooks, look {opened.look['direction']}")
-    print(f"{_summary(account(opened)[0])} (`lereels receipt` lists them)")
+    print(f"{_summary(items)} (`engine/lereels receipt` lists them)")
     print("NEXT: " + ("fix these lines, then check again" if review.stop else _next(args, "preview")))
     return 1 if review.stop else 0
 
@@ -326,7 +381,7 @@ def _keep(args) -> int:
             print("Cleared the saved style for this project. The edit is unchanged.")
             return 0
         if not project.look.is_file():
-            raise Problem(f"{project.folder} has no look yet. Choose one with `lereels plan`.")
+            raise Problem(f"{project.folder} has no look yet. Choose one with `engine/lereels plan`.")
         path.parent.mkdir(parents=True, exist_ok=True)
         raw = json.loads(project.look.read_text("utf-8"))
         Look(raw)
@@ -334,7 +389,7 @@ def _keep(args) -> int:
             saved = Path(tmp) / path.name
             saved.write_text(json.dumps(raw, ensure_ascii=False), "utf-8")
             saved.replace(path)
-    print(f"Kept in {path} for this project. Use --look mine, or `lereels keep DIR --forget` to clear it.")
+    print(f"Kept in {path} for this project. Use --look mine, or `engine/lereels keep DIR --forget` to clear it.")
     return 0
 
 
@@ -347,7 +402,7 @@ def _preview(args) -> int:
     _tell(review, opened.plan)
     out = _output(opened.project, args, opened.project.file("preview.jpg"))
     slip = opened.project.file("receipt.jpg")
-    with_slip = not review.stop and opened.board.raw.get("rules") != "captions"
+    with_slip = not review.stop
     # A custom preview may live on a different filesystem from its receipt.
     together = with_slip and out.parent.resolve() == slip.parent.resolve()
     if with_slip:
@@ -442,10 +497,18 @@ def _render(args) -> int:
 
 def _srt(args) -> int:
     from . import cut
-    from .project import Project, cut_script
+    from .board import load
+    from .project import Project, cut_script, timing
 
     project = Project.open(args.folder, args.video)
-    _, review, plan = cut_script(project, project.take(), Path(args.script) if args.script else project.script, args.pace, 0.0)
+    board = Path(args.board) if args.board else project.board
+    if args.board or (board.is_file() and not args.pace):
+        pace, tail = timing(load(board))
+        if args.pace and args.pace != pace:
+            raise Problem("Conflicting timing. Use --board for the edited timeline or --pace alone for a separate cut.")
+    else:
+        pace, tail = args.pace or "original", 0.0
+    _, review, plan = cut_script(project, project.take(), Path(args.script) if args.script else project.script, pace, tail)
     _tell(review, plan)
     if review.stop:
         return 1
@@ -464,7 +527,7 @@ def _effects(name: str | None) -> int:
     if not name:
         for key, make in effects.EFFECTS.items():
             print(f"{key:9s} {inspect.getdoc(make).splitlines()[0]}")
-        print("\n`lereels effects NAME` shows its settings and its layers. Your own effects are written in the same layers: skills/effects/references/layers.md")
+        print("\n`engine/lereels effects NAME` shows its settings and its layers. Your own effects are written in the same layers: skills/effects/references/layers.md")
         return 0
     if name not in effects.EFFECTS:
         raise Problem(f"There is no effect `{name}`. Known: {', '.join(effects.EFFECTS)}")
@@ -519,6 +582,12 @@ def _selftest() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "publish":
+        from . import publish
+
+        return publish.main(argv[1:])
+
     from .board import ENERGY
     from .effects import _ASKS
     from .languages import ENERGIES
@@ -526,9 +595,10 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(prog="lereels", usage=STEPS.partition("usage: ")[2], add_help=True)
     commands = parser.add_subparsers(dest="command")
-    for name in ("doctor", "sounds", "selftest"):
+    commands.add_parser("doctor").add_argument("--lang", choices=list(PAIRS), help="Require the models for this language.")
+    for name in ("sounds", "selftest"):
         commands.add_parser(name)
-    fetch = commands.add_parser("setup")
+    fetch = commands.add_parser("setup", description="Download missing speech models with curl. Installed models can be reused offline.")
     fetch.add_argument("--lang", choices=list(PAIRS), default="en")
     fetch.add_argument("--ffmpeg", action="store_true")
     commands.add_parser("effects").add_argument("name", nargs="?")
@@ -539,6 +609,15 @@ def main(argv: list[str] | None = None) -> int:
     hear.add_argument("--terms")
     hear.add_argument("--lang", default="auto", metavar="{auto,en,zh}")
     hear.add_argument("--photo")
+    proof = commands.add_parser("proofread", help="Review speech in context before planning. No account or network required.")
+    proof.add_argument("folder")
+    proof.add_argument("--name", dest="video", help="Read this version instead of the original script.")
+    proof.add_argument("--json", action="store_true", help="Include every source row, current cue and local spelling hint.")
+    proof.add_argument("--expect", metavar="REVISION", help="Stop if the script or transcript changed since the previous read.")
+    action = proof.add_mutually_exclusive_group()
+    action.add_argument("--relisten", metavar="IDS", help="Hear up to 12 numbered passages again with the installed models.")
+    action.add_argument("--save-as", metavar="NEW", help="Create a new named script before planning, with supported spelling repairs.")
+    action.add_argument("--anchors", metavar="IDS", help="Check supporting lines after edits. Missing evidence returns exit 1.")
     keep = commands.add_parser("keep")
     keep.add_argument("folder")
     keep.add_argument("--forget", action="store_true", help="Forget the saved choice without deleting the current edit.")
@@ -563,6 +642,7 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--again", type=int, default=0)
             sub.add_argument("--hook")
         if name == "plan":
+            sub.add_argument("--framing", choices=["fit", "crop"], help="Fit the picture inside its window or crop to fill it.")
             sub.add_argument("--energy", choices=list(ENERGY), default="normal", type=lambda v: ENERGIES.get(v, v))
             sub.add_argument("--goal", choices=list(_ASKS), default="comment")
             sub.add_argument("--hook")
@@ -581,20 +661,21 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--draft", action="store_true")
             sub.add_argument("--strict", action="store_true", help="Require a passing structured check before encoding.")
         if name == "srt":
-            sub.add_argument("--pace", choices=["tight", "normal", "calm", "original"], default="original")
+            sub.add_argument("--pace", choices=["tight", "normal", "calm", "original"], help="Override automatic board timing for a separate cut.")
     args = parser.parse_args(argv)
     if not args.command:
         print(STEPS)
         return 0
     try:
         return {
-            "doctor": _doctor,
+            "doctor": lambda: _doctor(args.lang),
             "sounds": _sounds,
             "selftest": _selftest,
             "setup": lambda: _setup(args.lang, args.ffmpeg),
             "effects": lambda: _effects(args.name),
             "icons": lambda: _icons(args.word),
             "listen": lambda: _listen(args),
+            "proofread": lambda: _proofread(args),
             "looks": lambda: _looks(args),
             "plan": lambda: _plan(args),
             "check": lambda: _check(args),
@@ -608,7 +689,7 @@ def main(argv: list[str] | None = None) -> int:
             "srt": lambda: _srt(args),
         }[args.command]()
     except Problem as problem:
-        print(f"STOP: {problem}")
+        print("STOP: " + str(problem).replace("`lereels ", "`engine/lereels "))
         return 2
     except (ValueError, KeyError, TypeError, IndexError, EOFError, AttributeError) as error:
         print(f"STOP: Invalid project data. Check the recording, script, look and storyboard. {error}")
@@ -625,4 +706,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import signal
+
+    def interrupt(signum, frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, interrupt)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\nCancelled. Check the project folder for unfinished work before sharing.")
+        sys.exit(130)

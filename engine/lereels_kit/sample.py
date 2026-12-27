@@ -171,7 +171,15 @@ class Picture:
         return sheet.pixels
 
 
-def stage(direction: str, energy: str = "high", scale: float = 0.25, seed: int = 11, picture: bool = True, language: str = "en"):
+# Exclusive word ends of the captions used to draw selftest.png. Keep the rendering
+# comparison on the same input when the automatic caption splitter changes.
+_REFERENCE_ENDS = {
+    "en": (3, 5, 7, 10, 13, 16, 19, 21, 24, 27, 28, 31, 32, 33, 35, 38, 39, 42, 43, 46, 49, 51, 53, 55, 58, 61),
+    "zh": (4, 9, 16, 19, 27, 34, 41, 49, 52, 59, 62, 69, 72, 77, 83, 86, 91, 96),
+}
+
+
+def stage(direction: str, energy: str = "high", scale: float = 0.25, seed: int = 11, picture: bool = True, language: str = "en", *, reference: bool = False):
     """The sample talk with its automatic storyboard, ready to be drawn."""
     from . import cut
     from . import script as scripts
@@ -180,10 +188,18 @@ def stage(direction: str, energy: str = "high", scale: float = 0.25, seed: int =
     from .stage import Stage
 
     known, level = take(language)
-    from .script import draft
-
-    _, text = draft(known["words"], [], [])
-    lines, review = scripts.read(text, known)
+    if reference:
+        words, ends = known["words"], _REFERENCE_ENDS[language]
+        if ends[-1] != len(words):
+            raise Problem("The sample speech no longer matches the reference captions.")
+        lines, review = [], scripts.Review()
+        for k, (a, b) in enumerate(zip((0, *ends[:-1]), ends), 1):
+            timed = [(words[i]["t"], i) for i in range(a, b)]
+            lines.append(scripts.Line([f"{k:03d}"], scripts._caption(words[a:b]), words=list(range(a, b)), timed=timed, span=(a, b)))
+        known["lines"] = [{"id": line.id, "from": line.span[0], "to": line.span[1]} for line in lines]
+    else:
+        _, text = scripts.draft(known["words"], [], [])
+        lines, review = scripts.read(text, known)
     plan = cut.build(lines, known, level, "tight", review, 1.0)
     reel = Picture() if picture else None
     raw = {**draw_look(seed, direction, [(0.6, 0.08, 60), (0.5, 0.06, 165)]), "words": WORDS[language]}
@@ -203,7 +219,7 @@ def selftest() -> int:
     tiles = []
     for direction in DIRECTIONS:
         for language, moments in (("en", 4), ("zh", 2)):
-            s = stage(direction, language=language)
+            s = stage(direction, language=language, reference=True)
             for t in np.linspace(0.8, s.plan.seconds - 0.5, moments):
                 frame = cv2.cvtColor(s.draw(int(t * 30)), cv2.COLOR_RGBA2RGB)
                 tiles.append(cv2.resize(frame, (_WIDE, _TALL), interpolation=cv2.INTER_AREA))

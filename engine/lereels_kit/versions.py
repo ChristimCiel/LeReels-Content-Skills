@@ -249,6 +249,22 @@ class Version:
             _publish(staged, paths, before)
             self.snapshot = _state(self.inputs)
 
+    def script_copy(self, name: str, text: str) -> Self:
+        """Create a script before planning. Never leave a partial edit or replace an existing version."""
+        target = type(self)(self.folder, name)
+        paths = (target.script,)
+        with self.lock(), self._stage(paths) as staged:
+            self.check_name()
+            self.unchanged()
+            if self.board.exists() or self.look.exists():
+                raise Problem("This edit already has a plan. Use variant to keep its storyboard and look together.")
+            target.check_name(unused=True)
+            path = staged / target.script.name
+            path.write_bytes(text.encode("utf-8"))
+            path.chmod(0o600)
+            _publish(staged, paths, [None])
+        return target
+
     def variant(self, name: str) -> Self:
         """Copy the edit and both rendering seeds verbatim. Share only the recording and referenced assets."""
         target = type(self)(self.folder, name)

@@ -45,6 +45,7 @@ class Scene:
     cuts: bool = True  # the speaker can be cut out of the picture cleanly
     headed: bool = False  # another effect has a heading
     tongue: Language = ENGLISH
+    safe_area: bool = False
 
     def time(self, spec, default: float = 0.0) -> float:
         """A moment of the scene: seconds, spoken words, or spoken words with +0.2 or -0.2."""
@@ -437,7 +438,7 @@ def behind(c: Scene, text: str, at=0, style: int | None = None, **_) -> Made:
         y = c.top - size * 0.22
     fill = "spark" if c.full else _accent(c.look)
     base = {"text": text, "x": 540, "y": y, "size": size, "fill": fill, "z": "back", "at": t, "strong": {"fill": "lit" if c.full else "ink"}}
-    if kind == 0:
+    if kind == 0 or (c.safe_area and kind == 3):
         layers = [base | {"in": {"name": "unmask", "by": "char", "gap": 0.06}}]
     elif kind == 1:  # three rows, only the middle one solid
         step = size * 1.0
@@ -570,6 +571,13 @@ def ribbon(c: Scene, text: str, at=0, **more) -> Made:
     life = c.rest(t, more.get("for"))
     row = (text.strip() + "  ✕  ").replace("✕", "/") * 9
     y = c.caption_y + 230 if c.full or c.narrow else c.zone[1] + c.zone[3] * 0.5
+    if c.safe_area:
+        # Keep a complete label on the front ribbon. The crossed band stays attached.
+        band = [{"rect": [900, 98], "rotate": 9, "fill": "accent2"},
+                {"rect": [900, 112], "fill": "accent"},
+                {"text": text.strip(), "size": 70, "fit": 840, "fill": c.look.on("accent"), "in": "none"}]
+        return {"layers": [{"group": band, "x": 540, "y": y, "rotate": -4, "at": t, "for": life,
+                            "in": "wipe", "out": "fade"}], "sounds": [["whoosh", t, 0.8]]}
     layers = []
     for k, (turn, fill, way) in enumerate([(-7, "accent2", 1), (6, "accent", -1)]):
         layers.append({"group": [{"rect": [1500, 112], "fill": fill}, {"text": row, "size": 70, "fill": c.look.on(fill), "x": f"{way * -150}*t", "in": "none"}], "x": 540, "y": y + k * 14, "rotate": turn, "at": t + k * 0.08, "for": life - k * 0.08, "in": {"name": ["left", "right"][k], "for": 0.35}, "out": {"name": ["right", "left"][k], "for": 0.25}})
@@ -580,6 +588,14 @@ def ticker(c: Scene, text: str, at=0, label: str = "", **_) -> Made:
     """A news line along the lower edge of the zone."""
     t = c.time(at)
     y = c.caption_y + 150
+    if c.safe_area:
+        offset = 114 if label else 0
+        bar = [{"rect": [918, 90], "fill": "card"},
+               {"text": text, "font": "note", "size": 50, "fit": 870 - 2 * offset, "x": offset, "fill": "type"}]
+        if label:
+            bar += [{"rect": [228, 90], "x": -345, "fill": "accent"},
+                    {"text": label, "size": 46, "fit": 196, "x": -345, "fill": "onaccent"}]
+        return {"layers": [{"group": bar, "x": 540, "y": y, "at": t, "in": "fade"}], "sounds": [["swish", t, 0.5]]}
     row = ("　".join([text.replace("*", "")] * 6)) + "　"
     layers = [{"rect": [WIDTH, 86], "x": 540, "y": y, "fill": "card", "at": t, "in": {"name": "wipe"}}, {"text": row, "font": "note", "size": 50, "y": y, "x": "900 - 190*t", "fill": "type", "at": t, "in": "none", "anchor": "left", "clip": {"rect": [2000, 86]}}]
     if label:

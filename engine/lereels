@@ -3,6 +3,7 @@
 # Runs the engine in its own Python environment (~/.lereels), which is created on first use.
 # Nothing is installed into the system's Python, and nothing else on the computer is changed.
 set -e
+umask 077
 here="$(cd "$(dirname "$0")" && pwd)"
 base="${LEREELS_HOME:-$HOME/.lereels}"
 export PYTHONPATH="$here" PYTHONSAFEPATH=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1

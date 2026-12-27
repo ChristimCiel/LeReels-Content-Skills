@@ -59,7 +59,8 @@ class Draft(unittest.TestCase):
 
     def test_captions_are_short_and_whole(self):
         for row in self.rows:
-            self.assertLessEqual(script.length(row[2]), script.MOST, row)
+            self.assertLessEqual(len(row[2].split()), 7, row)
+            self.assertTrue(script.fits_caption(row[2]), row)
             self.assertNotRegex(row[2], r"[.,;:]$")
         self.assertFalse([r for r in self.rows if r[2].split()[-1].lower() in ("the", "a", "to", "of", "your", "is")], self.draft)
 
@@ -141,6 +142,14 @@ class SecondListening(unittest.TestCase):
     def test_another_word_or_figure_is(self):
         self.assertEqual(self.notes("pour the water", "poor the water"), [("poor", False)])
         self.assertEqual(self.notes("use 15 grams", "use fifty grams"), [("50", True)])
+
+    def test_repeated_endings_in_the_visible_caption_are_flagged(self):
+        for word, suggestion in [("turnurn", "turn"), ("rightright", "right"), ("putut", "put")]:
+            with self.subTest(word=word):
+                self.assertEqual(self.notes("please " + word, "please " + suggestion), [(suggestion, False)])
+                self.assertEqual(self.notes(word, word), [])
+        self.assertEqual(self.notes("window", "wind"), [])
+        self.assertEqual(self.notes("500500", "500"), [("500", True)])
 
     def test_figures_are_written_the_way_captions_show_them(self):
         def shown(text):

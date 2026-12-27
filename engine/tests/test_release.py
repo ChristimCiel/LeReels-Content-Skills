@@ -3,12 +3,14 @@
 
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from lereels_kit import __version__
 
@@ -16,6 +18,72 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Release(unittest.TestCase):
+    def test_only_the_reviewed_font_matches_the_recorded_update(self):
+        guard = runpy.run_path(str(ROOT / ".github/check_paths.py"))
+        font = (ROOT / guard["PIXEL"]).read_bytes()
+        self.assertFalse(guard["allowed"](guard["PIXEL"]))
+        self.assertFalse(guard["allowed"]("engine/assets/fonts/other.ttf"))
+        check = guard["matches_font"]
+
+        def verify(data, mode=b"100644", digest=guard["NEW_PIXEL_SHA256"]):
+            def read(op, *args):
+                if op == "ls-tree":
+                    return mode + b" blob "
+                return str(len(data)).encode() if args[0] == "-s" else data
+
+            with patch.dict(check.__globals__, git=read):
+                return check("test", 1461524, digest)
+
+        self.assertTrue(verify(font))
+        self.assertFalse(verify(font, mode=b"100755"))
+        self.assertFalse(verify(font, digest=guard["OLD_PIXEL_SHA256"]))
+        self.assertFalse(verify(font[:-1]))
+        self.assertFalse(verify(bytes([font[0] ^ 1]) + font[1:]))
+
+    def test_plugin_guides_work_without_source_pages_or_bundled_media(self):
+        helper = runpy.run_path(str(ROOT / "engine/plugin_copy.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "copy"
+            helper["stage"](ROOT, target)
+            for guide in target.rglob("*.md"):
+                text = guide.read_text("utf-8")
+                for href in re.findall(r'(?:\]\(|(?:href|src)=")([^\s)"]+)', text):
+                    if href.startswith(("http://", "https://", "mailto:", "#")):
+                        continue
+                    linked = (guide.parent / re.split(r"[?#]", href)[0]).resolve()
+                    with self.subTest(page=guide.name, link=href):
+                        self.assertTrue(linked.is_relative_to(target) and linked.is_file())
+            for path, marker in (("docs/publishing.md", "Plugin copy"), ("docs/zh-TW/publishing.md", "外掛副本")):
+                guide = (target / path).read_text("utf-8")
+                self.assertIn(marker, guide.split("engine/lereels publish examples/coffee/reel.mp4")[0])
+            self.assertFalse((target / "examples").exists())
+
+    def test_plugin_copy_uses_an_explicit_file_list_and_ignores_local_work(self):
+        helper = runpy.run_path(str(ROOT / "engine/plugin_copy.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "clean"
+            helper["stage"](ROOT, target)
+            actual = sorted(p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file())
+            self.assertEqual(actual, sorted(helper["FILES"]))
+            self.assertFalse(any(f.endswith((".mp4", ".wav", ".srt", ".log")) for f in actual))
+            for name in ("skills", "engine/lereels_kit", "engine/assets", ".claude-plugin"):
+                for src in (ROOT / name).rglob("*"):
+                    if src.is_file() and src.suffix in (".py", ".md", ".json", ".ttf", ".onnx"):
+                        self.assertTrue((target / src.relative_to(ROOT)).is_file(), src.name)
+            self.assertEqual((target / "engine/lereels").stat().st_mode & 0o777, 0o700)
+            with self.assertRaises(FileExistsError):
+                helper["stage"](ROOT, target)
+            (target / ".env").write_text("private")
+            (target / "skills/private.txt").write_text("private")
+            copy = target.parent / "second"
+            helper["stage"](target, copy)
+            self.assertFalse((copy / ".env").exists() or (copy / "skills/private.txt").exists())
+            (target / "AGENTS.md").unlink()
+            (target / "AGENTS.md").symlink_to(target / ".env")
+            with self.assertRaises(ValueError):
+                helper["stage"](target, target.parent / "linked")
+            self.assertFalse((target.parent / "linked").exists())
+
     def test_every_file_names_the_same_version(self):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
         market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text("utf-8"))
@@ -29,8 +97,9 @@ class Release(unittest.TestCase):
         for skill in (ROOT / "skills").iterdir():
             text = (skill / "SKILL.md").read_text("utf-8")
             self.assertRegex(text, rf"(?m)\A---\nname: {re.escape(skill.name)}\n")
-            for path in re.findall(r"references/[\w-]+\.md", text):
-                self.assertTrue((skill / path).exists() or (ROOT / "skills/reel" / path).exists(), f"{skill.name}: {path}")
+            for path in re.findall(r"((?:[\w.-]+/)*references/[\w.-]+\.md)", text):
+                reference = (skill / path).resolve()
+                self.assertTrue(reference.is_relative_to(ROOT / "skills") and reference.is_file(), f"{skill.name}: {path}")
 
     def test_it_starts_without_uv_and_without_writing_once_it_is_set_up(self):
         """Codex lets a command write into the working folder only."""

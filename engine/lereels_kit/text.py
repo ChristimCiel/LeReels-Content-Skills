@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import gzip
 import re
+import unicodedata
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -364,6 +365,29 @@ def simplified_left(text: str) -> str:
 
 # Written the same in Taiwan, although a converter would offer another form.
 _SHARED = "台吃群床才只里后面云谷准制松干几于系表布向回合占升卷姜范丑余游冬采舍征党杰庵岩峰眾秘注托挂涌溪灶皂綉線鉤韮麵齣卜斗札叶吊同周咸板沈淀胡郁致術佣折朱術么了沖岳弦升尸仆仇"
+
+
+def caption_stop(text: str, i: int) -> bool:
+    """A written pause, excluding punctuation that belongs to a word, figure or unit."""
+    c = text[i]
+    if c in "\r\n\u200d" or "\ufe00" <= c <= "\ufe0f":
+        return True
+    if unicodedata.category(c)[0] not in "PS":
+        return False
+    left, right = text[i - 1] if i else "", text[i + 1 : i + 2]
+    if c in ".:/-" and left.isdigit() and right.isdigit():
+        return False
+    if c == "," and left.isdigit() and re.match(r"\d{3}(?!\d)", text[i + 1 : i + 5]):
+        return False
+    if c in "'’‑-" and left.isalnum() and right.isalnum() and not (is_han(left) or is_han(right)):
+        return False
+    if (c in "$€£¥+-−" and right.isdigit()) or (c in "%％°" and left.isdigit()):
+        return False
+    if c in "#@" and right.isalnum() and not left.isalnum():
+        return False
+    if c in "+#" and (left in ("C", "c") or (c == "+" and text[max(i - 2, 0) : i].lower() == "c+")):
+        return False
+    return True
 
 
 def tidy(text: str) -> str:

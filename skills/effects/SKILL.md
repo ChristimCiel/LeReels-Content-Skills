@@ -15,7 +15,7 @@ You can draw any shape, and let it do anything at the moment any word is spoken.
 
 ### 1. Dig for material
 
-Read `script.txt` again and write down at least 15 of these:
+Use the selected script and board throughout, for example `proof.txt` and `proof.json`. Read the script again and collect details that help explain the point without changing the claim. Look for
 
 - **Things**: everything they mention that you could see or touch
 - **Actions**: take apart, put together, fall, rise, crash, cover, hide, wait, win
@@ -64,7 +64,7 @@ lereels icons watch          # finds a symbol among more than a thousand
 lereels sounds               # which sounds there are
 ```
 
-Write it into the `effects` of its scene in `board.json`:
+Write it into the `effects` of its scene in the selected board.
 
 ```json
 {"made": "Gavel comes down", "why": "They took it to court: a gavel hits and the whole picture shakes", "layers": [...], "moves": [...], "sounds": [...]}
@@ -75,17 +75,17 @@ Write it into the `effects` of its scene in `board.json`:
 ### 7. Look, complain, make it again
 
 ```
-lereels frames FOLDER 6
+lereels frames FOLDER 6 --name proof
 ```
 
-Open the ten stills and be a difficult viewer:
+Substitute the actual version name or omit `--name proof` for an unnamed board. Open the ten stills and be a difficult viewer:
 
 - Which one could be the cover? If none, the composition is flat. Make the main thing bigger, change the angle.
 - Does the movement have weight? Or does it slide in like a presentation?
 - Is it dead when it stands still?
 - Are the sizes different enough? The main thing should fill more than half of its space.
 - Do edges, line widths and corners look as if the same person drew them all?
-- Does it cover the face or the captions, or run off the screen?
+- Does it cover the face or the captions? Do important details stay in the [safe area](references/layers.md#where) as they move?
 
 **Make every effect of your own at least twice.** The first version usually only works. The second one looks good.
 
@@ -106,7 +106,7 @@ Open the ten stills and be a difficult viewer:
 
 - Invent at least one effect for calm edits or clips up to 20 seconds. Longer edits with strong or medium energy need at least two.
 - Two or three effects in a scene, four at most, and only one of them is the star. The others support it (a push, a shake, confetti).
-- Words inside your effects follow the same rules: about 16 letters in a row at most (8 characters in Chinese), no commas or full stops, and only figures and names that were said. Any other text nobody said is listed on the receipt, so use the person's own words where you can.
+- For a decorative label, try one short phrase and fit it to the picture. The [cue limits](../captions/SKILL.md) apply to timed captions. Use only spoken or confirmed figures and names. Review new wording on the receipt with the speaker.
 - Never draw somebody else's cartoon character, a brand's logo or the likeness of a real person, unless the person gave you the picture.
 - Never make up something that did not happen: no fake screenshots of conversations, no fake news, no fake reviews. If a picture is only an illustration, that has to be obvious.
 - No more than three flashes in one second. The engine refuses that, because it can trigger seizures.

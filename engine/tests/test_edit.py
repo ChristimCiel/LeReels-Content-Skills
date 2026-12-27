@@ -54,6 +54,41 @@ class Edit(unittest.TestCase):
         text = self.text.replace("水溫調到 92 度", "水溫調到 95 度 | 已確認")
         self.assertEqual(self.read(text)[1].stop, [])
 
+    def test_confirmation_only_covers_its_script_row_even_when_captions_wrap(self):
+        source = self.id["one"]
+        first, second = f"{source} | | 第一步", f"{source} | | 先把水溫調到 95 度"
+        _, review = self.read(f"{first} | 已確認\n{second}")
+        self.assertTrue(any("script line 2" in s and "95" in s for s in review.stop))
+        lines, review = self.read(f"{first}\n{second} | 已確認")
+        self.assertEqual((review.stop, review.ask), ([], []))
+        self.assertGreater(sum(line.row == 2 for line in lines), 1)
+        original, _ = self.read(f"{first}\n{second}".replace("95", "92"))
+        self.assertEqual([line.words for line in lines], [line.words for line in original])
+
+    def test_a_step_number_in_a_confirmed_row_cannot_back_a_temperature(self):
+        source = self.id["one"]
+        _, review = self.read(f"{source} | | 第一步 | confirmed\n{source} | | 先把水溫調到 1 度 Acme")
+        self.assertIn("number 1", " ".join(review.stop))
+        self.assertIn("Acme", " ".join(review.ask))
+
+    def test_a_neighbour_cannot_confirm_a_changed_negation(self):
+        source = self.id["blame"]
+        for first, second in (
+            ("通常 | confirmed", "是豆子的問題"),  # omitted at the boundary
+            ("通常是豆子", "的問題 | OK"),
+            ("通常不是 | 已確認", "豆子沒有問題"),
+        ):
+            with self.subTest(first=first, second=second):
+                _, review = self.read(f"{source} | | {first}\n{source} | | {second}")
+                self.assertIn("turns the meaning", " ".join(review.stop))
+        _, review = self.read(f"{source} | | 通常是豆子 | confirmed\n{source} | | 的問題")
+        self.assertEqual(review.stop, [])
+
+    def test_negations_on_opposite_sides_of_a_confirmation_do_not_cancel_out(self):
+        source = self.id["blame"]
+        _, review = self.read(f"{source} | | 通常是\n{source} | | 豆子 | confirmed\n{source} | | 沒有問題")
+        self.assertEqual(sum("turns the meaning" in s for s in review.stop), 2)
+
     def test_number_backed_by_the_second_listener_is_asked(self):
         take = {
             **self.take,
@@ -156,9 +191,11 @@ class Edit(unittest.TestCase):
 
     def test_split_line_becomes_two_captions(self):
         first = self.id["first"]
-        text = self.text.replace(f"{first} | | 手沖咖啡喝起來苦", f"{first} | | 手沖咖啡\n{first} | | 喝起來苦")
-        self.assertNotEqual(text, self.text)
-        self.assertEqual(len(self.plan(text).cues), len(self.plan(self.text).cues) + 1)
+        # The eight-character source already wraps. Compare a short phrase with an explicit split.
+        source = f"{first} | | 手沖咖啡喝起來"
+        split = f"{first} | | 手沖咖啡\n{first} | | 喝起來"
+        self.assertEqual([c.text for c in self.plan(source).cues], ["手沖咖啡喝起來"])
+        self.assertEqual([c.text for c in self.plan(split).cues], ["手沖咖啡", "喝起來"])
 
     def test_captions_follow_each_other(self):
         plan = self.plan(self.text)

@@ -44,6 +44,15 @@ class Several(unittest.TestCase):
             code = cli.main([args[0], str(self.folder), *args[1:]])
         return code, said.getvalue()
 
+    def test_edited_subtitles_follow_the_board_and_reject_a_conflicting_override(self):
+        self.assertEqual(self.lereels("plan", "--captions", "--pace", "calm")[0], 0)
+        board = self.folder / "board.json"
+        self.assertEqual(self.lereels("srt")[0], 0)
+        other = self.folder / "other.srt"
+        self.assertEqual(self.lereels("srt", "--board", str(board), "--out", str(other))[0], 0)
+        self.assertEqual(other.read_bytes(), (self.folder / "captions.srt").read_bytes())
+        self.assertEqual(self.lereels("srt", "--board", str(board), "--pace", "tight")[0], 2)
+
     def test_a_named_video_leaves_the_first_one_alone(self):
         rows = [row for row in (self.folder / "script.txt").read_text("utf-8").splitlines() if row[:1].isdigit()]
         (self.folder / "b.txt").write_text("\n".join(rows[3:12]), "utf-8")

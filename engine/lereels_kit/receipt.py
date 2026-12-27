@@ -61,30 +61,49 @@ def written(spec) -> list[str]:
 def shown(scene) -> list[Shown]:
     """Everything the effects of a scene write on the screen: what the storyboard asks for, and what an effect adds by
     itself, such as a button. The captions follow the voice and are not part of it."""
-    captions, out = _flat(" ".join(c.text for c in scene.cues)), []
+    captions, out = {_label(c.text) for c in scene.cues}, []
     for k, wish in enumerate(scene.raw.get("effects", [])):
         drawn = [x for layer in scene.layers if layer.owner == k for x in _drawn(layer.spec, k, layer.start, scene)]
         if "made" in wish:
             out += _with_units(drawn or [Shown(k, text, None) for text in written(wish)])
             continue
-        for text in written(wish):
-            text = text.partition("@")[0].lstrip("> ")
-            flat = _flat(text)
-            if wish["use"] == "words" and flat in captions:  # the captions themselves, in large type
+        rows = [text.partition("@")[0].lstrip("> ") for text in written(wish)]
+        labels = [_label(row) for row in rows]
+        complete = set(labels)
+        for text, label in zip(rows, labels):
+            if wish["use"] == "words" and label in captions:  # the captions themselves, in large type
                 continue
-            mine = [x for x in drawn if flat and _flat(x.text) and (_flat(x.text) in flat or not _flat(x.text).replace(flat, ""))]
+            mine = [x for x in drawn if _belongs(_label(x.text), label, complete)]
             out.append(Shown(k, text, min((x.at for x in mine), default=None)))
             drawn = [x for x in drawn if x not in mine]
         places = len(wish["items"]) if isinstance(wish.get("items"), list) else 0  # a list numbers its items
         for x in drawn:
-            flat = _flat(x.text)
-            if flat and flat not in captions and flat != "vs" and not (flat.isdigit() and int(flat) <= places):
+            flat, asks = _label(x.text)
+            if flat and (flat, asks) not in captions and flat != "vs" and not (flat.isdigit() and int(flat) <= places):
                 out.append(x)
     return [x for x in out if _flat(x.text)]
 
 
 def _flat(text: str) -> str:
     return re.sub(r"[^\w°%$€£]", "", text).lower()
+
+
+def _question(text: str) -> bool:
+    """A final question mark can precede emphasis, closing quotes or a line break."""
+    return re.search(r"[?？][^\w?？]*$", text) is not None
+
+
+def _label(text: str) -> tuple[str, bool]:
+    """Layout and emphasis may change. A question and an assertion need separate entries."""
+    return _flat(text), _question(text)
+
+
+def _belongs(layer: tuple[str, bool], row: tuple[str, bool], labels: set[tuple[str, bool]]) -> bool:
+    """Match complete labels first, then pieces or repetitions of a label drawn by an effect."""
+    if layer in labels:
+        return layer == row
+    part, whole = layer[0], row[0]
+    return bool(part and whole and (part in whole or not part.replace(whole, "")))
 
 
 def _drawn(spec: dict, effect: int, at: float, scene) -> list[Shown]:
@@ -187,6 +206,8 @@ class Recording:
         self.heard, self.tongue, self.lines = take["words"], tongue, [line for line in lines if line.words]
         spelled = {i: unit for line in lines for unit, i in line.timed if i is not None}  # captions write names the right way
         self.home = {i: k for k, line in enumerate(self.lines) for i in line.words}  # word -> the caption that shows it
+        self.questions = {i for i, word in enumerate(self.heard) if _question(word["p"])}
+        self.questions.update(line.words[-1] for line in self.lines if _question(line.plain))
         self.written = [spelled.get(i, w["t"]) for i, w in enumerate(self.heard)]
         self.words = _words([(p, i) for i, w in enumerate(self.heard) for p in _parts(w["t"])])
         for k, word in enumerate(self.words):
@@ -198,7 +219,10 @@ class Recording:
         """Where a text was said. It counts as said when all its words come in this order close to each other, and
         neither a `not` nor a question mark was added or lost. `near` are the captions of the scene it stands in."""
         wanted = list(self._groups(text))
-        firm = [g for g in wanted if not all(w.names & self.tongue.glue for w in g[1])] or wanted
+        # A question needs its subject and object. "How hot is yours?" is a rewrite of
+        # "How hot is your water?", even though the possessive stems match.
+        question = _question(text)
+        firm = wanted if question else [g for g in wanted if not all(w.names & self.tongue.glue for w in g[1])] or wanted
         best, place = (0,) * 5, None
         for a in range(len(self.words)):
             k = next((k for k, (_, group) in enumerate(firm) if self._meets(group, a)), None)
@@ -224,8 +248,12 @@ class Recording:
         while not self._stop(b - 1):
             b += 1
         clause = joined(self.written[a:b])
-        asks = self.heard[b - 1]["p"][:1] in ("?", "？") or bool(self.tongue.question.search(clause))
-        return negations(clause) == negations(text) and asks == text.rstrip(" *").endswith(("?", "？"))
+        asks = b - 1 in self.questions or bool(self.tongue.question.search(clause))
+        if asks and self.tongue.code == "en":
+            source = joined(self.written[first:last + 1])
+            if [x.lower() for x in _parts(text)] != [x.lower() for x in _parts(source)]:
+                return False
+        return negations(clause) == negations(text) and asks == _question(text)
 
     def _groups(self, text: str) -> Iterator[tuple[str, list[_Word]]]:
         """The words of a text. A Chinese word is several characters that have to stay together."""
@@ -264,6 +292,8 @@ class Recording:
     def _stop(self, i: int, marks: str = ",.?!;:，。？！、；：…", pause: float = 0.6) -> bool:
         """Whether the voice comes to a stop after a word, or the video jumps to another place there."""
         if i + 1 >= len(self.heard) or (i in self.home) != (i + 1 in self.home):
+            return True
+        if i in self.questions and "?" in marks:
             return True
         return self.heard[i]["p"][:1] in tuple(marks) or self.heard[i + 1]["a"] - self.heard[i].get("b", self.heard[i + 1]["a"]) > pause
 
@@ -306,9 +336,10 @@ def trace(board, recording: Recording, known: list[str]) -> list[Item]:
     for s in board.scenes:
         effects = s.raw.get("effects", [])
         for x in sorted((x for x in shown(s) if x.at is not None), key=lambda x: x.at):
-            if _flat(x.text) in seen:
+            label = _label(x.text)
+            if label in seen:
                 continue
-            seen.add(_flat(x.text))
+            seen.add(label)
             place = recording.find(x.text, {part for c in s.cues for part in c.id.split("+")})
             kind = "said" if place.said else "confirmed" if effects[x.effect].get("confirmed") or place.fresh and all(called(w).names & sure for w in place.fresh) else "new"
             out.append(Item(s.index + 1, x.row, kind, place.quote, place.when))
@@ -320,8 +351,11 @@ def corrected(lines: list, take: dict) -> list[str]:
     out = []
     for line in lines:
         pairs = [(unit, take["words"][i]["t"] if i is not None else "") for unit, i in line.timed]
-        if any(not any(called(p).names & called(q).names for p in _parts(unit) for q in _parts(heard)) for unit, heard in pairs):
-            out.append(f"{joined([take['words'][i]['t'] for i in line.words])} → {line.plain}")
+        mark = take["words"][line.words[-1]]["p"] if line.words else ""
+        changed = any(not any(called(p).names & called(q).names for p in _parts(unit) for q in _parts(heard)) for unit, heard in pairs)
+        if changed or _question(mark) != _question(line.plain):
+            source = joined([take["words"][i]["t"] for i in line.words])
+            out.append(f"{source}{mark if _question(mark) else ''} → {line.plain}")
     return out
 
 

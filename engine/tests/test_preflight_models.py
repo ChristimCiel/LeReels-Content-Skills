@@ -1,6 +1,7 @@
 # Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
 """Use tiny local archives to simulate a failed or interrupted setup and its retry."""
 
+import contextlib
 import hashlib
 import io
 import os
@@ -11,7 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from lereels_kit import Problem, listen
+from lereels_kit import Problem, cli, listen
 
 FILES = {"model.int8.onnx": b"model", "tokens.txt": b"tokens"}
 
@@ -27,6 +28,25 @@ def archive(contents):
 
 
 class ModelSetup(unittest.TestCase):
+    def test_doctor_checks_the_requested_language_without_downloading(self):
+        def check(*args):
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = cli.main(["doctor", *args])
+            return status, output.getvalue()
+
+        self.setup_models()
+        with mock.patch("lereels_kit.media.ffmpeg", return_value="ffmpeg"), mock.patch(
+            "lereels_kit.media.run", return_value=SimpleNamespace(stdout=b"libx264")
+        ):
+            self.assertIn("READY for English", check()[1])
+            self.assertEqual(check("--lang", "en")[0], 0)
+            code, status = check("--lang", "zh")
+            self.assertEqual(code, 1)
+            self.assertNotIn("READY", status)
+            self.assertIn("MISSING  speech models for Mandarin", status)
+            self.assertIn("setup --lang zh", status)
+        self.fetch.assert_called_once()
+
     def setUp(self):
         root = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(mock.patch.dict(os.environ, {"LEREELS_HOME": root}))

@@ -1,33 +1,36 @@
 ---
 name: captions
-description: Captions in English or Traditional Chinese. Transcribes a video or a sound recording, corrects names and numbers, breaks the text into short lines without commas or full stops, then burns them into the picture or writes an SRT file. Use it for "add captions", "subtitle this", "fix the line breaks", "make an SRT", 「幫我上字幕」「字幕校對」「字幕斷行」「轉成 SRT」, and for the caption rules whenever another skill edits a script. For effects and a storyboard as well, use reel.
+description: Captions in English or Traditional Chinese. Transcribes a video or a sound recording, corrects names and numbers, starts a new cue at each punctuation break, then burns captions into the picture or writes an SRT file. Use it for "add captions", "subtitle this", "fix the line breaks", "make an SRT", 「幫我上字幕」「字幕校對」「字幕斷行」「轉成 SRT」, and for the caption rules whenever another skill edits a script. For effects and a storyboard as well, use reel.
 ---
 
 # Captions people can read at a glance
+
+Use the [editorial workflow](references/editorial.md) once per edit. When handling captions alone, introduce just the proofreading task in the creator's language. Let the full recording guide terminology and break points while retaining every speaker's actual words.
 
 ## The rules
 
 ### 1. One short line at a time
 
-People scan captions, they don't read them. A line of about 16 letters is taken in at a glance (spaces count half), and 8 to 14 feel best. If you leave a longer one, the engine splits it, but you will split it better.
+A cue is one line shown for a stretch of speech. Aim for 6 English words per cue, with a maximum of 7. Use at most 7 Chinese characters per cue. Break sooner if the words are long, the delivery is fast or the type looks small on a phone. For Mandarin, follow the [Traditional Chinese examples](references/traditional-chinese.md).
 
-In Traditional Chinese the limit is 8 characters. For a Mandarin recording, read the [rules for Traditional Chinese](references/traditional-chinese.md) as well.
+### 2. Start a new cue at every punctuation break
 
-### 2. No commas, no full stops
+Apply this to both the transcript and manual edits, even after a single word with no audible pause. Use no commas or full stops between phrases. A colon, semicolon, dash between clauses or ellipsis also ends a cue. Omit these separators from the displayed text. Keep `?` and `!` at the end of the preceding cue.
 
-Where a comma or a full stop would be, start a new line instead. Question marks and exclamation marks stay, because they carry a tone. So do apostrophes and the marks inside a figure: `it's`, `3.5`, `1,200`.
+Preserve punctuation inside a word or number. Keep contractions (`it's`), hyphenated words (`pour-over`), decimals (`3.5`), thousands (`1,200`) and times (`2:30`) intact.
 
-| They say | Captions |
+| Speech or manual edit | Successive cues |
 |---|---|
-| Honestly, when coffee tastes bitter, the problem isn't the beans, it's the water. | Honestly<br>when coffee<br>tastes bitter<br>the problem<br>isn't the beans<br>it's the water |
-| Second, fifteen grams of coffee, to two hundred and twenty-five grams of water. | Second<br>15 grams<br>of coffee<br>to 225 grams<br>of water |
+| Wait, is it bitter? Try again! | Wait<br>is it bitter?<br>Try again! |
+| It's 3.5 grams, not 1,200 grams. | It's 3.5 grams<br>not 1,200 grams |
+| One thing: use cooler water. | One thing<br>use cooler water |
 
 ### 3. Break where the thought breaks
 
 - Don't end a line with a word that needs the next one: `the`, `a`, `to`, `of`, `and`, `my`, `is`, `don't`.
 - Keep together what belongs together: a figure and what it counts (`92 degrees`), first and last names, a brand and its model.
-- A line with a single short word is fine when the speaker pauses there. Otherwise, move it to its neighbor.
-- Two lines that answer each other should look alike: `too hot / and it turns / bitter`, then `just right / and it tastes / sweet`.
+- A short cue can stand alone at a pause or punctuation break. Only join words within the same phrase.
+- Give parallel phrases the same rhythm, as in `too hot / and it turns bitter` and `just right / and it tastes sweet`.
 
 | Weak | Better |
 |---|---|
@@ -36,7 +39,7 @@ Where a comma or a full stop would be, start a new line instead. Question marks 
 
 ### 4. Write what is said
 
-Fix misheard words, and take out "um" and doubled words. Don't turn speech into written English, don't swap in synonyms, and don't add anything. People hear and read at the same time, so they notice when the two don't match.
+Fix misheard words. Remove fillers and repetitions only when the person wants a cut. Don't turn speech into written English, don't swap in synonyms, and don't add anything. People hear and read at the same time, so they notice when the two don't match.
 
 ### 5. Figures
 
@@ -44,7 +47,7 @@ Write years, prices, percentages, measures and counts as figures: `2017`, `$500`
 
 ### 6. Names
 
-For people, brands, books, medicines and places, use the spelling the person gives you. If you aren't sure, ask. Never guess.
+For people, brands, books, medicines and places, use the spelling the person gives you for that referent. Check each occurrence in context. Re-listen before grouping unresolved spellings into one short question. Never guess.
 
 ### 7. Key words
 
@@ -54,9 +57,11 @@ Mark them with asterisks: `*not the beans*`. About one in every three or four li
 
 **Tool**: `${CLAUDE_PLUGIN_ROOT}/engine/lereels`. If the text above did not turn into a real path, use `engine/lereels` two folders above this file.
 
-1. Ask two questions on one card: **Burned into the picture, or only a caption file?** and **Cut the pauses, or keep the original timing?** The first time, add "Can I download about 400 MB of tools?" When they agree, run `lereels setup` (for Mandarin `lereels setup --lang zh`).
-2. `lereels listen FILE`. It can recognize English and Mandarin. If uncertain, ask the speaker which language they used before trying a manual choice.
-3. Correct `script.txt` by the rules above. If they only want captions, don't delete sentences, only fix words and line breaks. A `?` note means that the two listenings heard different things, so ask about numbers and names. The format is explained in [how to edit the script](../reel/references/script.md).
-4. Then it depends on what they want:
-   - **Only a caption file**: `lereels srt FOLDER`. They can upload `captions.srt` to YouTube or import it into an editing program. This works for a video of any shape. To cut the pauses, add `--pace normal`, but then the times no longer match the original video.
-   - **Burned into the picture**: `lereels looks FOLDER`, and let them choose a style. Then `lereels plan FOLDER --captions --look A` (this keeps the pauses; add `--pace normal` to cut them), `lereels check FOLDER` until there is no `FIX` left, `lereels preview FOLDER` to show them, then ask for approval before `lereels render FOLDER`. Preserve any previous export in a separate version. The result is a vertical video of 1080 × 1920. A landscape recording is cropped around the face, so tell them first.
+1. Use the requested format and keep pauses unless asked to cut. Clarify only if the choice between a separate SRT and burned-in captions is missing. If setup is needed, ask before downloading. Use `lereels setup --lang en` and `lereels doctor --lang en` for English. Substitute `zh` for Mandarin.
+2. Run `lereels listen FILE --out PRIVATE/FRESH.reel` with an unused private path outside the installation. Use that path for `FOLDER` below. Include `--terms` with any spellings the creator has already supplied. If recognition is uncertain, confirm the language with the speaker. For an existing project skip transcription and inspect the selected version.
+3. Run `lereels proofread FOLDER --json`, then follow the [editorial workflow](references/editorial.md) to create and [edit a named copy](../reel/references/script.md) yourself. Check every line, including unflagged speech. Use context and local re-listening to resolve doubtful words. Keep all source passages in order for the original. Deleting or moving rows changes the timeline even with `--pace original`. Skip hooks, story cuts, titles and calls to action.
+4. Use the active name in place of `proof` below. Ask before exporting or replacing earlier work.
+
+**Separate SRT.** For the untouched recording, run `lereels srt FOLDER --name proof --pace original` with the uncut script. Open `proof-captions.srt` alongside the source to check timing. No board, preview or video render is needed. For an existing cut, `lereels srt FOLDER --name proof` follows the selected board. Omit `--name proof` for the default board. For an exported MP4, use the matching SRT from the same render.
+
+**Burned-in captions.** Run `lereels looks FOLDER --name proof` if the person wants to choose a style. Plan with `lereels plan FOLDER --name proof --captions`, adding `--look A` for style A or `--pace normal` to shorten pauses. The default keeps pauses. Resolve every `FIX` and review any questions from `lereels check FOLDER --name proof`. Show the storyboard and receipt from `lereels preview FOLDER --name proof`. Check [placement on a phone](../../docs/review.md#review-the-frame), including small text and both edges of landscape footage. Ask before trying `--framing crop` on a separate plan. After approval, `lereels render FOLDER --name proof` creates the vertical MP4, matching SRT and cover. For captions-only plans, the receipt stays with the preview as `proof-receipt.jpg`.

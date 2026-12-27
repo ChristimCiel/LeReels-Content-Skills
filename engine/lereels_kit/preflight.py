@@ -63,6 +63,7 @@ def staging(folder: Path) -> Iterator[Path]:
     with tempfile.TemporaryDirectory(prefix=".lereels-", dir=folder.parent) as tmp:
         staged = Path(tmp) / "project"
         yield staged
+        staged.chmod(0o700)
         # Another process might have finished here while we were listening. A same-filesystem
         # directory rename also refuses to replace a non-empty directory after the check.
         _available(folder)

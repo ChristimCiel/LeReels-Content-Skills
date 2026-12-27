@@ -8,11 +8,11 @@ from pathlib import Path
 
 import numpy as np
 
-from lereels_kit import board, cli, effects, grounds, paint, sample, sounds
+from lereels_kit import board, cli, effects, grounds, layout, paint, sample, sounds
 from lereels_kit.languages import CHINESE, ENGLISH
 from lereels_kit.layers import _KNOWN, LOOPS, WAYS, Layer, World
 from lereels_kit.looks import DIRECTIONS, FEELS, Look, draw_look
-from lereels_kit.script import MOST
+from lereels_kit.script import ENGLISH_TARGET, MOST, parse
 from lereels_kit.stage import CUTS, SHOTS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,10 +60,32 @@ class Texts(unittest.TestCase):
                 self.assertRegex(text, rf"[` ]{word}`", f"{page}: {word}")
 
     def test_the_caption_rules_are_written_down(self):
-        for text in (TEXTS["skills/captions/SKILL.md"], TEXTS["AGENTS.md"]):
-            self.assertRegex(text, r"(?i)no commas(, no| or) full stops")
-            self.assertIn(f"about {2 * MOST:.0f} letters", text)
-        self.assertIn(f"At most {MOST:.0f} characters in a line", TEXTS["skills/captions/references/traditional-chinese.md"])
+        for name in ("skills/captions/SKILL.md", "AGENTS.md", "skills/reel/references/script.md", "skills/check/SKILL.md"):
+            with self.subTest(file=name):
+                self.assertIn(f"{ENGLISH_TARGET} English words per cue, with a maximum of {MOST}", TEXTS[name])
+                self.assertIn(f"at most {MOST} Chinese characters per cue", TEXTS[name])
+                self.assertRegex(TEXTS[name], r"(?i)(every|each) punctuation break")
+        self.assertIn(f"At most {MOST} characters in a line", TEXTS["skills/captions/references/traditional-chinese.md"])
+
+    def test_safe_area_guides_match_the_canvas(self):
+        for name in ("skills/effects/references/layers.md", "skills/storyboard/references/board.md",
+                     "docs/review.md", "README.md", "docs/zh-TW/README.md"):
+            with self.subTest(file=name):
+                guide = (ROOT / name).read_text("utf-8")
+                self.assertIn(f"{paint.WIDTH} × {paint.HEIGHT}", guide)
+                self.assertIn(f"x = {layout.LEFT}–{layout.RIGHT}", guide)
+                self.assertIn(f"y = {layout.TOP}–{layout.BOTTOM}", guide)
+
+    def test_caption_examples_match_manual_edits(self):
+        for name in ("skills/captions/SKILL.md", "skills/captions/references/traditional-chinese.md"):
+            table = TEXTS[name].split("| Speech or manual edit | Successive cues |", 1)[1].split("\n\n", 1)[0]
+            rows = re.findall(r"^\| (.+?) \| (.+?) \|$", table, re.M)
+            self.assertGreaterEqual(len(rows), 2, name)
+            for speech, expected in rows:
+                with self.subTest(file=name, speech=speech):
+                    lines = parse(f"012 | 24.6 | {speech}")
+                    self.assertEqual([line.text for line in lines], expected.split("<br>"))
+                    self.assertTrue(all(line.id == "012" for line in lines))
 
 
 class Examples(unittest.TestCase):

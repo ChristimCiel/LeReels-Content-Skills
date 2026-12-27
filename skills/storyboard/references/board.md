@@ -5,6 +5,7 @@
 ```json
 {
   "energy": "high",
+  "safe_area": true,
   "goal": "comment",
   "tail": 1.2,
   "scenes": [
@@ -25,8 +26,9 @@
 |---|---|
 | `energy` | `high`, `normal` or `calm`, from the first round of questions |
 | `goal` | `comment`, `save`, `follow`, `share`, `link` or `remember`. Decides the symbol and the usual words of the ending |
+| `safe_area` | New plans set this to `true`. Earlier boards without the field keep their previous layout. To try the new layout, set it on a copy and review the result. |
 | `tail` | how many seconds the picture stays after the last word. 1.2 if you leave it out |
-| `pace` | `tight`, `normal`, `calm`, or `original` to keep every pause. Without it, the pace follows `energy` |
+| `pace` | `tight`, `normal`, `calm`, or `original` to keep every pause. Plans save the chosen pace. Existing boards without it use tight for high energy and normal otherwise. |
 | `music` | a music file from the person, in the project folder. It gets quieter while they speak |
 | `sound` | loudness of the effects: 1 is normal, 0.5 half, 0 none |
 | `meter` | the progress bar: `none`, `top`, `bottom`, or `parts` for one piece per scene |
@@ -47,9 +49,11 @@
 | `ground` | another background: `flat` `stripes` `letters` `split` `dots` `blobs` `checker` `rays` `confetti` `halftone` `speed` `mesh` `grid` `rings` `smoke` `bubbles` `pixels` `stars` `radar` `paper` `lined` `board` `kraft` `waves` `sun` `globe` `circles` `blurred` |
 | `flip` | `true` or `false`, swaps left and right |
 | `captions` | `false` for no captions in this scene, when large words already say it |
-| `caption_y` | height of the captions. Full-screen shots keep them clear of the chin, so you rarely need it |
+| `caption_y` | vertical position of the caption. Check the mouth, chin and space around the line after any adjustment |
 
 ## Shots (`shot`)
+
+New landscape plans use `"framing": "fit"` at the top level. This keeps the complete recording inside each picture window, with zoom and tilt disabled there. Check small details, overlays and transitions on the preview. If the person prefers a closer crop, create a separate version and set `"framing": "crop"` on that board. Omitted framing keeps the original crop behavior.
 
 | Name | What it looks like | Room for effects | Good for |
 |---|---|---|---|
@@ -66,7 +70,7 @@
 
 Some recordings can't be cut out cleanly (a drawn figure, a face mask, a dark room), and `check` tells you so. Then avoid `cutout`, and the effects that cut the person out: `behind`, `trail`, `outline`, `clones`.
 
-The screen is 1080 × 1920. The buttons and account names of Instagram and TikTok cover the lowest 380, so put nothing important there.
+On a 1080 × 1920 frame, keep important content inside x = 60–1020 and y = 150–1540. Align titles, labels and captions with consistent margins. Check both edges of the text while it moves. Transitions and custom layers can cross these guides. Instagram Reels, YouTube Shorts and TikTok vary by device and view. [Preview on a phone](../../../docs/review.md#review-the-frame) before sharing.
 
 ## Cuts (`cut`)
 
@@ -80,7 +84,7 @@ A plain `cut` is right for most scenes. Save the others for `rehook`, `turn` and
 
 All of them take `at` (when: seconds, or words from this scene, also with a shift such as `"water+0.2"`), `until`, `for` (how many seconds it stays), `dx` and `dy` to move them, and `grow` to scale them (1 is the usual size). In a `corner` shot, every effect takes a `heading`.
 
-In a `text`, `\n` starts a new row and `*asterisks*` mark the emphasis. No commas or full stops.
+In a `text`, `\n` starts a new row and `*asterisks*` mark the emphasis. Keep effect labels brief and check their size in the frame. The [caption rules](../../captions/SKILL.md) govern the timed lines in the script.
 
 **Words**
 
