@@ -17,7 +17,7 @@ Plan the edit with the speaker. Use the local engine for cuts, captions, effects
 
 ## Choose the route
 
-Identify one main recording with audible English or Mandarin speech. If there are multiple takes, ask which to use. For stills alone, offer to wait for a voice-over. Never silently discard files. When the language is uncertain, ask the speaker before selecting it manually. Stop if the recording is unsupported.
+Identify one main recording with audible English or Mandarin speech. If there are multiple takes, ask which to use. For stills alone, offer to wait for a voice-over. Never silently discard files. When the language is uncertain, ask the speaker before selecting it manually. If downloads are declined, use only installed tools and models. When the main language is unclear, stop and ask. For unsupported speech, offer to wait for an English or Mandarin voice-over.
 
 - **Quick** for a suggested edit. When the person delegates the choices, use the stated goal or propose a calm edit with one clear takeaway. Complete the permission and script checks. Skip the style questionnaire, suggest one opening and run `lereels plan FOLDER --energy calm --goal remember` with that opening. Finish the custom effects and show the small storyboard and receipt before offering changes, cancellation or export.
 - **Director** for control over pace, style, opening and individual scenes. Follow the three rounds below.
@@ -26,25 +26,27 @@ Neither route authorizes downloads, sharing, replacement or the final render. As
 
 ## Steps
 
-### 1. The file arrives: ask the first round
+### 1. Confirm the recording and setup
 
-Show the first card from the [three rounds of questions](references/questions.md): energy, feeling, goal, material. You don't need to look at the video yet.
+In Quick, skip the style cards and ask only for missing information and permissions. In Director, show the first card from the [three rounds of questions](references/questions.md): energy, feeling, goal, material. You don't need to look at the video yet.
 
-The first time (`~/.lereels/env` does not exist yet), you need permission to download. Put that question on the same card, in place of the one about material: about 400 MB to download, about 700 MB on disk, Python packages and speech models, all of it in `~/.lereels`, nothing else on the system changes. When they agree, run `lereels setup` for English or `lereels setup --lang zh` for Mandarin (add `--ffmpeg` if the computer has no FFmpeg), then check the recording language with `lereels doctor --lang en` or `lereels doctor --lang zh`. Only proceed when that language is ready.
+The first time (`~/.lereels/env` does not exist yet), you need permission to download. In Quick, ask directly. In Director, replace the material question on the first card. Explain that the Python packages and speech models use about 400 MB of downloads and 700 MB of disk space in `~/.lereels`. When they agree, run `lereels setup` for English or `lereels setup --lang zh` for Mandarin (add `--ffmpeg` if the computer has no FFmpeg), then check the recording language with `lereels doctor --lang en` or `lereels doctor --lang zh`. Only proceed when that language is ready.
+
+For landscape video, keep the full frame in the first plan. Inspect both edges and any small text at phone size. Ask before switching to a closer crop. Use a separate variant and review it again.
 
 Once the recording is selected and processing is authorized, start the next step while they answer. The script will be ready when they are.
 
 ### 2. Listen, then edit the script
 
 ```
-lereels listen FILE
+lereels listen FILE --out PRIVATE/FRESH.reel
 ```
 
-Run it in the background if the recording is longer than ten minutes. You get a folder `NAME.reel` with a file `script.txt`, and that script is the edit: delete a line and it is cut, move a line and the order changes.
+Choose an unused path outside the installation and repository for `PRIVATE/FRESH.reel`. Use that path wherever you see `FOLDER`. Run the command in the background if the recording is longer than ten minutes. The project includes `script.txt`, and that script is the edit: delete a line and it is cut, move a line and the order changes.
 
-Read [how to edit the script](references/script.md) and the [caption rules](../captions/SKILL.md) before you touch it. The engine can detect English or Mandarin. If the language is different or the transcript looks unreliable, check with the speaker before editing. If it says that the speech models for one of them are missing, ask before you download those as well. For a sound recording that should show a photo of the speaker, add `--photo PICTURE.jpg`.
+Read [how to edit the script](references/script.md) and the [caption rules](../captions/SKILL.md) before you touch it. The engine can detect English or Mandarin. If the language is different or the transcript looks unreliable, check with the speaker before editing. If it says that the speech models for one of them are missing, ask before you download those as well. For a voice-over with a speaker portrait, add `--photo PICTURE.jpg`. This crops the photo to 9:16. For a landscape photo with important edge details, inspect the photo effect with `lereels effects photo`, then use it in a scene and check both edges with the creator.
 
-### 3. Second round: choose from their own picture
+### 3. Director only: choose from their own picture
 
 Write three opening lines first ([how](../storyboard/SKILL.md)), then put the one you recommend on the style sheet. `|` starts a new row:
 
@@ -54,7 +56,11 @@ lereels looks FOLDER --feel bold --hook "Stop blaming|the beans"
 
 This draws four styles on their own picture, in `looks.jpg`. If they kept a look in this project, it comes first and is called "Yours". Show the sheet, and ask on one card: which style, which opening line, and any name or number you could not hear clearly.
 
+If they reject the first sheet before a plan exists, stay in this round. Keep the script and rerun `looks` with `--again 1` and their new opening. If an edit already exists, create a variant before changing it. Keep the original and ask before replacing the variant’s plan.
+
 ### 4. Storyboard
+
+In Quick, use the calm plan above with the suggested opening. In Director, use the choices from the second card. For example, with style A, high energy and a comment goal, run
 
 ```
 lereels plan FOLDER --look A --hook "the opening they chose" --energy high --goal comment

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lereels_kit import Problem, board, decor, person, sample
+from lereels_kit import Problem, board, cli, decor, person, sample
 from lereels_kit.board import Board, dump, load, review, spoken_words
 from lereels_kit.cut import Cue
 from lereels_kit.looks import DIRECTIONS, Look, draw_look
@@ -25,6 +25,53 @@ def judge(stage, raw, take=None):
     made = Board(raw, stage.plan.cues, stage.plan.seconds, stage.look, Path("."), stage.reel is not None)
     drawn = Stage(take or stage.take, stage.plan, made, stage.look, stage.reel, stage.level * 0 - 30, 0.25)
     return review(made, drawn, spoken_words(stage.plan.cues), [])
+
+
+class Framing(unittest.TestCase):
+    def test_landscape_is_fitted_only_by_default_on_new_plans(self):
+        self.assertTrue(cli._fit({"size": [960, 540]}, None))
+        self.assertFalse(cli._fit({"size": [960, 540]}, "crop"))
+        self.assertFalse(cli._fit({"size": [540, 960]}, None))
+        self.assertFalse(cli._fit({"size": [0, 0]}, None))
+        with self.assertRaises(Problem):
+            cli._fit({"size": [0, 0]}, "fit")
+
+    def test_fitting_a_captions_only_board_does_not_add_graphics(self):
+        base = sample.stage("bold", "calm", scale=0.25)
+        take = {**base.take, "size": [960, 540], "faces": []}
+        raw = {"rules": "captions", "framing": "fit", "scenes": []}
+        made = Board(raw, base.plan.cues, base.plan.seconds, base.look, Path("."), True)
+        stage = Stage(take, base.plan, made, base.look, base.reel, base.level, 0.25)
+        self.assertTrue(stage.captions)
+        for scene in made.scenes:
+            self.assertTrue(scene.window.fitted)
+            self.assertFalse(scene.decor)
+            self.assertFalse(scene.layers)
+
+    def test_fit_protects_the_whole_frame_during_camera_motion(self):
+        base = sample.stage("bold", "calm", scale=0.25)
+        take = {**base.take, "size": [960, 540], "faces": []}
+        raw = {"framing": "fit", "scenes": [{"shot": "top", "lines": "001", "effects": [{"use": "push"}]}]}
+        made = Board(raw, base.plan.cues, base.plan.seconds, base.look, Path("."), True)
+        stage = Stage(take, base.plan, made, base.look, base.reel, base.level, 0.25)
+        scene = made.scenes[0]
+        w = scene.window
+        self.assertTrue(w.fitted)
+        self.assertAlmostEqual(w.w / w.h, 16 / 9)
+        self.assertEqual(stage._crop(0, w, 1.4), (0, 0, 960, 540))
+        scene.moves.append({"move": "shake", "at": 0.0})
+        stage.frame.fill(0)
+        stage.frame[:, 0] = 255
+        edge = stage.frame.copy()
+        stage._shake(scene, 0.0)
+        np.testing.assert_array_equal(stage.frame, edge)
+        for t in (0, 0.2, 0.5):
+            matrix = stage._matrix(scene, w, 0, t, 1)
+            for dx, dy in ((0, 0), (1, 1)):
+                source = matrix @ [w.x + dx * w.w - 0.5, w.y + dy * w.h - 0.5, 1]
+                np.testing.assert_allclose(source, [dx * 960 - 0.5, dy * 540 - 0.5], atol=0.001)
+        with self.assertRaises(Problem):
+            Board({**raw, "framing": "fitx"}, base.plan.cues, base.plan.seconds, base.look, Path("."), True)
 
 
 class English(unittest.TestCase):

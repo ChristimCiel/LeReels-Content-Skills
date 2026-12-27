@@ -199,6 +199,8 @@ class Board:
         if not isinstance(known, list) or not all(isinstance(item, str) and item.strip() for item in known):
             raise Problem("Use a list of confirmed words at the top of the storyboard.")
         self.raw, self.cues, self.look, self.folder, self.has_picture = raw, cues, look, folder, has_picture
+        if raw.get("framing", "crop") not in ("fit", "crop"):
+            raise Problem("Choose fit or crop for storyboard framing.")
         energy = str(raw.get("energy", "normal")).lower()
         self.energy = ENERGIES.get(energy, energy)
         self.tongue = spoken_in(" ".join(c.text for c in cues))

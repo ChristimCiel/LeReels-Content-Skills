@@ -20,7 +20,7 @@ Run `lereels check FOLDER --json` on the selected version. Only a complete schem
 
 ## A video made with something else
 
-Transcribe it with `lereels listen FILE`, and compare it with the captions on the screen, sentence by sentence. The engine can't read text in a picture, so take pictures and look: one every half second for the first three seconds, then one every two seconds.
+Transcribe it with `lereels listen FILE --out PRIVATE/FRESH.reel` with an unused private path outside the installation, and compare it with the captions on the screen, sentence by sentence. The engine can't read text in a picture, so take pictures and look: one every half second for the first three seconds, then one every two seconds.
 
 ## What to look for
 

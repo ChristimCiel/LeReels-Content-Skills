@@ -24,8 +24,10 @@ Use the app for custom covers, scheduling where available or other settings outs
 
 After [installation](../README.md#set-it-up), run from the repository root. First launch may install dependencies. These checks do not contact a platform. Use the sample for practice only.
 
+Choose one line to practice. For Instagram, enter a caption and then `/end` on its own line. Wait for the Feed and AI disclosure questions and answer each separately. Look for “Rehearsal complete. Nothing sent or saved.” Remove `--rehearse` for a file check alone.
+
 ```sh
-engine/lereels publish examples/coffee/reel.mp4 --platform instagram
+engine/lereels publish examples/coffee/reel.mp4 --platform instagram --rehearse
 engine/lereels publish examples/coffee/reel.mp4 --platform threads --rehearse
 engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 ```

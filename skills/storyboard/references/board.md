@@ -51,6 +51,8 @@
 
 ## Shots (`shot`)
 
+New landscape plans use `"framing": "fit"` at the top level. This keeps the complete recording inside each picture window, with zoom and tilt disabled there. Check small details, overlays and transitions on the preview. If the person prefers a closer crop, create a separate version and set `"framing": "crop"` on that board. Omitted framing keeps the original crop behavior.
+
 | Name | What it looks like | Room for effects | Good for |
 |---|---|---|---|
 | `full` | the speaker fills the screen | above the head, behind the person | feelings, stories |

@@ -47,6 +47,16 @@ class Window:
     caption: float = 1330
     zone: Box = (80, 1010, 920, 230)  # x, y, width, height that effects may fill
     beside: Box | None = None  # the place next to a small picture of the speaker, where a heading stands
+    fitted: bool = False
+
+    def fit(self, size: tuple[int, int]) -> Window:
+        """Contain the entire recording without changing the slots for captions and effects."""
+        if not self.show:
+            return self
+        w, h = size
+        scale = min(self.w / w, self.h / h)
+        return replace(self, x=self.x + (self.w - w * scale) / 2, y=self.y + (self.h - h * scale) / 2,
+                       w=w * scale, h=h * scale, turn=0, radius=0, arch=False, cut=False, close=1, fitted=True)
 
     @property
     def full(self) -> bool:
@@ -191,9 +201,12 @@ class Stage:
         self.sharp = reel is not None and take["size"][0] < 1000
         for k, scene in enumerate(board.scenes):
             scene.window = windows(look, scene.shot, scene.flip, reel is not None)
+            if board.raw.get("framing") == "fit":
+                scene.window = scene.window.fit(self.size)
             scene.look = look.turned(scene.tone) if scene.tone and not scene.window.full else look
             scene.prepare(self.world(scene))
-            if not scene.window.full and board.raw.get("decor", True):
+            plain_fit = scene.window.fitted and board.raw.get("rules") == "captions"
+            if not scene.window.full and not plain_fit and board.raw.get("decor", True):
                 extra = [Layer({**spec}, self.world(scene)) for spec in decor(scene.look, scene, k + 1, len(board.scenes))]
                 for layer in extra:
                     layer.end = 1e9
@@ -262,6 +275,8 @@ class Stage:
     def _crop(self, piece: int, window: Window, zoom: float) -> Box:
         """The part of the recording to show: x, y, width, height."""
         w, h = self.size
+        if window.fitted:
+            return 0, 0, w, h
         aspect = window.w / window.h
         cw, ch = (w, w / aspect) if w / aspect <= h else (h * aspect, h)
         k = max(zoom * window.close, 1.0)
@@ -350,7 +365,7 @@ class Stage:
 
     def _matrix(self, scene, window: Window, n: int, t: float, k: float) -> np.ndarray:
         """Screen (times k) to recording."""
-        zoom, dx, dy, turn = self._zoom(scene, t, n)
+        zoom, dx, dy, turn = (1.0, 0.0, 0.0, 0.0) if window.fitted else self._zoom(scene, t, n)
         x, y, cw, ch = self._crop(self._piece(n), window, zoom)
         s = cw / window.w
         cx, cy = window.x + window.w / 2 + dx, window.y + window.h / 2 + dy
@@ -669,6 +684,8 @@ class Stage:
             self.canvas.restore()
 
     def _shake(self, scene, t: float) -> None:
+        if scene.window.fitted:  # Moving the finished frame could clip a fitted edge.
+            return
         dx = dy = turn = 0.0
         for m in scene.moves:
             if m["move"] == "shake" and 0 <= t - m["at"] < m.get("for", 0.35):

@@ -82,7 +82,7 @@ codex plugin marketplace add "$HOME/lereels-plugin" &&
 codex plugin add lereels@lereels-content-skills
 ```
 
-提供助理可讀取的 MP4、MOV、M4A、MP3 或 WAV 檔案路徑。橫式影片會以講者臉部為中心裁成直式。
+提供助理可讀取的 MP4、MOV、M4A、MP3 或 WAV 檔案路徑。橫式影片做成直式初稿時，預設保留完整寬度。
 
 > 先讀 AGENTS.md，用 reel 技能把 my-take.mp4 剪成直式短影音。保留自然的說話節奏。輸出前先給我看分鏡，標出所有我沒說過的文案。
 
@@ -141,6 +141,8 @@ engine/lereels render coffee.reel
 ```
 
 到 `coffee.reel/` 查看 `reel.mp4`（1080 × 1920 成片）、`reel.srt`（字幕）、`reel-cover.jpg`（封面）和 `reel-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
+
+新建分鏡會保留橫式影片的完整寬度。預覽時請檢查畫面邊緣及小視窗內的文字。需要拉近主體時，可以另建版本，在規劃分鏡時加上 `--framing crop`。
 
 ### 試做另一個開場
 

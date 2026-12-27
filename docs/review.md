@@ -8,6 +8,8 @@ Pick one English or Mandarin recording with audible speech. For a folder or mult
 
 ## Review a change in isolation
 
+For landscape footage, new plans preserve the full image inside each picture window. Check words at both edges and any small inset. If a closer view would help, ask first and try `--framing crop` on a new plan. Existing storyboards keep their framing. Switching the board's `framing` between `fit` and `crop` requires a new review.
+
 ```sh
 engine/lereels variant coffee.reel --name alternate
 engine/lereels compare coffee.reel --name alternate

@@ -24,10 +24,12 @@
 
 [完成安裝](README.md#本機安裝)後，從專案根目錄執行。第一次啟動可能需要下載套件。下列檢查不會連到社群平台。內附影片只供練習。
 
+一次選一行演練。以 Instagram 為例，輸入文案後，另起一行輸入 `/end`。等提示出現，再分別回答是否分享到動態消息、是否加上 AI 揭露標籤。看到「演練結束。未登入、未傳送、未儲存貼文。」就完成了。只查檔案時，移除 `--rehearse`。
+
 ```sh
-engine/lereels publish examples/coffee/reel.mp4 --platform instagram
-engine/lereels publish examples/coffee/reel.mp4 --platform threads --rehearse
-engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
+engine/lereels publish examples/coffee/reel.mp4 --platform instagram --rehearse --lang zh
+engine/lereels publish examples/coffee/reel.mp4 --platform threads --rehearse --lang zh
+engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse --lang zh
 ```
 
 省略影片路徑可查看設定說明。加上 `--rehearse` 可離線演練文案與設定，不需要憑證，不會上傳或儲存草稿。離線設定、預檢及演練可加 `--lang zh` 顯示繁體中文提示。帳號確認、正式發佈與中斷復原使用英文。

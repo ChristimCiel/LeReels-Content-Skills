@@ -82,7 +82,7 @@ codex plugin marketplace add "$HOME/lereels-plugin" &&
 codex plugin add lereels@lereels-content-skills
 ```
 
-Give the assistant the path to an MP4, MOV, M4A, MP3 or WAV file it can read. A landscape video will be cropped to portrait around the speaker’s face.
+Give the assistant the path to an MP4, MOV, M4A, MP3 or WAV file it can read. The first portrait draft keeps the full width of a landscape recording.
 
 > Read AGENTS.md and use the reel skill to edit my-take.mp4. Keep the delivery natural. Show me the storyboard and flag any wording I didn’t say before you render.
 
@@ -141,6 +141,8 @@ engine/lereels render coffee.reel
 ```
 
 In `coffee.reel/`, open `reel.mp4` (1080 × 1920), `reel.srt` (captions), `reel-cover.jpg` (cover) and `reel-receipt.jpg` (text review). Check the render report for audio, frame and timing issues.
+
+New plans keep the full width of landscape footage. Check text near the edges and in small insets. For a closer crop, try `--framing crop` on a separate plan.
 
 ### Try a different opening
 

@@ -2,6 +2,7 @@
 
 ## 0.5.0 · Unreleased
 
+- Fit the full width of landscape footage in new picture windows. Keep existing edits intact and offer an explicit crop option.
 - Keep an English Quick opening from trailing into an unfinished phrase when space runs out.
 - Check readiness for a specific language with `doctor --lang`. Flag repeated word endings when the second transcript differs.
 - Review question marks and statements separately. Confirm split captions row by row. Compare caption edits by line and renew earlier reviews.

@@ -30,6 +30,7 @@ usage: engine/lereels <command>
                               the first complete storyboard: DIR/board.json
   plan DIR --captions [--pace original|calm|normal|tight] [--look A]
                               only captions on the full picture, no effects
+  plan DIR --framing fit|crop  landscape defaults to fit. Choose crop for a closer view.
   check DIR [--json]          check the edit, or return a structured review and revision
   variant DIR --name NEW [--from SOURCE]
                               copy a storyboard, script and look to a new name
@@ -184,7 +185,10 @@ def _looks(args) -> int:
     _, _, plan = cut_script(project, take, Path(args.script) if args.script else project.script, "normal", 0.0)
     ids, stages = {x["id"]: x for x in take["lines"]}, []
     for raw in offers:
-        draft = first_board(plan.cues, take["words"], ids, Look(raw), "high", "comment", project.reel() is not None, 0.0, take.get("cut", True), args.hook)
+        fit = _fit(take, None)
+        draft = first_board(plan.cues, take["words"], ids, Look(raw), "high", "comment", project.reel() is not None, 0.0, not fit and take.get("cut", True), args.hook)
+        if fit:
+            draft["framing"] = "fit"
         stages.append(open_stage(Job(args.folder, args.script, None, None, "normal", 0.3, args.video), raw_board=draft, raw_look=raw).stage)
     out = _output(project, args, project.file("looks.jpg"))
     with project.render_target(out, offers=offers) as staged:
@@ -194,6 +198,13 @@ def _looks(args) -> int:
         print(f"{letter} {label} ({raw['direction']}, {DIRECTIONS[raw['direction']]['feel']}): {about}" + (". The look this person kept" if raw is own else ""))
     print(f"NEXT: show {out} and let the person choose a letter, more looks (--again {args.again + 1}), or say what should be different. Then {_next(args, 'plan')[:-1]} --look A --energy normal --goal comment`")
     return 0
+
+
+def _fit(take, framing: str | None) -> bool:
+    width, height = take["size"]
+    if framing == "fit" and not width:
+        raise Problem("Choose a recording with a picture to use --framing fit.")
+    return width > height if framing is None else framing == "fit"
 
 
 def _plan(args) -> int:
@@ -241,14 +252,19 @@ def _plan(args) -> int:
     _, review, plan = cut_script(project, take, Path(args.script) if args.script else project.script, pace, 1.2)
     if not plan.cues:
         raise Problem("No caption matches the recording: " + "; ".join(review.stop[:3]))
+    fit = _fit(take, args.framing)
     if args.captions:
-        text = json.dumps({"rules": "captions", "pace": pace, "scenes": []}, ensure_ascii=False, indent=1) + "\n"
+        board = {"rules": "captions", "pace": pace, "scenes": []}
     else:
         ids = {x["id"]: x for x in take["lines"]}
-        board = quick_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, take.get("cut", True), args.hook)
+        board = quick_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, not fit and take.get("cut", True), args.hook)
         board["pace"] = pace
-        text = dump(board)
+    if fit:
+        board["framing"] = "fit"
+    text = json.dumps(board, ensure_ascii=False, indent=1) + "\n" if args.captions else dump(board)
     project.save_plan(text, raw, args.force)
+    if fit:
+        print("Full frame in picture windows. Check edge detail and text size in the preview. For a closer view, ask before using --framing crop on a new edit.")
     remember(raw["direction"])
     if args.captions:
         print(f"{project.board}: captions only, {len(plan.cues)} of them, {plan.seconds - plan.tail / FPS:.0f} s, look {raw['direction']}, pace {pace}")
@@ -587,6 +603,7 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--again", type=int, default=0)
             sub.add_argument("--hook")
         if name == "plan":
+            sub.add_argument("--framing", choices=["fit", "crop"], help="Fit the picture inside its window or crop to fill it.")
             sub.add_argument("--energy", choices=list(ENERGY), default="normal", type=lambda v: ENERGIES.get(v, v))
             sub.add_argument("--goal", choices=list(_ASKS), default="comment")
             sub.add_argument("--hook")
