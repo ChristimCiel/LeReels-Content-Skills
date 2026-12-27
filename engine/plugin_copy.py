@@ -62,6 +62,7 @@ engine/lereels_kit/__init__.py
 engine/lereels_kit/board.py
 engine/lereels_kit/captions.py
 engine/lereels_kit/cli.py
+engine/lereels_kit/context.py
 engine/lereels_kit/color.py
 engine/lereels_kit/cut.py
 engine/lereels_kit/decor.py
@@ -76,6 +77,7 @@ engine/lereels_kit/looks.py
 engine/lereels_kit/media.py
 engine/lereels_kit/paint.py
 engine/lereels_kit/person.py
+engine/lereels_kit/phonetics.py
 engine/lereels_kit/plan.py
 engine/lereels_kit/preflight.py
 engine/lereels_kit/project.py

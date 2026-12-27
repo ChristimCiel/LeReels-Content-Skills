@@ -44,7 +44,9 @@ Before planning, read each cue with the one before and after it. Check the last 
 
 ### 4. Write what is said
 
-Fix misheard words. Remove fillers and repetitions only when the person wants a cut. Don't turn speech into written English, don't swap in synonyms, and don't add anything. People hear and read at the same time, so they notice when the two don't match.
+Fix misheard words. Use the speaker's full point and the action in each sentence to choose between sound-alikes. In a baking video, `flower` might mean `flour` when dusting a board and still be correct when decorating a cake. Check every occurrence separately. Never replace a word throughout the script by default.
+
+Remove fillers and repetitions only when the person wants a cut. Don't turn speech into written English, don't swap in synonyms, and don't add anything. People hear and read at the same time, so they notice when the two don't match.
 
 ### 5. Figures
 
@@ -64,7 +66,7 @@ Mark them with asterisks: `*not the beans*`. About one in every three or four li
 
 1. Use the requested format and keep pauses unless asked to cut. Clarify only if the choice between a separate SRT and burned-in captions is missing. If setup is needed, ask before downloading. Use `lereels setup --lang en` and `lereels doctor --lang en` for English. Substitute `zh` for Mandarin.
 2. Run `lereels listen FILE --out PRIVATE/FRESH.reel` with an unused private path outside the installation. Use that path for `FOLDER` below. Include `--terms` with any spellings the creator has already supplied. If recognition is uncertain, confirm the language with the speaker. For an existing project skip transcription and inspect the selected version.
-3. Run `lereels proofread FOLDER --json`, then follow the [editorial workflow](references/editorial.md) to create and [edit a named copy](../reel/references/script.md) yourself. Check every line, including unflagged speech. Use context and local re-listening to resolve doubtful words. Keep all source passages in order for the original. Deleting or moving rows changes the timeline even with `--pace original`. Skip hooks, story cuts, titles and calls to action.
+3. Run `lereels proofread FOLDER --json`, then follow the [editorial workflow](references/editorial.md) to create and [edit a named copy](../reel/references/script.md) yourself. Check every line, including unflagged speech. Use `--context` for supported homophones before editing, review repairs and deferred items, and re-listen locally to doubtful passages. Keep all source passages in order for the original. Deleting or moving rows changes the timeline even with `--pace original`. Skip hooks, story cuts, titles and calls to action.
 4. Use the active name in place of `proof` below. Ask before exporting or replacing earlier work.
 
 **Separate SRT.** For the untouched recording, run `lereels srt FOLDER --name proof --pace original` with the uncut script. Open `proof-captions.srt` alongside the source to check timing. No board, preview or video render is needed. For an existing cut, `lereels srt FOLDER --name proof` follows the selected board. Omit `--name proof` for the default board. For an exported MP4, use the matching SRT from the same render.

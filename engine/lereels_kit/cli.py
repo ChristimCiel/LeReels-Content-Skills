@@ -24,7 +24,7 @@ usage: engine/lereels <command>
 
   listen FILE [--out DIR] [--terms A,B] [--lang en|zh] [--photo FACE.jpg]
                               read a video or a sound recording once and write DIR/script.txt
-  proofread DIR [--json] [--relisten 001,003 | --save-as NEW | --anchors 001,003]
+  proofread DIR [--json] [--relisten 001,003 | --save-as NEW | --anchors 001,003] [--context]
                               inspect the whole take, hear a passage again or make a separate working script
   looks DIR [--feel bold|clean|story|tech] [--hook "FIRST ROW|SECOND ROW"] [--count 4] [--again N]
                               draw new looks on the person's own picture: DIR/looks.jpg
@@ -174,7 +174,14 @@ def _proofread(args) -> int:
     from .proofread import inspect, summary
 
     try:
-        result = inspect(args.folder, args.video, args.relisten, args.save_as, args.expect, args.anchors)
+        context = None
+        if args.context:
+            from .context import read_proposal
+
+            if args.anchors is not None or args.relisten is not None:
+                raise Problem("Use --context on its own or with --save-as, after reviewing the source.")
+            context = read_proposal(sys.stdin)
+        result = inspect(args.folder, args.video, args.relisten, args.save_as, args.expect, args.anchors, context)
     except (Problem, OSError, ValueError, KeyError, TypeError, IndexError, EOFError, AttributeError) as error:
         if not args.json:
             raise
@@ -661,6 +668,7 @@ def main(argv: list[str] | None = None) -> int:
     proof.add_argument("folder")
     proof.add_argument("--name", dest="video", help="Read this version instead of the original script.")
     proof.add_argument("--json", action="store_true", help="Include every source row, current cue and local spelling hint.")
+    proof.add_argument("--context", action="store_true", help="Check the assistant's JSON on stdin against this transcript. Add --save-as NEW to apply safe homophones on a copy.")
     proof.add_argument("--expect", metavar="REVISION", help="Stop if the script or transcript changed since the previous read.")
     action = proof.add_mutually_exclusive_group()
     action.add_argument("--relisten", metavar="IDS", help="Hear up to 12 numbered passages again with the installed models.")

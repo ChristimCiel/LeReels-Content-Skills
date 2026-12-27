@@ -108,6 +108,16 @@ class Language(unittest.TestCase):
 
 
 class Library(unittest.TestCase):
+    def test_audio_ending_keeps_long_advice_in_the_original_captions(self):
+        scene = sample.scene()
+        scene.shown, scene.goal = False, "remember"
+        result = effects.closing(scene)
+        self.assertEqual([layer.get("icon") for layer in result["layers"]], ["lightbulb"])
+        self.assertFalse(any("text" in layer for layer in result["layers"]))
+        self.assertTrue(result.get("captions", True))
+        scene.shown = True
+        self.assertFalse(effects.closing(scene)["layers"])
+
     def test_every_effect_in_every_direction(self):
         with tempfile.TemporaryDirectory() as tmp:
             cv2.imwrite(str(Path(tmp) / "photo.jpg"), np.full((400, 300, 3), 180, np.uint8))

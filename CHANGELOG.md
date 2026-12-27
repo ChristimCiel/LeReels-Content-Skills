@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.3 · Public preview · 2026-12-28
+
+- Give the editing assistant similar-sounding readings from the second Mandarin recognizer and English spelling candidates. Check unflagged speech against the whole recording.
+- Use `proofread --context` to validate the assistant's proposed spellings against the current transcript and its supporting lines. Preview changes or apply them to a new script with `--save-as`. Keep the original recording, transcript and timing.
+- Defer ambiguous replacements, protected terms, sensitive changes and unresolved readings. Review the corrected copy before export. The speech models are unchanged.
+- Give audio-only edits a visual ending when a long conclusion needs to stay in timed captions.
+
 ## 0.5.2 · Public preview · 2026-12-28
 
 - Keep Mandarin comparisons, paired descriptions and results together in the first transcript and edited captions. Give spoken English corrections room after a pause.

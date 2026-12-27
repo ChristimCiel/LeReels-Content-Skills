@@ -58,7 +58,7 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 </p>
 
 <p align="center">
-  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.2.svg" alt="Version 0.5.2"></a>
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.3.svg" alt="Version 0.5.3"></a>
   <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
@@ -87,6 +87,10 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 ## 搭配 AI 助理
 
 助理會[擔任編導、撰寫畫面文案並校對字幕](../../skills/captions/references/editorial.md)。它會先聽完整段，找出原話支持的一個主張，保留必要的前提與例外，再對照原音逐句校稿。所有修改都在副本上完成。重聽後仍有影響意思的疑點，才會集中問你一次，你用平常的說法回答就好。
+
+**同音字會依每次出現的語境個別判斷。** 助理會先讀完整段，對照主張和另一段原話。例如園藝教學中，「盆土還是乾的」支持把「在澆一次水」改成「再澆一次水」，「在陽台澆水」則保留原字。有充分依據才改到新副本，原稿與時間軸不變。無須另備 AI 金鑰。
+
+單獨執行 CLI 會保留原始辨識結果。搭配 AI 助理時，剪輯前會多做一次[上下文校字](../../skills/captions/references/editorial.md#apply-supported-spellings-once)。輸出前請核對副本，特別留意姓名、數量和限定條件。
 
 選 **Quick**，直接看初剪。選 **Director**，自己決定節奏、畫風，並從同一主張的三種開場中選一種。兩種流程都會在輸出前請你確認。只做原片字幕時，每段原話和順序都會保留。橫式影片做成直式初稿時，預設保留完整寬度。
 
@@ -280,4 +284,4 @@ engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
 
 ## 專案資訊
 
-**版本**：0.5.2 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.5.3 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)

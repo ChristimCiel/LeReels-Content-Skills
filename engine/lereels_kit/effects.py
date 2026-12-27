@@ -1149,6 +1149,11 @@ def closing(c: Scene, text: str = "", ask: str = "", goal: str = "", at=0, style
     if c.full:
         y0, h = c.open_top[0] - c.open_top[1] / 2, max(c.open_top[1], 240)
     then = t
+    # A long closing thought stays in timed captions. On audio alone
+    # give it a visual ending without quoting just part of a warning.
+    if not text and not ask and not c.shown and c.alone:
+        layers.append({"icon": symbol, "size": 320, "x": x0 + w / 2, "y": y0 + h / 2,
+                       "fill": "ink", "at": t, "in": "rise", "loop": "float", "out": "none"})
     if text and c.narrow:
         words_ = _column(c, text)
         layers.append({**words_, "at": t, "in": {"name": "unmask", "by": "char", "gap": 0.05}, **lettering(c, words_["size"])})

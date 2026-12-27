@@ -37,6 +37,17 @@ Start a new cue at every punctuation break, even in a manual edit. If you type `
 
 For captions timed to the original recording, keep every passage in order. Fix recognition and cue breaks only. For a cut, follow the editing sequence below.
 
+### After a spelling correction
+
+Read each changed line with its neighbors. If the old break splits a word or phrase, move the break on the working copy. For a phrase that spans several neighboring IDs, repeat the same joined IDs on consecutive rows. For example, after correcting `break` to `brake`, move the break in `ease off the brake / pedal slowly` so that `brake pedal` stays together.
+
+```
+002+003 | | ease off
+002+003 | | the brake pedal slowly
+```
+
+Only regroup an uninterrupted phrase with resolved readings. Keep every word in order and preserve punctuation breaks, pauses and notes. Run `proofread` again on the copy, check the changed source IDs and compare the resulting captions with the audio. If timing or meaning changes, restore the original breaks and review the passage.
+
 ## The engine's notes
 
 - `? this / that`: the two listenings heard different words. Check the surrounding speech and re-listen. Include unresolved names, figures and other material differences in one short question. Remove only resolved notes.

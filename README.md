@@ -58,7 +58,7 @@ Transcription and rendering run locally. Your AI app may send transcripts, previ
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.2.svg" alt="Version 0.5.2"></a>
+  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.3.svg" alt="Version 0.5.3"></a>
   <a href="LICENSE.md"><img src="docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
 </p>
@@ -87,6 +87,10 @@ When the speaker says “92 degrees,” a thermometer rises. Keep that idea, cha
 ## Use an AI assistant
 
 Your assistant [directs the cut, writes titles and checks captions](skills/captions/references/editorial.md). It listens for one point the recording supports, keeps the qualifications and checks the words against the audio. It edits a copy and groups any remaining questions about meaning into one message. You can answer in plain language.
+
+**Words that sound alike.** Your assistant checks each occurrence against the point of the recording and another passage. In a baking lesson it might change “dust the board with flower” to “dust the board with flour” while keeping “a flower on the table.” It applies supported corrections to a new script, keeps the original timing and flags uncertain readings for review. No extra AI key is required.
+
+The manual CLI keeps the raw transcript. With an assistant, [contextual proofreading](skills/captions/references/editorial.md#apply-supported-spellings-once) adds a spelling check before the cut. Review the copy before export, especially names, quantities and limits.
 
 Choose **Quick** to see a first cut. Choose **Director** to pick the pace, style and one of three openings for the same point. Both pause for your review before export. For subtitles alone, the assistant keeps every passage in order. The first portrait draft keeps the full width of a landscape recording.
 
@@ -280,4 +284,4 @@ Open an issue first. Please use only the bundled example or invented material. K
 
 ## Project details
 
-**Version:** 0.5.2 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
+**Version:** 0.5.3 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)

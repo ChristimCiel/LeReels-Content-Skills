@@ -12,6 +12,7 @@ from shlex import quote
 import numpy as np
 
 from . import Problem, listen, media, script
+from .context import contextual_copy, sound_hints
 from .project import Project
 from .text import is_han, likeness, negations, units
 
@@ -132,7 +133,7 @@ def _evidence(source, lines, keys):
     return result
 
 
-def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors=None):
+def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors=None, context=None):
     project = Project.open(folder, name)
     if not project.script.is_file():
         raise Problem(f"Missing script: {project.script.name}. Choose a version with a script.")
@@ -149,12 +150,21 @@ def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors
         _relisten(project, take, [source[k] for k in _ids(relisten, source)])
     evidence = _evidence(source, lines, _ids(anchors, source)) if anchors is not None else []
     revised, repairs = _copy(text, take, source, lines)
+    deferred = []
+    if context is not None:
+        if relisten is not None or anchors is not None:
+            raise Problem("Review the source separately before applying contextual corrections.")
+        revised, changes, deferred = contextual_copy(context, revision, revised, take, source)
+        repairs.extend(changes)
+        evidence = _evidence(source, lines, context["anchors"])
     report = {
         "schema": 1, "revision": revision, "version": name, "language": take["language"],
         "status": "missing" if any(r["status"] == "missing" for r in evidence) else "review",
         "source": list(source.values()), "terms": take.get("terms", []),
         "term_hints": _terms(take.get("terms", []), source),
         "script": [{"id": line.id, "text": line.text, "note": line.note} for line in lines],
+        "sound_hints": sound_hints(take),
+        "deferred": deferred,
         "repairs": repairs, "anchors": evidence, "saved_as": save_as,
     }
     # Finish validation before creating any file. The report always describes the input revision.
@@ -175,6 +185,10 @@ def summary(report):
             rows.append(f'  {voice["model"]} {voice["start"]:.1f}–{voice["end"]:.1f}s  {voice["text"]}')
     for hint in report["term_hints"]:
         rows.append(f'Check spelling near {"+".join(hint["ids"])}: {hint["term"]}')
+    for hint in report["sound_hints"]:
+        rows.append(f'{hint["id"]}  {hint["heard"]} / {", ".join(hint["other"])} ({hint["source"]}, check in context)')
+    for item in report["deferred"]:
+        rows.append(f'{item["id"]}  Left unchanged: {item["reason"]}')
     for change in report["repairs"]:
         rows.append(f'{change["id"]}  {change["before"]} → {change["after"]}')
     for item in report["anchors"]:

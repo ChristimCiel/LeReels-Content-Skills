@@ -287,6 +287,13 @@ def _second_opinion(heard: list[dict], other: str) -> list[dict]:
         said, alt = "".join(t[0] for t in mine[i0:i1]), "".join(t[0] for t in theirs[j0:j1])
         number = [t[0] for t in mine[i0:i1] if re.search(r"\d", t[0])] != [t[0] for t in theirs[j0:j1] if re.search(r"\d", t[0])]
         alike = len(said) == len(alt) and said and all(likeness(x, y) >= 0.95 for x, y in zip(said, alt))
+        # A different spelling of the same sound used to disappear here.
+        # Attach it to the timed word, without creating a blocking question
+        # or letting the second listener replace the primary transcript.
+        if alike and not number and negations(said) == negations(alt) and all(is_han(c) for c in said + alt):
+            reading = to_traditional(alt)
+            if reading != to_traditional(said):
+                heard[first]["sound_alike"] = {"text": reading, "length": last - first}
         tiny = len(said) <= 1 and len(alt) <= 1 and (not said or not alt or likeness(said, alt) < 0.5)
         if not number and negations(said) == negations(alt) and (alike or re.fullmatch("[a-z]", alt) or tiny):
             continue
