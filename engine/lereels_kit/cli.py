@@ -247,7 +247,7 @@ def _looks(args) -> int:
     for letter, raw in zip(_LETTERS, offers):
         label, about = of(take["language"]).looks[raw["direction"]]
         print(f"{letter} {label} ({raw['direction']}, {DIRECTIONS[raw['direction']]['feel']}): {about}" + (". The look this person kept" if raw is own else ""))
-    print(f"NEXT: show {out} and let the person choose a letter, more looks (--again {args.again + 1}), or say what should be different. Then {_next(args, 'plan')[:-1]} --look A --energy normal --goal comment`")
+    print(f"NEXT: show {out} and let the person choose a letter, more looks (--again {args.again + 1}), or say what should be different. Then {_next(args, 'plan')} with their chosen --look, --energy and --goal (remember for no call to action).")
     return 0
 
 
@@ -576,8 +576,9 @@ def _effects(name: str | None) -> int:
     print(f"{name}: {inspect.getdoc(make)}")
     print(f"settings: {', '.join(settings)}")
     example = sample.EXAMPLES[name]
+    print("Structure only. Replace every <LR:…> field, figure, icon and file with material from this project. Omit unsupported claims.")
     print("in a storyboard: " + json.dumps({"use": name, **example}, ensure_ascii=False))
-    print("what it is made of here (copy it, change it, give it a name: that is an effect of your own):")
+    print("layer structure only; adapt the timing and layout to this scene:")
     for part, rows in make(sample.scene(), **example).items():
         if isinstance(rows, list) and rows:
             print(f'"{part}": [')

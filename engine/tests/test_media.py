@@ -12,6 +12,16 @@ import numpy as np
 from lereels_kit import Problem, media
 
 
+def make_export(path):
+    """Temporary color and silence, with edit lists for the publishing preflight."""
+    media.run(
+        "-y", "-f", "lavfi", "-i", "color=s=540x960:r=30",
+        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "4",
+        "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
+        "-use_editlist", "1", "-metadata", "comment=Made with LeReels", path,
+    )
+
+
 class Files(unittest.TestCase):
     def setUp(self):
         self.box = tempfile.TemporaryDirectory()

@@ -8,6 +8,8 @@ description: The storyboard and rhythm of a talking-head short video. Writes the
 If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
 Ask before any download, including dependencies on first launch. Skip setup for text-only work.
 
+Follow the [source rule](../../AGENTS.md#source-of-every-edit) before opening any media. Guide text illustrates structure only. Derive every title, word trigger and graphic from this project.
+
 ## Write one sentence first
 
 Reuse the [editorial workflow](../captions/references/editorial.md) from the cut. For a recording, keep the main point and supporting source IDs in view. Test each scene against that point, including what might disprove or qualify it. Preserve necessary context. For a topic alone, label the proposed angle as a draft and never invent a source ID.
@@ -34,7 +36,7 @@ For a title, try two short rows and put asterisks around the one that carries th
 | Way | Example | Good for |
 |---|---|---|
 | Contrast | The watch is real / *So why the lawsuit?* | conclusions that go against common sense |
-| Overturn | Bitter coffee? / *It's not the beans* | when everybody blames the wrong thing |
+| Overturn | Late again? / *Check the timetable* | when everybody blames the wrong thing |
 | Cost | Skip this step / *and lose the rest* | when there is a clear loss |
 | Ask them | Would you / *sign this?* | choices and opinions |
 | Result first | A tiny shop won / *in court* | stories |
@@ -61,7 +63,7 @@ Make every one look different. `rehook` has five kinds of `style`: 0 everything 
 ## The ending
 
 - Let the large words answer the opening. If it asked "So why the lawsuit?", this is where the answer goes.
-- For `remember`, stop on the answer. If the creator wants an action, choose one concrete request such as "Save it for your next cup" and put new wording on the receipt.
+- For `remember`, stop on the answer. If the creator wants an action, choose one concrete request such as "Save it for your next trip" and put new wording on the receipt.
 - If the last line leads back into the first one, the video loops nicely.
 
 ## Rhythm

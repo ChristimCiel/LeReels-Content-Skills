@@ -12,7 +12,7 @@ from lereels_kit.looks import DIRECTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 TRANSLATIONS = sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob("docs/*/README.md"))
-PAGES = ["README.md", *TRANSLATIONS, "examples/coffee/README.md", "AGENTS.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE.md", "THIRD_PARTY.md", "TRADEMARKS.md"]
+PAGES = ["README.md", *TRANSLATIONS, "AGENTS.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE.md", "THIRD_PARTY.md", "TRADEMARKS.md"]
 TEXTS = {p: (ROOT / p).read_text("utf-8") for p in PAGES}
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.S | re.M)
 PICTURE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)|<img src=\"([^\"]+)\"[^>]*?alt=\"([^\"]*)\"")
@@ -63,7 +63,7 @@ class Pages(unittest.TestCase):
                     self.assertTrue(a or d, f"{page}: {b or c}")
 
     def test_every_translation_has_the_same_parts(self):
-        """The same sections, commands and links. A translation may bring pictures and videos of its own."""
+        """The same sections, commands and links."""
         self.assertIn("docs/zh-TW/README.md", TRANSLATIONS)
 
         def same(page):  # links with a prepared text and the names of sections differ from language to language
@@ -77,7 +77,6 @@ class Pages(unittest.TestCase):
                     link = (home / path).resolve().relative_to(ROOT).as_posix() + mark + query
                     link = "the other languages" if link in ("README.md", *TRANSLATIONS) else re.sub(r"\.[a-z]{2}(-[A-Z]{2})?(?=\.md$)", "", link)
                     link = re.sub(r"^docs/[\w-]+/images/", "docs/images/", link)
-                    link = re.sub(r"^docs/[\w-]+/(?=reel|take)", "examples/coffee/", link)
                 found.append(link)
             return sorted(found)
 

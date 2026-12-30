@@ -12,9 +12,9 @@ Apply this to manual edits too. Break at `，` `。` `、` `；` `：` and `…�
 
 | Speech or manual edit | Successive cues |
 |---|---|
-| 苦嗎？先別換豆子，試試降溫！ | 苦嗎？<br>先別換豆子<br>試試降溫！ |
-| 對，先看水溫。 | 對<br>先看水溫 |
-| 準備三樣：豆子、水、濾紙。 | 準備三樣<br>豆子<br>水<br>濾紙 |
+| 太暗嗎？先別換鏡頭，試試補光！ | 太暗嗎？<br>先別換鏡頭<br>試試補光！ |
+| 對，先看光線。 | 對<br>先看光線 |
+| 準備三樣：紙、筆、尺。 | 準備三樣<br>紙<br>筆<br>尺 |
 
 ## 3. Where to break
 
@@ -26,11 +26,11 @@ Apply this to manual edits too. Break at `，` `。` `、` `；` `：` and `…�
 
 | Weak | Better |
 |---|---|
-| 但是如果 / 你水溫不對 | 但是 / 如果你水溫不對 (the turning word alone in a line is stronger) |
-| 手沖用 92 / 度的水 | 手沖 / 用 92 度的水 |
-| 很多人以為水越 / 燙越香 | 很多人以為 / 水越燙越香 |
-| 水太燙就會又 / 苦又澀 | 水太燙 / 就會又苦又澀 |
-| 水溫剛好才 / 會有甜味 | 水溫剛好 / 才會有甜味 |
+| 但是如果 / 你光線不夠 | 但是 / 如果你光線不夠 (the turning word alone in a line is stronger) |
+| 課程有 12 / 堂課 | 課程 / 有 12 堂課 |
+| 很多人以為燈越 / 亮越好 | 很多人以為 / 燈越亮越好 |
+| 走太快就會又 / 喘又累 | 走太快 / 就會又喘又累 |
+| 等到天黑才 / 會亮燈 | 等到天黑 / 才會亮燈 |
 | 燈光太暗就會又 / 黑又糊 | 燈光太暗 / 就會又黑又糊 |
 | 拍照時先對 / 焦再構圖 | 拍照時先對焦 / 再構圖 |
 
@@ -51,7 +51,7 @@ If the next line says `別再澆了`, recheck whose advice is being quoted befor
 
 ## 5. Figures and spaces
 
-Write years, amounts, percentages and counts as figures: `2017 年`, `92 度`, `35%`. Set phrases keep their characters: `一起`, `第一次`, `三心二意`. There is a space between Chinese and Latin letters or figures. The engine takes care of it.
+Write years, amounts, percentages and counts as figures: `2017 年`, `12 堂`, `35%`. Set phrases keep their characters: `一起`, `第一次`, `三心二意`. There is a space between Chinese and Latin letters or figures. The engine takes care of it.
 
 ## 6. The way Taiwan writes it
 
@@ -60,7 +60,7 @@ Speech models have mostly learned from Simplified Chinese. These mistakes are co
 | Heard | Written in Taiwan | How to tell |
 |---|---|---|
 | 表、鐘表 | 錶、鐘錶 | what you wear or what tells the time is 錶 |
-| 衝泡、手衝 | 沖泡、手沖 | with water it is 沖 |
+| 衝洗 | 沖洗 | with water it is 沖 |
 | 只、隻 | 隻、支、只 | animals take 隻, watches and videos take 支, "only" is 只 |
 | 做、作 | 做事、作品 | doing is 做, the finished work is 作 |
 | 在、再 | 再一次、在這裡 | "again" is 再 |

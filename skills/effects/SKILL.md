@@ -8,7 +8,7 @@ description: Invents effects that belong to one talking-head video only. Looks f
 If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
 Ask before any download, including dependencies on first launch. Skip setup for text-only work.
 
-You have 37 built-in effects. Everybody has seen them.
+Use the [selected source](../../AGENTS.md#source-of-every-edit) and the agreed tone. In each scene, identify the exact word and the visual change it motivates. Use the 37 built-in effects and custom layers as tools. Keep the creator’s voice in front. For an intimate passage, let a phrase settle on the breath. For a comparison, hold one side steady while the other changes on the second term.
 
 What makes people stop, watch twice and save a video is **a picture that only this video could have**. Someone talks about an antique pocket watch, and one swings down from the top of the screen. They say "and turn it into something you can wear", the chain falls off, a strap snaps on, and it is a wristwatch. No template has that, because nobody has said those words before.
 
@@ -39,7 +39,7 @@ The first two are what everybody would think of: a money bag for money, a clock 
 | **Change of shape** | Can one thing become another in the second they say it? | a pocket watch becomes a wristwatch, a bill folds itself into a paper plane |
 | **Take it apart** | What is inside? Let it float out, layer by layer | case, dial and movement of a watch, hanging in the air |
 | **The word is the thing** | Can the word do what it means? | every expense takes a bite out of "salary", "rising" grows until it breaks through the edge |
-| **Compare** | What would you have to put next to it to be surprised? | boiling water and 92 degrees, two thermometers in a race |
+| **Compare** | What would you have to put next to it to be surprised? | two runners at the same finish line, one still catching their breath |
 | **Time** | How can you see time? | calendar pages torn off one by one, a shadow that walks around the person |
 | **Force** | Does it have weight? What happens when it lands? | a gavel comes down and the whole picture shakes, a barbell flattens "tomorrow" |
 | **They are in the room** | Can the thing touch the speaker? | messages that circle their head, behind it and in front of it |
@@ -55,11 +55,11 @@ The first two are what everybody would think of: a money bag for money, a clock 
 
 ### 5. Choose a signature
 
-Pick one thing from the material and let it appear at least three times, never in the same way twice: it arrives, it opens, it changes, and it comes back at the end. People will remember this as "the one with the pocket watch".
+Choose one visual idea from this take. Where the story allows, introduce it, transform it at the turn and resolve it at the payoff. A short clip can do this in one gesture.
 
 ### 6. Build it
 
-Read the [layer language](references/layers.md) and look at the [examples](references/examples.md). You can start from something that exists:
+Read the [layer language](references/layers.md) and look at the [examples](references/examples.md). Study the drawing technique only. Derive new objects, text, timing and sound from this take:
 
 ```
 lereels effects count        # prints the layers of that effect: copy, change, give it your own name
@@ -98,7 +98,7 @@ Substitute the actual version name or omit `--name proof` for an unnamed board. 
 - **Overshoot, then settle.** Use `back` or `spring`, not a constant speed.
 - **Stagger.** A group never arrives all at once: 0.05 to 0.1 seconds between them.
 - **Aim at a word, not at a sentence.** `"at": "court"`, and the key frame of the hit is `["court", …]`.
-- **Sound and movement in the same frame.** Every landing and every change has its own entry in `sounds`.
+- **Sound and movement in the same frame.** Place chosen accents in `sounds` and leave space around quiet lines.
 - **In front and behind.** `z: "back"` is behind the person, `"front"` is in front. Something that passes from one to the other makes space at once.
 - **Alive while it rests.** Add `loop: "float"`, or let a needle, a flame or a number keep going.
 - **Name colors, don't mix them.** `accent`, `card` and `black` change with the style of the video, and combinations that can't be read are avoided for you. Write a color code only if the color itself means something: hot is red, ice is blue, grass is green.
@@ -108,7 +108,7 @@ Substitute the actual version name or omit `--name proof` for an unnamed board. 
 ## The floor
 
 - Invent at least one effect for calm edits or clips up to 20 seconds. Longer edits with strong or medium energy need at least two.
-- Two or three effects in a scene, four at most, and only one of them is the star. The others support it (a push, a shake, confetti).
+- Use up to four effects in a scene. Give the main action room to read before adding a second or third. The others support it (a push, a shake, confetti).
 - For a decorative label, try one short phrase and fit it to the picture. The [cue limits](../captions/SKILL.md) apply to timed captions. Use only spoken or confirmed figures and names. Review new wording on the receipt with the speaker.
 - Never draw somebody else's cartoon character, a brand's logo or the likeness of a real person, unless the person gave you the picture.
 - Never make up something that did not happen: no fake screenshots of conversations, no fake news, no fake reviews. If a picture is only an illustration, that has to be obvious.

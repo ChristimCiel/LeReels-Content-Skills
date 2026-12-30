@@ -160,6 +160,7 @@ def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors
     report = {
         "schema": 1, "revision": revision, "version": name, "language": take["language"],
         "status": "missing" if any(r["status"] == "missing" for r in evidence) else "review",
+        "recording": take.get("recording"), "recording_seconds": take.get("seconds"),
         "source": list(source.values()), "terms": take.get("terms", []),
         "term_hints": _terms(take.get("terms", []), source),
         "script": [{"id": line.id, "text": line.text, "note": line.note} for line in lines],
@@ -176,7 +177,9 @@ def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors
 
 
 def summary(report):
-    rows = ["Read the complete take. Keep one supported takeaway and its qualifications."]
+    rows = ["Check the recording and topic against the request. Keep one supported takeaway and its qualifications."]
+    if report.get("recording"):
+        rows.append(f"Recording: {report['recording']!r} ({report['recording_seconds']} s)")
     for item in report["source"]:
         rows.append(f'{item["id"]}  {item["start"]:.1f}s  {item["text"]}')
         for alt in item["alternatives"]:

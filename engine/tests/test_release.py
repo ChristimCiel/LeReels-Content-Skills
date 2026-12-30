@@ -40,10 +40,17 @@ class Release(unittest.TestCase):
         self.assertFalse(verify(font[:-1]))
         self.assertFalse(verify(bytes([font[0] ^ 1]) + font[1:]))
 
+    def test_no_bundled_video_or_tutorial_project(self):
+        for area in ("docs", "examples", "skills", "engine/assets"):
+            for path in (ROOT / area).rglob("*"):
+                self.assertNotIn(path.suffix.lower(), {".mp4", ".mov", ".webm", ".gif"}, path)
+        for guide in [ROOT / "AGENTS.md", ROOT / "CLAUDE.md", *ROOT.glob("skills/**/*.md"), ROOT / "README.md", *ROOT.glob("docs/*/README.md")]:
+            self.assertNotRegex(guide.read_text("utf-8"), r"examples/coffee|coffee\.reel|render-the-sample", guide)
+
     def test_plugin_guides_work_without_source_pages_or_bundled_media(self):
         helper = runpy.run_path(str(ROOT / "engine/plugin_copy.py"))
         with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / "copy"
+            target = Path(tmp).resolve() / "copy"
             helper["stage"](ROOT, target)
             for guide in target.rglob("*.md"):
                 text = guide.read_text("utf-8")
@@ -55,7 +62,7 @@ class Release(unittest.TestCase):
                         self.assertTrue(linked.is_relative_to(target) and linked.is_file())
             for path, marker in (("docs/publishing.md", "Plugin copy"), ("docs/zh-TW/publishing.md", "外掛副本")):
                 guide = (target / path).read_text("utf-8")
-                self.assertIn(marker, guide.split("engine/lereels publish examples/coffee/reel.mp4")[0])
+                self.assertIn(marker, guide.split("engine/lereels publish ../my.reel/proof.mp4")[0])
             self.assertFalse((target / "examples").exists())
 
     def test_plugin_copy_uses_an_explicit_file_list_and_ignores_local_work(self):

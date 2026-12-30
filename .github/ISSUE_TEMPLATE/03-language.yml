@@ -4,7 +4,7 @@ title: '[Language] '
 body:
 - type: markdown
   attributes:
-    value: '**Use only information safe to publish.** Use invented wording or the bundled Coffee example. Do not paste raw output or private data. For security reports, use private vulnerability reporting if available. Otherwise stop here.'
+    value: '**Use only information safe to publish.** Use invented wording. Do not paste raw output or private data. For security reports, use private vulnerability reporting if available. Otherwise stop here.'
 - type: input
   id: language
   attributes:

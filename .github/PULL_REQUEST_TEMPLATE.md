@@ -1,6 +1,6 @@
 ## Change
 
-Link the related issue and describe what a person will see. Include one example using the bundled coffee lesson or invented data.
+Link the related issue and describe what a person will see. Include one example using invented data.
 
 ## Verification
 

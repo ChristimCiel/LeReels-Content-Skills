@@ -312,11 +312,11 @@ class Publishing(unittest.TestCase):
             self.assertEqual(len(rows), 13)
             for row in rows:
                 publish._arguments(row.split())
-            demos = [row for row in rows if row.startswith("examples/coffee/reel.mp4 ")]
+            rehearsals = [row for row in rows if row.startswith("../my.reel/proof.mp4 ")]
             locale = " --lang zh" if path.parent.name == "zh-TW" else ""
-            self.assertEqual(demos, [f"examples/coffee/reel.mp4 --platform {site} --rehearse{locale}"
-                                     for site in ("instagram", "threads", "youtube")])
-            commands.append([row.removesuffix(locale) if row in demos else row for row in rows])
+            self.assertEqual(rehearsals, [f"../my.reel/proof.mp4 --platform {site} --rehearse{locale}"
+                                          for site in ("instagram", "threads", "youtube")])
+            commands.append([row.removesuffix(locale) if row in rehearsals else row for row in rows])
         self.assertEqual(*commands)
 
     def test_offline_ready_exit_and_mandarin_prompts(self):

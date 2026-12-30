@@ -1,6 +1,6 @@
 # Five complete effects
 
-These are not templates to copy. They show how a sentence becomes a picture. You can paste each of them into `board.json` to try it, as long as the scene contains the words it uses.
+Study the motion techniques only. Choose subjects, text, timing and sounds from the selected recording. Never paste these scenes into a creator's project.
 
 ## 1. A salary that gets eaten
 
@@ -116,35 +116,35 @@ These are not templates to copy. They show how a sentence becomes a picture. You
  "sounds": [["paper", 0, 0.7], ["swish", "day off", 0.9], ["ding", "day off+0.3", 0.7], ["rip", "leave", 1.0]]}
 ```
 
-## 5. Two thermometers in a race
+## 5. Two meters on stage
 
-- **They say**: "Boiling water makes it bitter. Cool it to 92 degrees, and it's just right."
-- **Thrown away**: a huge 92 degrees
-- **Lens**: compare. Two thermometers side by side: one shoots to the top, steams and trembles, the other stops calmly where it should.
-- **How**: the mercury is only a very thick line, drawn from 0 to 1 with `trim`. The trembling is a `sin` times an `exp` that fades. The marks and the steam are `repeat`.
+- **They say**: "The singer clips. Pull the fader down until the voice is clear."
+- **Thrown away**: a giant loudspeaker
+- **Lens**: compare. A pair of volume meters. One shakes and sheds sparks. The other settles below the peak.
+- **How**: the signal is only a very thick line, drawn from 0 to 1 with `trim`. The trembling is a `sin` times an `exp` that fades. The marks and the sparks are `repeat`.
 - **Shot**: `top`
 
 ```json
-{"made": "Two thermometers in a race", "why": "Boiling water shoots to the top and steams, while 92 degrees stops exactly where it should",
+{"made": "Two meters on stage", "why": "The voice clips and the signal shakes until the fader comes down",
  "layers": [
    {"group": [
      {"line": [[0, 0], [0, -430]], "stroke": "card", "width": 96},
      {"circle": 84, "fill": "card"},
-     {"line": [[0, 0], [0, -430]], "stroke": "#FF4B3A", "width": 52, "trim": [0, [[0, 0.04], ["boiling", 0.1], ["boiling+0.8", 1.0, "out"]]]},
+     {"line": [[0, 0], [0, -430]], "stroke": "#FF4B3A", "width": 52, "trim": [0, [[0, 0.04], ["singer", 0.1], ["singer+0.8", 1.0, "out"]]]},
      {"circle": 60, "fill": "#FF4B3A"},
      {"line": [[62, 0], [92, 0]], "stroke": "ink", "width": 7, "y": "-90 - i*56", "repeat": 7}],
-    "x": 330, "y": 1590, "rotate": [[0, 0], ["boiling+0.7", 0], ["boiling+0.8", "5*sin(t*55)*exp(-(t-1.2)*1.2)"]], "in": "rise"},
+    "x": 330, "y": 1380, "rotate": [[0, 0], ["singer+0.7", 0], ["singer+0.8", "5*sin(t*55)*exp(-(t-1.2)*1.2)"]], "in": "rise"},
    {"group": [
      {"line": [[0, 0], [0, -430]], "stroke": "card", "width": 96},
      {"circle": 84, "fill": "card"},
-     {"line": [[0, 0], [0, -430]], "stroke": "accent", "width": 52, "trim": [0, [[0, 0.04], ["92 degrees", 0.1], ["92 degrees+0.8", 0.8, "out"]]]},
+     {"line": [[0, 0], [0, -430]], "stroke": "accent", "width": 52, "trim": [0, [[0, 0.04], ["fader", 0.1], ["fader+0.8", 0.8, "out"]]]},
      {"circle": 60, "fill": "accent"},
      {"line": [[62, 0], [92, 0]], "stroke": "ink", "width": 7, "y": "-90 - i*56", "repeat": 7}],
-    "x": 720, "y": 1590, "rotate": 0, "in": "rise"},
-   {"circle": 34, "fill": "ink/0.35", "x": "330 + (rand(i)-0.5)*150 + 30*sin(t*3+i)", "y": "1090 - t*190", "scale": "0.5 + t*1.1", "opacity": "clamp(1 - t/1.1, 0, 1)", "repeat": 9, "stagger": 0.16, "at": "boiling+0.75", "for": 1.1},
-   {"text": "bitter", "font": "note", "size": 62, "x": 330, "y": 1712, "fill": "ink", "at": "bitter", "in": "pop"},
-   {"text": "just right", "size": 76, "fit": 420, "x": 720, "y": 1712, "fill": "ink", "at": "just right", "in": "pop"}],
- "moves": [{"move": "shake", "at": "boiling+0.75", "for": 0.5, "much": 14}],
- "sounds": [["riser", "boiling", 0.7], ["zap", "boiling+0.75", 0.8], ["ding", "92 degrees+0.8", 0.9]],
+    "x": 720, "y": 1380, "rotate": 0, "in": "rise"},
+   {"circle": 34, "fill": "ink/0.35", "x": "330 + (rand(i)-0.5)*150 + 30*sin(t*3+i)", "y": "880 - t*190", "scale": "0.5 + t*1.1", "opacity": "clamp(1 - t/1.1, 0, 1)", "repeat": 9, "stagger": 0.16, "at": "singer+0.75", "for": 1.1},
+   {"text": "clips", "font": "note", "size": 62, "x": 330, "y": 1500, "fill": "ink", "at": "clips", "in": "pop"},
+   {"text": "clear", "size": 76, "fit": 420, "x": 720, "y": 1500, "fill": "ink", "at": "clear", "in": "pop"}],
+ "moves": [{"move": "shake", "at": "singer+0.75", "for": 0.5, "much": 14}],
+ "sounds": [["riser", "singer", 0.7], ["zap", "singer+0.75", 0.8], ["ding", "fader+0.8", 0.9]],
  "grow": 0.8, "dy": -15}
 ```

@@ -10,7 +10,6 @@
 | Person finder: MediaPipe selfie segmentation (Google) | `engine/assets/person_finder.tflite` | Apache-2.0, text next to the file |
 | Face finder: YuNet (Shiqi Yu, OpenCV Zoo) | `engine/assets/face_finder.onnx` | MIT, text next to the file |
 | English word list, to tell names from ordinary words: SCOWL (Kevin Atkinson and others), sizes up to 60 | `engine/assets/words.txt.gz` | Free to use, copy, change and sell with its copyright notices, text next to the file |
-| Voices in the sample recordings: spoken by Kokoro 82M (hexgrad), a speech model that is not included | `examples/coffee`, `docs/zh-TW` | Apache-2.0 for the model |
 
 ## Downloaded by the person on first use, never included here
 

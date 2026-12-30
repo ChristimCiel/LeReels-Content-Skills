@@ -16,7 +16,7 @@ from lereels_kit.script import ENGLISH_TARGET, MOST, parse
 from lereels_kit.stage import CUTS, SHOTS
 
 ROOT = Path(__file__).resolve().parents[2]
-TEXTS = {p.relative_to(ROOT).as_posix(): p.read_text("utf-8") for p in [*ROOT.glob("skills/**/*.md"), *ROOT.glob("*.md"), *ROOT.glob("examples/**/*.md")]}
+TEXTS = {p.relative_to(ROOT).as_posix(): p.read_text("utf-8") for p in [*ROOT.glob("skills/**/*.md"), *ROOT.glob("*.md")]}
 BOARD, LAYERS = TEXTS["skills/storyboard/references/board.md"], TEXTS["skills/effects/references/layers.md"]
 
 

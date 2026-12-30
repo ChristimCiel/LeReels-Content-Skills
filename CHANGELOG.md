@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4 · Public preview · 2026-12-31
+
+- Start from the creator's own recording. Remove bundled videos, project files and gallery previews from the source download. Existing installations should update and open a fresh session.
+- Ask about the intended feel with options based on the transcript. Check the source, opening, motion cues and on-screen wording before export.
+- Use placeholders in effect guidance so the assistant supplies details from the current edit.
+
 ## 0.5.3 · Public preview · 2026-12-28
 
 - Give the editing assistant similar-sounding readings from the second Mandarin recognizer and English spelling candidates. Check unflagged speech against the whole recording.

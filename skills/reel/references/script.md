@@ -23,15 +23,15 @@ number | second | caption | note
 | Join adjacent rows within one phrase | write `012+013` as the number. Preserve every punctuation break. |
 | Change the order | move the whole line |
 | Move a word to the line before or after | just move it, the engine recognizes it |
-| Emphasize | put asterisks around it: `*not the beans*` |
+| Emphasize | put asterisks around it: `*not the price*` |
 
 ### One row can produce several cues
 
-Start a new cue at every punctuation break, even in a manual edit. If you type `012 | 24.6 | Wait, is it bitter? Try again!`, the viewer sees `Wait`, then `is it bitter?`, then `Try again!`. The punctuation between phrases drops out. Keep `?` and `!` with the preceding words, and preserve punctuation inside `it's`, `3.5` and `1,200`. To place the breaks yourself, use consecutive rows with the same source number.
+Start a new cue at every punctuation break, even in a manual edit. If you type `012 | 24.6 | Wait, is it ready? Try again!`, the viewer sees `Wait`, then `is it ready?`, then `Try again!`. The punctuation between phrases drops out. Keep `?` and `!` with the preceding words, and preserve punctuation inside `it's`, `3.5` and `1,200`. To place the breaks yourself, use consecutive rows with the same source number.
 
 ```
 012 | 24.6 | Wait
-012 |      | is it bitter?
+012 |      | is it ready?
 012 |      | Try again!
 ```
 

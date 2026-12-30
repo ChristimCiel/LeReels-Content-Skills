@@ -39,9 +39,9 @@ class Several(unittest.TestCase):
         (self.folder / ".work" / "take.json").write_text(json.dumps(whole, ensure_ascii=False), "utf-8")
         (self.folder / "script.txt").write_text(text, "utf-8")
 
-    def lereels(self, *args) -> tuple[int, str]:
+    def lereels(self, *args, folder=None) -> tuple[int, str]:
         with contextlib.redirect_stdout(io.StringIO()) as said:
-            code = cli.main([args[0], str(self.folder), *args[1:]])
+            code = cli.main([args[0], str(folder or self.folder), *args[1:]])
         return code, said.getvalue()
 
     def test_edited_subtitles_follow_the_board_and_reject_a_conflicting_override(self):
@@ -111,8 +111,9 @@ class Several(unittest.TestCase):
         """Codex runs commands like that. A second video still gets another style, and only `keep` has to ask."""
         with mock.patch.dict(os.environ, {"LEREELS_HOME": str(self.folder / "script.txt" / "home")}):  # nobody can write there
             for name in ("one", "two"):
-                shutil.copytree(self.folder, self.folder.parent / f"{name}.reel")
-                self.assertEqual(cli.main(["plan", str(self.folder.parent / f"{name}.reel"), "--energy", "calm"]), 0)
+                folder = shutil.copytree(self.folder, self.folder.parent / f"{name}.reel")
+                code, said = self.lereels("plan", "--energy", "calm", folder=folder)
+                self.assertEqual(code, 0, said)
             looks = [json.loads((self.folder.parent / f"{name}.reel" / "look.json").read_text("utf-8"))["direction"] for name in ("one", "two")]
             self.assertNotEqual(*looks)
             self.assertEqual(recent(self.folder.parent), looks)

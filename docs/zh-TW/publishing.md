@@ -10,7 +10,7 @@
 
 ## 直接用 App 發佈
 
-可以先請助理準備文案，例如「請根據已核對的手沖咖啡腳本，分別寫三篇貼文。保留水溫 92 度的重點，列出各平台的受眾設定，先不要發佈。」
+可以請助理依核對過的腳本為各平台撰寫文案，保留原話的限制條件，列出受眾設定，先停在草稿。
 
 | 平台 | 自己操作的步驟 | 送出前確認 |
 |---|---|---|
@@ -24,14 +24,14 @@
 
 請在含有 `engine/` 的資料夾執行。第一次啟動可能需要下載套件。取得同意並完成安裝後，執行 `engine/lereels doctor --lang zh`，英語請改用 `en`。下列檢查不會連到社群平台。
 
-**完整下載版**附的影片只供練習。**外掛副本**不含示範影片，請把下方指令中的 `examples/coffee/reel.mp4` 換成有權使用的本機 MP4 路徑，加上引號。影片放在外掛資料夾以外。只想看設定說明時，省略檔案路徑與 `--rehearse`。
+**外掛副本與原始碼**都請使用自己的本機 MP4。把下方路徑換成你已核對的成片，檔案放在外掛資料夾以外。只想看設定說明時，省略檔案路徑與 `--rehearse`。
 
 一次選一行演練。以 Instagram 為例，輸入文案後，另起一行輸入 `/end`。等提示出現，再分別回答是否分享到動態消息、是否加上 AI 揭露標籤。看到「演練結束。未登入、未傳送、未儲存貼文。」就完成了。只查檔案時，移除 `--rehearse`。
 
 ```sh
-engine/lereels publish examples/coffee/reel.mp4 --platform instagram --rehearse --lang zh
-engine/lereels publish examples/coffee/reel.mp4 --platform threads --rehearse --lang zh
-engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse --lang zh
+engine/lereels publish ../my.reel/proof.mp4 --platform instagram --rehearse --lang zh
+engine/lereels publish ../my.reel/proof.mp4 --platform threads --rehearse --lang zh
+engine/lereels publish ../my.reel/proof.mp4 --platform youtube --rehearse --lang zh
 ```
 
 省略影片路徑可查看設定說明。加上 `--rehearse` 可離線演練文案與設定，不需要憑證，不會上傳或儲存草稿。離線設定、預檢及演練可加 `--lang zh` 顯示繁體中文提示。帳號確認、正式發佈與中斷復原使用英文。
@@ -89,7 +89,7 @@ engine/lereels publish --platform threads --check-account
 
 ## 送出一篇已確認的貼文
 
-以下指令會進入**正式發佈**流程。請自己在私人終端機執行所選平台的那一行，使用自己的成片。請勿讓助理代為執行，也不要拿內附範例發佈。
+以下指令會進入**正式發佈**流程。請自己在私人終端機執行所選平台的那一行，使用自己的成片。請勿讓助理代為執行。
 
 ```sh
 engine/lereels publish ready.mp4 --platform instagram --live

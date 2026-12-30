@@ -1,7 +1,9 @@
 # Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
 """The receipt: nothing on the screen goes unlisted, and nothing passes the check that nobody said."""
 
+import contextlib
 import copy
+import io
 import json
 import os
 import tempfile
@@ -13,7 +15,7 @@ from unittest import mock
 import cv2
 import test_project
 
-from lereels_kit import cli, effects, project, receipt, render, sample, script
+from lereels_kit import Problem, cli, effects, project, receipt, render, sample, script
 from lereels_kit.board import Board, review, spoken_words
 from lereels_kit.languages import CHINESE, ENGLISH
 from lereels_kit.looks import DIRECTIONS, draw_look
@@ -45,6 +47,17 @@ class Truth(unittest.TestCase):
     def refused(self, word, effect):
         with self.subTest(effect=effect):
             self.assertIn(word, self.stops(effect)[0])
+
+    def test_effect_help_cannot_be_pasted_into_a_finished_edit(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(cli.main(["effects", "title"]), 0)
+        help_text = output.getvalue()
+        self.assertNotRegex(help_text, "coffee|咖啡|水溫")
+        title = json.loads(help_text.split("in a storyboard: ")[1].splitlines()[0])
+        self.assertIn("<LR:", title["text"])
+        for effect in (title, {"made": "custom", "layers": [{"group": [{"text": title["text"]}]}]}):
+            with self.assertRaisesRegex(Problem, "replace effect placeholders"):
+                shown_with(self.stage, {**effect, "confirmed": True})
 
     def test_figures_nobody_said(self):
         counter = {"text": "# cups", "count": [[0, 0], [1, 500]], "form": "{:.0f}", "size": 90}

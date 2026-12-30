@@ -26,13 +26,13 @@ TALK = {  # (words, stop after them)
 }  # fmt: skip
 WORDS = {"en": ["water", "bitter", "coffee"], "zh": ["水溫", "手沖", "苦味"]}  # what stands in the background
 EXAMPLES: dict[str, dict] = {
-    "title": {"text": "Bitter coffee?\n*Not the beans*"}, "behind": {"text": "Too hot"}, "slam": {"text": "Bitter"}, "swap": {"wrong": "Hotter is better", "right": "92° is enough"}, "pile": {"words": ["bitter", "sour", "burnt"]}, "echo": {"text": "Water"},
-    "typed": {"text": "why is my coffee bitter"}, "chat": {"items": [">Why is it so bitter?", "Your water is too hot"]}, "stamp": {"text": "Wrong"}, "ribbon": {"text": "Stop boiling it"}, "ticker": {"text": "Water at 92 degrees", "label": "Tip"}, "words": {"lines": ["No more", "bitterness"]},
-    "quote": {"text": "Fix the water\nand the beans *speak*", "by": "my teacher"}, "list": {"items": ["Water at 92°", "The right ratio", "Let it bloom"]}, "count": {"value": "92°", "label": "water"}, "versus": {"left": "Boiling\nbitter", "right": "92°\nsweet", "win": "right"},
-    "steps": {"items": [{"when": "1", "text": "cool it"}, {"when": "2", "text": "weigh it"}, {"when": "3", "text": "let it bloom"}]}, "bars": {"items": [{"text": "boiling", "value": 100, "show": "100°"}, {"text": "pour-over", "value": 92, "show": "92°", "main": True}]},
-    "tag": {"text": "Bloom", "note": "a little water first"}, "icons": {"items": [{"icon": "thermometer-hot", "text": "water"}, {"icon": "coffee-bean", "text": "beans"}, {"icon": "timer", "text": "time"}]}, "photo": {"file": "photo.jpg", "caption": "my kettle"},
-    "trail": {}, "outline": {}, "focus": {}, "rays": {}, "freeze": {"text": "Hold on"}, "clones": {}, "note": {"text": "that's me"}, "burst": {}, "punch": {}, "push": {}, "shake": {}, "sway": {},
-    "rehook": {"text": "Step three\nis the secret"}, "closing": {"text": "Fix the water\n*no more bitter*", "ask": "Tell me yours"}, "recap": {"items": ["92°", "15 grams", "bloom"]}, "wave": {},
+    "title": {"text": "<LR:A>\n*<LR:B>*"}, "behind": {"text": "<LR:A>"}, "slam": {"text": "<LR:A>"}, "swap": {"wrong": "<LR:A>", "right": "<LR:B>"}, "pile": {"words": ["<LR:A>", "<LR:B>", "<LR:C>"]}, "echo": {"text": "<LR:A>"},
+    "typed": {"text": "<LR:line>"}, "chat": {"items": ["><LR:A>", "<LR:B>"]}, "stamp": {"text": "<LR:A>"}, "ribbon": {"text": "<LR:line>"}, "ticker": {"text": "<LR:line>", "label": "<LR:A>"}, "words": {"lines": ["<LR:A>", "<LR:B>"]},
+    "quote": {"text": "<LR:quote>", "by": "<LR:name>"}, "list": {"items": ["<LR:A>", "<LR:B>", "<LR:C>"]}, "count": {"value": "3", "label": "<LR:unit>"}, "versus": {"left": "<LR:A>", "right": "<LR:B>", "win": "right"},
+    "steps": {"items": [{"when": "1", "text": "<LR:A>"}, {"when": "2", "text": "<LR:B>"}, {"when": "3", "text": "<LR:C>"}]}, "bars": {"items": [{"text": "<LR:A>", "value": 2}, {"text": "<LR:B>", "value": 3, "main": True}]},
+    "tag": {"text": "<LR:name>", "note": "<LR:note>"}, "icons": {"items": [{"icon": "book", "text": "<LR:A>"}, {"icon": "timer", "text": "<LR:B>"}]}, "photo": {"file": "photo.jpg", "caption": "<LR:caption>"},
+    "trail": {}, "outline": {}, "focus": {}, "rays": {}, "freeze": {"text": "<LR:A>"}, "clones": {}, "note": {"text": "<LR:line>"}, "burst": {}, "punch": {}, "push": {}, "shake": {}, "sway": {},
+    "rehook": {"text": "<LR:line>"}, "closing": {"text": "<LR:line>", "ask": "<LR:ask>"}, "recap": {"items": ["<LR:A>", "<LR:B>", "<LR:C>"]}, "wave": {},
 }  # fmt: skip
 
 

@@ -45,6 +45,15 @@ class Proofread(unittest.TestCase):
         self.assertEqual(result["schema"], 1)
         return result
 
+    def test_resume_identifies_the_take_alongside_its_words(self):
+        self.take.update(recording="first take.wav", seconds=4.2)
+        self.save()
+        report = self.call()
+        self.assertEqual(report["recording"], "first take.wav")
+        self.assertEqual(report["recording_seconds"], 4.2)
+        self.assertEqual(report["source"][1]["text"], "only if it is ready")
+        self.assertIn("first take.wav", proofread.summary(report))
+
     def test_read_only_then_copy_one_backed_repair(self):
         before = self.project.take_file.read_bytes()
         with mock.patch.object(listen, "_recognizer", side_effect=AssertionError):

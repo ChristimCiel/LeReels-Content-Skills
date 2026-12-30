@@ -8,9 +8,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from test_media import make_export
+
 from lereels_kit import Problem, publish_media as mp
 
-SAMPLE = Path(__file__).resolve().parents[2] / "examples/coffee/reel.mp4"
 VIDEO = "  Stream #0:0(und): Video: h264 (High), yuv420p(progressive), 1080x1920, 3200 kb/s, 30 fps"
 AUDIO = "  Stream #0:1(und): Audio: aac (LC), 48000 Hz, stereo, fltp, 129 kb/s"
 
@@ -36,7 +37,7 @@ class PublishMedia(unittest.TestCase):
         self.output = self.folder / "copy.mp4"
 
     def test_real_export_is_prepared_and_rechecked_without_altering_input(self):
-        self.path.write_bytes(SAMPLE.read_bytes())
+        make_export(self.path)
         digest = hashlib.sha256(self.path.read_bytes()).digest()
         self.assertIn("540x960", mp.inspect(self.path, "youtube", strict=True))
         self.assertIn("--prepare", mp.inspect(self.path, "threads"))
@@ -56,7 +57,7 @@ class PublishMedia(unittest.TestCase):
                 self.path.write_bytes(data)
                 with self.assertRaises(Problem):
                     mp.inspect(self.path, "threads")
-            self.output.symlink_to(SAMPLE)
+            self.output.symlink_to(self.path)
             for path in (self.output, self.folder, self.folder / "missing.mp4"):
                 with self.assertRaises(Problem):
                     mp.inspect(path, "youtube")

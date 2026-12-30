@@ -12,10 +12,11 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs
 
+from test_media import make_export
+
 from lereels_kit import cli, media
 
 
-SAMPLE = Path(__file__).resolve().parents[2] / "examples/coffee/reel.mp4"
 LINK = "https://media.example.org/ready.mp4?fixture=one"
 TOKEN = "temporary-fixture-token"
 
@@ -90,14 +91,16 @@ class PublishFlow(unittest.TestCase):
         return text
 
     def test_three_destinations_and_one_lost_receipt(self):
-        self.command(SAMPLE, "--platform", "instagram", "--prepare", str(self.ready))
+        source = self.ready.with_name("export.mp4")
+        make_export(source)
+        self.command(source, "--platform", "instagram", "--prepare", str(self.ready))
         self.assertFalse(self.requests)
         prepared = self.ready.read_bytes()
-        self.assertNotEqual(prepared, SAMPLE.read_bytes())
+        self.assertNotEqual(prepared, source.read_bytes())
 
         youtube = "youtube.googleapis.com"
         text = self.command(
-            SAMPLE, "--platform", "youtube", "--live",
+            source, "--platform", "youtube", "--live",
             answers=["Coffee", "/end", "/paste", "Beans", "Water", "/end", "", "no", "yes", "yes"],
             hidden=[TOKEN], replies=[
                 {"items": [{"id": "UCcoffee", "snippet": {"title": "Cafe"}}]},
@@ -117,8 +120,8 @@ class PublishFlow(unittest.TestCase):
                        "containsSyntheticMedia": True},
         })
         self.assertEqual(upload[:3], (youtube, "PUT", "/upload/youtube/v3/videos?upload_id=fixture"))
-        self.assertEqual(upload[3], SAMPLE.read_bytes())
-        self.assertRegex(self.command(SAMPLE, "--status", "--platform", "youtube"), r"YouTube \w+: accepted")
+        self.assertEqual(upload[3], source.read_bytes())
+        self.assertRegex(self.command(source, "--status", "--platform", "youtube"), r"YouTube \w+: accepted")
         self.assertFalse(self.requests)
 
         threads = {"id": "456", "username": "barista"}

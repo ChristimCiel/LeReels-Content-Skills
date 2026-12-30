@@ -1,6 +1,6 @@
 # Three rounds of questions
 
-Use these cards only in Director. In Quick, make the creative choices yourself. Start in either route with the [one-sentence introduction](../../captions/references/editorial.md) in the creator's language. Leave room for their own words on every question.
+Use Director unless the creator explicitly delegates. Ask only for gaps. In Quick, make the creative choices yourself. Start in either route with the [one-sentence introduction](../../captions/references/editorial.md) in the creator's language. Leave room for their own words on every question.
 
 - **In Claude**, use the question tool (`AskUserQuestion` or a similar one) to show a card with four questions at most. The tool adds "Other" by itself, so don't add it as an option.
 - **In Codex, or without such a tool**, number the questions, letter the options A B C D, and end with: "Just answer 1A 2B 3C, or say it in your own words."
@@ -9,7 +9,13 @@ Use whatever they said in their first message ("make it go wild", "it's for our 
 
 They write in Chinese? Use the [Traditional Chinese wording](questions.zh-TW.md). In any other language, translate these.
 
-## Round 1: as soon as the file arrives
+## Round 1: when the recording is selected
+
+If the direction is open, ask one short question and wait. Adapt this to their audience and language. Pick two or three options that fit the request. Let them combine directions or name a reference and what they love or want to avoid.
+
+> How should this feel to your viewers? A · Intimate, with natural pauses and quiet type. B · Clear and practical, with a diagram building as you speak. C · Playful, with brisk cuts and punchlines landing on your words. D · You choose after listening. Your own direction is welcome.
+
+Use the rows below to translate their answer into settings. Ask only about missing choices that change the edit. Bundle permissions and the audio visual choice where possible. If a tool limits options, group related answers or use plain text. Never preselect consent.
 
 | Question | Options | What you do with it |
 |---|---|---|
@@ -18,17 +24,19 @@ They write in Chinese? Use the [Traditional Chinese wording](questions.zh-TW.md)
 | What should viewers do at the end? | **Comment**, **save**, **follow**, **send it to a friend**, **just remember the point** | `--goal comment`, `save`, `follow`, `share` (there are also `link` for a link in the bio and `remember` to end on the answer) |
 | Anything you want in the picture? | **No, go ahead**<br>**Pictures or screenshots**<br>**A logo**<br>**My own music** | ask for the files and put them into the project folder |
 
-The first time, the fourth question is this one instead:
+If setup is needed, reserve a slot for permission:
 
 > Setup downloads about 400 MB of tools and speech models. Editing runs locally. Your AI app can see files you share with it, including scripts and previews. May I download the tools?
 > **Yes, download** / **Not now**
 
-For a **sound recording**, ask about visuals instead of materials. If the fourth question was about setup, ask this separately after permission and before listening.
+For a **sound recording**, replace the materials question with this choice. If they delegate, use moving type. Confirm any portrait before listening.
 
 > There is no picture yet. What should people see?
-> **Moving words are fine** / **My photo** / **I have pictures for you**
+> **Animate key phrases in my voice** / **Use my portrait** / **Cut to my pictures at key words** / **Design a diagram from what I say**
 
 ## Round 2: after listening, together with the style sheet
+
+Give the point in their words and recommend one treatment. Explain which spoken detail will move, when it happens and why. Include this with the choices, so they can correct the interpretation before you build.
 
 1. **Which style?** A, B, C, D, with one sentence each about how it looks. If they like none of them, draw four more with `--again 1`. Don't try to talk them into one.
 2. **Which opening line?** Offer three approaches to the same point ([how](../../storyboard/SKILL.md)). Put the one you recommend first. It is the one already drawn on the sheet.
@@ -41,7 +49,7 @@ For a **sound recording**, ask about visuals instead of materials. If the fourth
 
 If the receipt lists lines they did not say, ask this on the same card. Quote three at most, the boldest first, and point to the receipt for the others:
 
-> These lines are on the screen, but you didn't say them: "Stop blaming the beans", "Hotter is better?" Do you stand behind them?
+> Do you stand behind this new wording? (Quote their actual receipt here.)
 > **Yes, keep them** / **Use my own words** / **Change some of them**
 
 For each change, run `lereels variant FOLDER --from proof --name b` with an unused name and edit only the copy. Replace `proof` with the active version. Omit `--from proof` in both variant and compare for an unnamed source.

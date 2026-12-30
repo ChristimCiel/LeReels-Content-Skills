@@ -710,7 +710,7 @@ def list_(c: Scene, items: list, heading: str = "", at=0, style: int | None = No
 
 
 def count(c: Scene, value: str, label: str = "", at=None, start: float = 0, style: int | None = None, **_) -> Made:
-    """A figure that runs up to its value: 92°, 15 grams, $500, 85%."""
+    """A figure that runs up to its value: use a figure from the recording."""
     m = re.search(r"\d[\d,]*(?:\.\d+)?", value)
     if not m:
         raise Problem(f"`count` needs a figure in `value`, for example 4 years, not {value}")
@@ -792,7 +792,7 @@ def versus(c: Scene, left: str, right: str, win: str = "", heads: list | None = 
 
 
 def steps(c: Scene, items: list, heading: str = "", at=0, **_) -> Made:
-    """A path with stations: years, stages, a process. Items are {"when": "2017", "text": "first shop", "say": "2017"}."""
+    """A path with stations: years, stages, a process. Items are {"when": "2017", "text": "<LR:event>", "say": "2017"}."""
     x0, y0, w, h = c.zone if not c.full else (70, 170, 940, max(c.open_top[1], 300))
     points = _spots(c, [i if isinstance(i, dict) else {"text": i} for i in items], c.time(at))
     layers, sounds, n = [], [], len(points)
@@ -835,7 +835,7 @@ def steps(c: Scene, items: list, heading: str = "", at=0, **_) -> Made:
 
 
 def bars(c: Scene, items: list, heading: str = "", at=0, **_) -> Made:
-    """Bars that grow. Items are {"text": "Taiwan", "value": 62, "show": "62%", "main": true}."""
+    """Bars that grow. Items are {"text": "<LR:label>", "value": 2, "show": "<LR:figure>", "main": true}."""
     x0, y0, w, h = c.zone if not c.full else (80, 170, 920, max(c.open_top[1], 320))
     points = _spots(c, items, c.time(at))
     most = max(float(i.get("value", 0)) for i in points) or 1.0
@@ -882,7 +882,7 @@ def tag(c: Scene, text: str, note: str = "", at=0, style: int | None = None, **m
 
 
 def icons(c: Scene, items: list, at=0, style: int | None = None, **_) -> Made:
-    """Symbols for what is being named: {"icon": "coffee", "text": "coffee", "say": "coffee"}. See `lereels icons WORD`."""
+    """Symbols for what is being named: {"icon": "book", "text": "<LR:word>", "say": "<LR:word>"}. See `lereels icons WORD`."""
     points = _spots(c, [i if isinstance(i, dict) else {"icon": i} for i in items], c.time(at))
     n, layers, sounds = len(points), [], []
     kind = (style if style is not None else c.seed) % 3

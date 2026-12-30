@@ -20,13 +20,13 @@ URL = "https://lereels.com/"
 
 
 class BetaLink(unittest.TestCase):
-    def test_plain_link_at_handoff_and_after_each_sample_export(self):
+    def test_plain_link_at_handoff_and_after_export(self):
         self.assertEqual(cli._BETA_URL, URL)
         for page in ("skills/reel/SKILL.md", "README.md", "docs/zh-TW/README.md"):
             with self.subTest(page=page):
                 text = (ROOT / page).read_text("utf-8")
                 self.assertEqual(text.count(URL), 1)
-                marker = "### 9." if page.startswith("skills/") else "engine/lereels render coffee.reel --name proof"
+                marker = "### 9." if page.startswith("skills/") else "engine/lereels render ../my.reel --name proof"
                 section = re.split(r"^#{1,3} ", text.split(marker, 1)[1], maxsplit=1, flags=re.M)[0]
                 self.assertRegex(section, rf'(?:\]\({re.escape(URL)}\)|href="{re.escape(URL)}")')
                 self.assertIn("Beta", section)

@@ -8,6 +8,8 @@ description: Captions in English or Traditional Chinese. Transcribes a video or 
 If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
 Ask before any download, including dependencies on first launch. Skip setup for text-only work.
 
+Check the [selected recording](../../AGENTS.md#source-of-every-edit) before editing. On resume, match the filename, duration and a distinctive quote from `proofread --json` to the requested take.
+
 Use the [editorial workflow](references/editorial.md) once per edit. When handling captions alone, introduce just the proofreading task in the creator's language. Let the full recording guide terminology and break points while retaining every speaker's actual words.
 
 ## The rules
@@ -20,25 +22,25 @@ A cue is one line shown for a stretch of speech. Aim for 6 English words per cue
 
 Apply this to both the transcript and manual edits, even after a single word with no audible pause. Use no commas or full stops between phrases. A colon, semicolon, dash between clauses or ellipsis also ends a cue. Omit these separators from the displayed text. Keep `?` and `!` at the end of the preceding cue.
 
-Preserve punctuation inside a word or number. Keep contractions (`it's`), hyphenated words (`pour-over`), decimals (`3.5`), thousands (`1,200`) and times (`2:30`) intact.
+Preserve punctuation inside a word or number. Keep contractions (`it's`), hyphenated words (`close-up`), decimals (`3.5`), thousands (`1,200`) and times (`2:30`) intact.
 
 | Speech or manual edit | Successive cues |
 |---|---|
-| Wait, is it bitter? Try again! | Wait<br>is it bitter?<br>Try again! |
+| Wait, is it ready? Try again! | Wait<br>is it ready?<br>Try again! |
 | It's 3.5 grams, not 1,200 grams. | It's 3.5 grams<br>not 1,200 grams |
-| One thing: use cooler water. | One thing<br>use cooler water |
+| One thing: soften the light. | One thing<br>soften the light |
 
 ### 3. Break where the thought breaks
 
 - Don't end a line with a word that needs the next one: `the`, `a`, `to`, `of`, `and`, `my`, `is`, `don't`.
-- Keep together what belongs together: a figure and what it counts (`92 degrees`), first and last names, a brand and its model.
+- Keep together what belongs together: a figure and what it counts (`12 minutes`), first and last names, a brand and its model.
 - A short cue can stand alone at a pause or punctuation break. Only join words within the same phrase.
-- Give parallel phrases the same rhythm, as in `too hot / and it turns bitter` and `just right / and it tastes sweet`.
+- Give parallel phrases the same rhythm, as in `too slow / and it blurs` and `too fast / and it freezes`.
 
 | Weak | Better |
 |---|---|
-| most people blame the / beans | most people / blame the beans |
-| set your water to 92 / degrees | set your water / to 92 degrees |
+| most people blame the / lens | most people / blame the lens |
+| set your timer for 12 / minutes | set your timer / for 12 minutes |
 
 Before planning, read each cue with the one before and after it. Check the last word as the old cue disappears and the first word as the new one arrives. Move the break if it splits a comparison, a condition from its verb or a negative from its target. A correction after a breath can be a short cue of its own, as in `the better / that’s wrong`. Preserve the source order, pauses and any deliberate breaks. Check the same transitions in the rendered captions and SRT.
 
@@ -50,7 +52,7 @@ Remove fillers and repetitions only when the person wants a cut. Don't turn spee
 
 ### 5. Figures
 
-Write years, prices, percentages, measures and counts as figures: `2017`, `$500`, `35%`, `92 degrees`, `3 steps`. Write a small number as a word when it isn't the point: `one thing`, `the first time`. You may write a number differently, but it has to stay the same number.
+Write years, prices, percentages, measures and counts as figures: `2017`, `$500`, `35%`, `12 minutes`, `3 steps`. Write a small number as a word when it isn't the point: `one thing`, `the first time`. You may write a number differently, but it has to stay the same number.
 
 ### 6. Names
 
@@ -58,7 +60,7 @@ For people, brands, books, medicines and places, use the spelling the person giv
 
 ### 7. Key words
 
-Mark them with asterisks: `*not the beans*`. About one in every three or four lines, and no more than one in a line. Mark figures, contrasts and conclusions, not "very" or "really".
+Mark them with asterisks: `*not the lens*`. About one in every three or four lines, and no more than one in a line. Mark figures, contrasts and conclusions, not "very" or "really".
 
 ## If they only want captions
 

@@ -10,7 +10,7 @@ A useful first contribution can be a single sentence. If a caption breaks betwee
 | A workflow is awkward | [Suggest a change](https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=02-idea.yml) | Show one small improvement and how to check it. |
 | Words need a better translation | [Request a language](https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=03-language.yml) | Identify the locale, task and preferred wording. |
 
-Use the [coffee example](examples/coffee/README.md) or an invented sentence. For setup issues, report whether `engine/lereels doctor` showed `READY` or name the missing requirement. Local edits stay on your machine until you choose to share them.
+Use an invented sentence. For setup issues, report whether `engine/lereels doctor` showed `READY` or name the missing requirement. Local edits stay on your machine until you choose to share them.
 
 Leave out recordings, transcripts, prompts, screenshots, logs, personal details, file paths and credentials. Check the title, too. If you cannot describe something safely, stop. For a security concern, use GitHub's private vulnerability reporting only if the repository offers it.
 
@@ -22,7 +22,7 @@ If invited, work on a branch and reference the issue in your pull request. Expla
 
 ## Test publishing privately
 
-Use the bundled MP4 and the offline checks in the [publishing guide](docs/publishing.md). Mock every network request in tests. Report the platform and the step that failed using invented text. Omit account names, post IDs, signed links, authorization screens and tokens.
+Use a locally generated test MP4 and the offline checks in the [publishing guide](docs/publishing.md). Mock every network request in tests. Report the platform and the step that failed using invented text. Omit account names, post IDs, signed links, authorization screens and tokens.
 
 ## Check a local change
 

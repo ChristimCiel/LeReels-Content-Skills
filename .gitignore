@@ -34,12 +34,6 @@ __pycache__/
 /*-cover.jpg
 /*-receipt.jpg
 
-# Bundled examples
-!/examples/coffee/take.mp4
-!/examples/coffee/reel.mp4
-!/examples/coffee/voice-only/reel.mp4
-!/docs/zh-TW/take.mp4
-!/docs/zh-TW/reel.mp4
 .work/
 .lereels-*/
 *.npy

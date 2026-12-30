@@ -10,7 +10,7 @@
 
 ## Share in the app
 
-Ask your assistant to help with the copy. For example, “Write three separate posts from my approved coffee script. Keep the 92 degree tip, show me the audience settings and stop before sending.”
+Ask your assistant for separate drafts based on your approved script. Keep the qualifications, review the audience and stop before sending.
 
 | Where | What to do yourself | Review before you send |
 |---|---|---|
@@ -24,14 +24,14 @@ Use the app for custom covers, scheduling where available or other settings outs
 
 Run from the folder containing `engine/`. First launch may install dependencies. With permission, run `engine/lereels doctor --lang en` after setup (use `zh` for Mandarin). These checks do not contact a platform.
 
-**Full download:** The sample below is for practice only. **Plugin copy:** There is no sample video. Replace `examples/coffee/reel.mp4` in the commands below with a quoted path to a local MP4 you can use. Keep the file outside the plugin. For setup guidance alone, omit the file and `--rehearse`.
+**Plugin copy or source download:** Use your approved local MP4. Replace the path below with your own quoted file path outside the plugin. For setup guidance alone, omit the file and `--rehearse`.
 
 Choose one line to practice. For Instagram, enter a caption and then `/end` on its own line. Wait for the Feed and AI disclosure questions and answer each separately. Look for “Rehearsal complete. Nothing sent or saved.” Remove `--rehearse` for a file check alone.
 
 ```sh
-engine/lereels publish examples/coffee/reel.mp4 --platform instagram --rehearse
-engine/lereels publish examples/coffee/reel.mp4 --platform threads --rehearse
-engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
+engine/lereels publish ../my.reel/proof.mp4 --platform instagram --rehearse
+engine/lereels publish ../my.reel/proof.mp4 --platform threads --rehearse
+engine/lereels publish ../my.reel/proof.mp4 --platform youtube --rehearse
 ```
 
 Omit the file for setup help. Use `--rehearse` to review copy and settings offline without credentials, uploads or saved drafts. Add `--lang zh` for Traditional Chinese guidance during offline setup, checks and rehearsal. Account checks, live submission and recovery use English.
@@ -89,7 +89,7 @@ engine/lereels publish --platform threads --check-account
 
 ## Submit one approved post
 
-These commands start a **live** session. Run only the line for the intended destination, with your own file, in your private terminal. Your assistant must not run this step. Do not use the bundled example.
+These commands start a **live** session. Run only the line for the intended destination, with your own file, in your private terminal. Your assistant must not run this step.
 
 ```sh
 engine/lereels publish ready.mp4 --platform instagram --live

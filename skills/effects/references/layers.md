@@ -150,7 +150,7 @@ Add `/0.5` for half transparent: `"accent/0.5"`. You may also write `#RRGGBB`, b
 | `align` `lead` `track` | alignment, space between rows, space between letters |
 | `upright` | `true` sets Chinese in columns, from right to left |
 | `lean` `bold` | slant, extra weight |
-| `count` `form` | a number that runs: `{"text": "#°", "count": [[0, 60], [0.8, 92, "expo"]], "form": "{:.0f}"}` |
+| `count` `form` | a number that runs: `{"text": "#", "count": [[0, 0], [0.8, 10, "expo"]], "form": "{:.0f}"}` |
 
 ## Repeating
 

@@ -59,5 +59,5 @@ Edit the copy yourself. Examples use `proof.txt`. Carry `--name proof` through e
 
 ## Two invented examples
 
-- `001` “The cooler cup tasted sweeter.” `003` “But only with this roast.” Keep both. “Cooler coffee tastes sweeter” loses the limit.
-- `004` 「我說的是手沖」 `005` 「不是越熱越好」. If the transcript shows 「手衝」, verify the sound and context, then use 「手沖」 consistently for brewing. Keep 「不是」 with the claim it rejects.
+- `001` “The seedlings grew faster.” `003` “But only in this soil.” Keep both. “Seedlings always grow faster” loses the limit.
+- `004` 「我說的是沖洗」 `005` 「不是越快越好」. If the transcript shows 「衝洗」, verify the sound and context, then use 「沖洗」 consistently for rinsing. Keep 「不是」 with the claim it rejects.

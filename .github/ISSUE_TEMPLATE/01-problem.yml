@@ -4,7 +4,7 @@ title: '[Problem] '
 body:
 - type: markdown
   attributes:
-    value: '**Use only information safe to publish.** Use invented wording or the bundled Coffee example. Do not paste raw output or private data. For security reports, use private vulnerability reporting if available. Otherwise stop here.'
+    value: '**Use only information safe to publish.** Use invented wording. Do not paste raw output or private data. For security reports, use private vulnerability reporting if available. Otherwise stop here.'
 - type: input
   id: version
   attributes:
@@ -66,7 +66,6 @@ body:
   attributes:
     label: Safe reproduction
     options:
-    - Bundled Coffee sample
     - Invented example
     - Not reproduced on a public example
   validations:
@@ -75,7 +74,7 @@ body:
   id: steps
   attributes:
     label: Smallest reproduction in words
-    placeholder: "Example \u2014 open the Coffee sample and request a preview"
+    placeholder: "Example \u2014 record a short invented phrase and request a preview"
   validations:
     required: true
 - type: input

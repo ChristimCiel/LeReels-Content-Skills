@@ -10,13 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="../../README.md">English</a> &nbsp;·&nbsp; <b>繁體中文</b> &nbsp;·&nbsp; <a href="#試剪範例">第一次預覽</a> &nbsp;·&nbsp; <a href="#字幕與構圖">字幕</a> &nbsp;·&nbsp; <a href="#選擇技能">技能</a>
+  <a href="../../README.md">English</a> &nbsp;·&nbsp; <b>繁體中文</b> &nbsp;·&nbsp; <a href="#剪輯自己的錄音">第一次預覽</a> &nbsp;·&nbsp; <a href="#字幕與構圖">字幕</a> &nbsp;·&nbsp; <a href="#選擇技能">技能</a>
 </p>
 
 <p align="center">
   <a href="#安裝外掛"><img src="images/button-quickstart.svg" height="48" alt="快速開始"></a>&nbsp;
-  <a href="reel.mp4?raw=true"><img src="images/button-demo.svg" height="36" alt="觀看有聲示範"></a>&nbsp;
-  <a href="#範例集"><img src="images/button-examples.svg" height="36" alt="看範例"></a>&nbsp;
   <a href="#參與貢獻"><img src="images/button-contribute.svg" height="36" alt="參與貢獻"></a>
 </p>
 
@@ -39,50 +37,26 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 在素材所在的資料夾執行 `claude` 或 `codex`，**開啟新對話**。把下方訊息的檔名和語言換成你的，再貼給助理。
 
 ```text
-用 LeReels 把這段華語口播 my-take.mp4 剪成有字幕的直式短片。開場由你決定，保留我的說法。輸出前先給我看分鏡，標出我沒說過的文案。
+用 LeReels 剪我的華語口播 my-take.mp4。讀不到就先跟我要檔案。請引用一句原話，從停頓與重音說明你對語氣的判斷，有疑問就問我，再用這一句提出兩種剪法，讓我比較節奏、字幕和動態。我可以選一種，也可以說自己的想法。保留我的說法，輸出前先給我看分鏡，標出新增文案。
 ```
 
 請準備**一段華語或英語口播**，可用 MP4、MOV、M4A、MP3 或 WAV。只有照片時，先錄一段旁白。
 
 首次使用時，助理會先徵求同意，再自動下載本機工具與語音模型（單一語言合計約 400 MB），並確認該語言的模型可用。**無須另下載 ZIP。**
 
-語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材或試剪咖啡教學時，可選擇[手動安裝](#本機安裝)，全程使用本機指令。
+語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材時，可選擇[手動安裝](#本機安裝)，全程使用本機指令。
 
 <p align="center">
-  <img src="images/demo.gif" width="560" alt="左邊是手沖咖啡的原始口播，右邊是剪輯後的畫面。講者說到水溫時，溫度計升到 92 度。">
-</p>
-
-<p align="center">
-  <a href="take.mp4?raw=true">原始口播 · 48 秒</a> &nbsp; → &nbsp; <a href="reel.mp4?raw=true"><b>有聲成片 · 36 秒</b></a><br>
-  <sub>紅色代表刪剪處。示範採用插畫人物與合成語音。</sub>
-</p>
-
-<p align="center">
-  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.3.svg" alt="Version 0.5.3"></a>
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.4.svg" alt="Version 0.5.4"></a>
   <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
 
 | 想做什麼 | 從哪裡開始 |
 |---|---|
-| 先試剪，不提供自己的錄音 | [安裝一種語言](#本機安裝)，再用[咖啡教學試剪](#試剪範例)。 |
 | 剪自己的口播 | [請助理用 Quick 或 Director](#搭配-ai-助理)，輸出前先看分鏡，核對新增文案。 |
 | 只做字幕 | [選擇獨立 SRT 或內嵌字幕的 MP4](#字幕與構圖)。 |
 | 改善字幕斷句 | 用虛構例句[標出理想斷點](#參與貢獻)。 |
-
-## 範例集
-
-講到「92 度」時，溫度計跟著升起。同一句話可以換個畫風，也能回到錄音核對數字。點選下方圖卡看細節。
-
-<p align="center">
-  <a href="../../examples/coffee/board.json"><img src="images/card-effects.webp" width="31%" alt="查看英文範例的溫度計特效設定"></a>
-  <a href="images/hundred.jpg"><img src="images/card-look.webp" width="31%" alt="比較同一段口播的 100 種開場設計"></a>
-  <a href="images/receipt.jpg"><img src="images/card-receipt.webp" width="31%" alt="核對標題與原始口播"></a>
-</p>
-
-<p align="center">
-  <a href="images/four-looks.jpg">四種畫風</a> &nbsp;·&nbsp; <a href="images/voice-only.jpg">純錄音範例分鏡</a> &nbsp;·&nbsp; <a href="../../examples/coffee/README.md">逐步拆解英文範例</a>
-</p>
 
 ## 搭配 AI 助理
 
@@ -92,7 +66,7 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 
 單獨執行 CLI 會保留原始辨識結果。搭配 AI 助理時，剪輯前會多做一次[上下文校字](../../skills/captions/references/editorial.md#apply-supported-spellings-once)。輸出前請核對副本，特別留意姓名、數量和限定條件。
 
-選 **Quick**，直接看初剪。選 **Director**，自己決定節奏、畫風，並從同一主張的三種開場中選一種。兩種流程都會在輸出前請你確認。只做原片字幕時，每段原話和順序都會保留。橫式影片做成直式初稿時，預設保留完整寬度。
+選 **Quick**，定好方向後交給助理處理細節。選 **Director**，自己決定節奏、畫風和開場。兩種流程都會在輸出前請你確認。只加字幕時，保留每段原話和順序。
 
 **原始素材與專案請放在外掛和原始碼資料夾以外。** 外掛管理器可能把安裝來源整份複製到快取。
 
@@ -112,7 +86,7 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 | [check](../../skills/check/SKILL.md) | 檢查剪接、文字、構圖與音訊，依時間點列出問題。 |
 | [publish](../../skills/publish/SKILL.md) | [準備發佈](#發佈成片)到 Instagram Reels、YouTube 或 Threads。先演練，再由你決定是否送出。 |
 
-引擎內建 14 個風格方向、37 種特效與 31 種音效。可比較[同一句話的四種畫面](images/four-looks.jpg)，或觀看[純錄音剪成的英文短片](../../examples/coffee/voice-only/reel.mp4?raw=true)。
+引擎內建 14 個風格方向、37 種特效與 31 種音效。
 
 ## 外掛支援
 
@@ -148,7 +122,7 @@ codex plugin marketplace upgrade lereels-content-skills && codex plugin add lere
 
 **手動安裝原始碼。** [下載 ZIP](https://github.com/ChristimCiel/LeReels-Content-Skills/archive/refs/heads/main.zip) 並解壓縮，找到同時含有 `AGENTS.md`、`engine/` 和 `skills/` 的資料夾，在這裡開啟終端機。**本頁所有 `engine/lereels` 指令都在這個資料夾執行。** 使用外掛時，助理會代為執行。
 
-本機流程已在 Linux 驗證。使用 macOS 或 WSL 時，請先用範例確認能順利匯出，再處理自己的素材。Windows 請使用 WSL。
+Windows 請使用 WSL。剪輯前請先檢查錄音語言的辨識工具。
 
 下載語音模型需要 `curl`。另請安裝 `uv`，或使用含 `venv` 和 `pip` 的 Python 3.11–3.14。若解壓縮後缺少執行權限，先執行 `chmod +x engine/test.sh engine/lereels`。首次執行時，引擎會下載必要套件和語音模型，預設存放在 `~/.lereels`。
 
@@ -159,53 +133,50 @@ codex plugin marketplace upgrade lereels-content-skills && codex plugin add lere
 | 英語 · 267 MB | `engine/lereels setup --lang en` | `engine/lereels doctor --lang en` |
 | 華語 · 241 MB | `engine/lereels setup --lang zh` | `engine/lereels doctor --lang zh` |
 
-若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次相同語言的檢查。確認 `READY` 後面有你的錄音語言，就可以[試剪範例](#試剪範例)。
+若電腦缺少 FFmpeg，或現有版本不支援 H.264 編碼，請在安裝指令末尾加上 `--ffmpeg`。再執行一次相同語言的檢查。確認 `READY` 後面有你的錄音語言，就可以[剪輯自己的錄音](#剪輯自己的錄音)。
 
-## 試剪範例
+## 剪輯自己的錄音
 
-不必安裝 AI 助理，也能用附帶的咖啡教學試剪。[示範成片](../../examples/coffee/README.md)只供對照。每次試剪的斷句、行號與畫風可能不同，請使用同一次辨識產生的腳本與分鏡。剪自己的素材時，請把所有指令中的 `coffee.reel` 換成安裝資料夾以外的私人專案路徑。
+請把 `../my-take.wav` 換成自己的錄音路徑。每段錄音都在安裝目錄外建立獨立專案，下方指令都使用同一份專案。手動指令會產生初稿。想討論剪法時，可用上方提示詞。
 
-**1. 辨識一段口播。** 確認目前資料夾內還沒有 `coffee.reel`，再依已安裝的語言執行其中一條指令。
+**1. 辨識一段口播。** 確認目前資料夾內還沒有 `../my.reel`，再依已安裝的語言執行其中一條指令。
 
 | 口播語言 | 指令 |
 |---|---|
-| 英語 | `engine/lereels listen examples/coffee/take.mp4 --lang en --out coffee.reel` |
-| 華語 | `engine/lereels listen docs/zh-TW/take.mp4 --lang zh --out coffee.reel` |
+| 英語 | `engine/lereels listen ../my-take.wav --lang en --out ../my.reel` |
+| 華語 | `engine/lereels listen ../my-take.wav --lang zh --out ../my.reel` |
 
-**2. 逐句核對。** 執行 `engine/lereels proofread coffee.reel --json`，看過 `repairs` 裡的修正建議後，執行一次 `engine/lereels proofread coffee.reel --save-as proof`。這會建立 `coffee.reel/proof.txt`，保留原始 `script.txt`。對照原音，只改副本，保留的行不要改編號。
+**2. 逐句核對。** 執行 `engine/lereels proofread ../my.reel --json`，看過 `repairs` 裡的修正建議後，執行一次 `engine/lereels proofread ../my.reel --save-as proof`。這會建立 `../my.reel/proof.txt`，保留原始 `script.txt`。對照原音，只改副本，保留的行不要改編號。
 
-- **英語試剪** · 5.2 秒只刪「Um」。剪掉 9.7 秒起說到一半的「First, dial your kettle」，保留 12.0 秒開始的完整說明。
-- **華語試剪** · 沒有標記也可能出錯。核對 0.7 秒的「手沖咖啡」、16.6 秒的「調到92度」、24.7 秒的「悶蒸」和 26.2 秒的「注水」。這支範例可從 7.1 秒剪掉自介與重講的片段，保留 15.0 秒起完整的第一步。別猜 7.1 秒的人名用字。重聽 44.1 秒的提問，將問號放在「都用幾度的水？」句末。
+對照原音核對開場、人名、數字與結尾。保留帶有情緒的停頓。
 
-要重聽可用 `engine/lereels proofread coffee.reel --name proof --relisten 001,003 --json`，請換成報告裡的來源編號。只刪已釐清的備註。保留的行若仍有 `?` 備註，先向講者確認，切勿填入 `confirmed` 跳過檢查。
+要重聽可用 `engine/lereels proofread ../my.reel --name proof --relisten 001,003 --json`，請換成報告裡的來源編號。只刪已釐清的備註。保留的行若仍有 `?` 備註，先向講者確認，切勿填入 `confirmed` 跳過檢查。
 
-**接續校稿**時，執行 `engine/lereels proofread coffee.reel --name proof --json` 核對修改，或請助理接手這份副本。若已有 `proof.json`，跳過建立分鏡，從 `check` 繼續。
+先用檔名、秒數與一句有辨識度的原話核對素材。**接續校稿**時，執行 `engine/lereels proofread ../my.reel --name proof --json` 核對修改，或請助理接手這份副本。若已有 `proof.json`，跳過建立分鏡，從 `check` 繼續。
 
-**3. 建立分鏡。** 核對完逐字稿後執行下列指令。
+**3. 建立分鏡。** 這裡選用簡潔畫風，讓重點留在結尾。依照口播，將 `calm` 換成 `normal` 或 `high` 可增加動態。預覽時對照原音，逐一檢查關鍵字、圖像與轉場；刪掉改變原意或破壞停頓的特效。
 
 ```sh
-engine/lereels plan coffee.reel --name proof --energy calm --goal remember &&
-engine/lereels check coffee.reel --name proof &&
-engine/lereels preview coffee.reel --name proof
+engine/lereels plan ../my.reel --name proof --look clean --energy calm --goal remember &&
+engine/lereels check ../my.reel --name proof &&
+engine/lereels preview ../my.reel --name proof
 ```
 
-若 `check` 出現 `FIX`，先修正 `proof.txt` 的字幕或 `proof.json` 的場景，再重跑 `check` 和 `preview`。打開 `coffee.reel/proof-preview.jpg` 查看分鏡順序，再用 `coffee.reel/proof-receipt.jpg` 核對畫面上的標題和標籤。英文示範片裡，講者確實說了「92 degrees」，開場白「Stop blaming the beans」則是剪輯時新增的文案。
+若 `check` 出現 `FIX`，先修正 `proof.txt` 的字幕或 `proof.json` 的場景，再重跑 `check` 和 `preview`。打開 `../my.reel/proof-preview.jpg` 查看分鏡順序，再用 `../my.reel/proof-receipt.jpg` 核對畫面上的標題和標籤。
 
-![中文示範片的分鏡圖，標示各場景的時間、字幕與特效。](images/storyboard.jpg)
-
-[查看中文版文案核對表](images/receipt.jpg) · [了解如何編輯 script.txt](../../skills/reel/references/script.md)
+[了解如何編輯 script.txt](../../skills/reel/references/script.md)
 
 **4. 覆核後輸出。** 向講者確認存疑的細節，並[檢查字幕與構圖](#字幕與構圖)。剪接、畫面文字都確認後，再輸出成片。
 
 ```sh
-engine/lereels render coffee.reel --name proof
+engine/lereels render ../my.reel --name proof
 ```
 
-到 `coffee.reel/` 查看 `proof.mp4`（1080 × 1920 成片）、`proof.srt`（字幕）、`proof-cover.jpg`（封面）和 `proof-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
+到 `../my.reel/` 查看 `proof.mp4`（1080 × 1920 成片）、`proof.srt`（字幕）、`proof-cover.jpg`（封面）和 `proof-receipt.jpg`（文案核對表）。記得檢查輸出報告中列出的音訊、畫面與時間軸問題。
 
 <p align="center">
   <b>下一支影片，想試試 LeReels 嗎？</b><br>
-  到官網看範例、加入候補名單。你也可以直接在本機繼續剪輯和匯出，無須註冊 LeReels。
+  到官網加入候補名單。你也可以直接在本機繼續剪輯和匯出，無須註冊 LeReels。
 </p>
 
 <p align="center">
@@ -218,31 +189,31 @@ engine/lereels render coffee.reel --name proof
 複製腳本、分鏡、畫風和隨機種子。請用尚未使用的版本名稱，例如 `b`。
 
 ```sh
-engine/lereels variant coffee.reel --from proof --name b
+engine/lereels variant ../my.reel --from proof --name b
 ```
 
-修改 `coffee.reel/b.json` 的開場文案，再比較、檢查並預覽新版本。
+修改 `../my.reel/b.json` 的開場文案，再比較、檢查並預覽新版本。
 
 ```sh
-engine/lereels compare coffee.reel --from proof --name b &&
-engine/lereels check coffee.reel --name b &&
-engine/lereels preview coffee.reel --name b
+engine/lereels compare ../my.reel --from proof --name b &&
+engine/lereels check ../my.reel --name b &&
+engine/lereels preview ../my.reel --name b
 ```
 
 比較結果會列出改過的畫面文字。改用 `--name proof` 就能切回初剪版。詳見[版本、風格與覆核指令](../../docs/review.md)，含 `check --json`。
 
 ## 字幕與構圖
 
-把前後兩句連起來讀。比較、並列或條件句放得下就保留完整語意。例如「很多人以為／水越燙越香」、「水太燙／就會又苦又澀」。片尾再聽一次原音，確認標題接得上最後的提問。
+把前後兩句連起來讀。保留比較對象與成立條件，片尾再聽一次原音，確認標題接得上最後一句。
 
 一次顯示一行字幕。**中文每行最多 7 字，英文以 6 個單字為目標，最多 7 個**。手機看起來太擠就提早斷行。手動編輯也一樣，每遇到斷句標點就換下一則字幕。問號、驚嘆號留在前一句，保留 `it's`、`3.5`、`1,200`、`2:30` 內的符號。
 
-> 「苦嗎？先別換豆子，試試降溫！」→ `苦嗎？` → `先別換豆子` → `試試降溫！`
+> 「到了嗎？再走兩步，就到了！」→ `到了嗎？` → `再走兩步` → `就到了！`
 
 | 需要的成品 | 辨識並核對腳本後，接著做什麼 |
 |---|---|
-| 配原始錄音或影片的 SRT | 使用未刪剪的 `script.txt`，保留所有段落和原順序，執行 `engine/lereels srt coffee.reel --pace original`。播放原始檔時載入 `captions.srt` 。若要校正文字，請用未刪剪的副本，指令加上對應的 `--name`。 |
-| 只加字幕的影片 | 開新專案，在 `proof.txt` 保留所有段落和原順序。執行 `engine/lereels plan coffee.reel --name proof --captions`。預設保留停頓，檢查並預覽後再輸出。後續指令都加上 `--name proof`，核對表沿用預覽時的 `proof-receipt.jpg`。 |
+| 配原始錄音或影片的 SRT | 使用未刪剪的 `script.txt`，保留所有段落和原順序，執行 `engine/lereels srt ../my.reel --pace original`。播放原始檔時載入 `captions.srt` 。若要校正文字，請用未刪剪的副本，指令加上對應的 `--name`。 |
+| 只加字幕的影片 | 開新專案，在 `proof.txt` 保留所有段落和原順序。執行 `engine/lereels plan ../my.reel --name proof --captions`。預設保留停頓，檢查並預覽後再輸出。後續指令都加上 `--name proof`，核對表沿用預覽時的 `proof-receipt.jpg`。 |
 | 配剪輯成片的 SRT | 使用與 `proof.mp4` 一起輸出的 `proof.srt`，時間軸才會和剪輯結果一致。 |
 
 **用手機檢查。** 以 1080 × 1920 畫面左上角為原點，重要文字和圖像盡量放在 **x = 60–1020、y = 150–1540** 內。相關標籤沿同一側或中線對齊。新分鏡預設啟用[安全區](../../docs/review.md#review-the-frame)，舊分鏡保留原配置，可在副本中加入 `"safe_area": true` 試用。Instagram Reels、YouTube Shorts 和 TikTok 的按鈕、帳號與說明欄位置會變動，安全區無法保證完全避開遮擋。發佈前請在目標 App 預覽，特別留意文字移動和轉場。
@@ -253,10 +224,10 @@ engine/lereels preview coffee.reel --name b
 
 **Instagram Reels · YouTube · Threads**
 
-已剪好影片，可以直接用平台 App 上傳，不必設定 API。也可以請助理先寫三份文案，逐站確認受眾、版本和貼文設定。下方演練使用範例影片，不需要 token，也不會發文。
+已剪好影片，可以直接用平台 App 上傳，不必設定 API。也可以請助理先寫三份文案，逐站確認受眾、版本和貼文設定。下方演練使用你確認的成片，不需要 token，也不會發文。
 
 ```sh
-engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
+engine/lereels publish ../my.reel/proof.mp4 --platform youtube --rehearse
 ```
 
 每個文字欄位都要另起一行輸入 `/end`。YouTube 標題限一行，下一行輸入 `/end`，接著填寫說明。說明可直接輸入 `/end` 略過。
@@ -280,8 +251,8 @@ engine/lereels publish examples/coffee/reel.mp4 --platform youtube --rehearse
   <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=01-problem.yml">回報問題</a> &nbsp;·&nbsp; <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=02-idea.yml">提出改善建議</a> &nbsp;·&nbsp; <a href="https://github.com/ChristimCiel/LeReels-Content-Skills/issues/new?template=03-language.yml">新增語言需求</a>
 </p>
 
-請先開 Issue，僅使用專案範例或虛構素材。原始影音、逐字稿、截圖與完整紀錄請留在本機。
+請先開 Issue，僅使用虛構素材。原始影音、逐字稿、截圖與完整紀錄請留在本機。
 
 ## 專案資訊
 
-**版本**：0.5.3 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.5.4 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)

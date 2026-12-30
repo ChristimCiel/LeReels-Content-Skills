@@ -147,6 +147,8 @@ class Scene:
         where = f"scene {self.index + 1}"
         if not isinstance(wish, dict):
             raise Problem(f'{where}: an effect is {{"use": "name", ...}} or {{"made": "a name of its own", "layers": [...]}}')
+        if any("<LR:" in text for text in written(wish)):
+            raise Problem(f"{where}: replace effect placeholders with words from this recording before previewing.")
         if "confirmed" in wish and not isinstance(wish["confirmed"], bool):
             raise Problem(f"{where}: use a boolean for an effect's confirmed field.")
         if "use" in wish:

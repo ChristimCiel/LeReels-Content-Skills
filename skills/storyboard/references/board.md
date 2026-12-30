@@ -1,5 +1,7 @@
 # board.json reference
 
+This syntax illustration belongs to an imaginary shoot. Never copy the board, lines, values or wording into a project. Build on the plan from the actual recording.
+
 1. [The whole video](#the-whole-video) 2. [A scene](#a-scene) 3. [Shots](#shots-shot) 4. [Cuts](#cuts-cut) 5. [Built-in effects](#built-in-effects) 6. [Effects of your own](#effects-of-your-own)
 
 ```json
@@ -10,11 +12,11 @@
   "tail": 1.2,
   "scenes": [
     {"lines": "001-004", "role": "hook", "shot": "cutout", "cut": "cut", "effects": [
-      {"use": "title", "text": "Bitter coffee?\n*It's not the beans*", "style": "stack"},
-      {"use": "burst", "at": "bitter"}
+      {"use": "title", "text": "Blurry photos?\n*Check the light*", "style": "stack"},
+      {"use": "burst", "at": "blurry"}
     ]},
     {"lines": "005-006", "role": "setup", "shot": "corner", "cut": "whip", "tone": "accent", "effects": [
-      {"use": "list", "heading": "It takes\n*three things*", "items": ["Heat@hot", "Ratio@15 grams", "Time@30 seconds"]}
+      {"use": "list", "heading": "It takes\n*three things*", "items": ["Light@lighting", "Focus@focus", "Timing@timing"]}
     ]}
   ]
 }
@@ -33,7 +35,7 @@
 | `sound` | loudness of the effects: 1 is normal, 0.5 half, 0 none |
 | `meter` | the progress bar: `none`, `top`, `bottom`, or `parts` for one piece per scene |
 | `decor` | `false` takes away the small decorations in the corners |
-| `confirmed` | names and numbers the person confirmed although they are not in the recording, such as `["World Barista Championship"]` |
+| `confirmed` | names and numbers the person confirmed although they are not in the recording, such as `["City Photo Walk"]` |
 | `free` | `true` turns the rules of rhythm into advice. Only if the person really wants to break the frame |
 
 ## A scene
@@ -82,7 +84,7 @@ A plain `cut` is right for most scenes. Save the others for `rehook`, `turn` and
 
 `lereels effects NAME` shows every setting, an example, and the layers it is made of.
 
-All of them take `at` (when: seconds, or words from this scene, also with a shift such as `"water+0.2"`), `until`, `for` (how many seconds it stays), `dx` and `dy` to move them, and `grow` to scale them (1 is the usual size). In a `corner` shot, every effect takes a `heading`.
+All of them take `at` (when: seconds, or words from this scene, also with a shift such as `"focus+0.2"`), `until`, `for` (how many seconds it stays), `dx` and `dy` to move them, and `grow` to scale them (1 is the usual size). In a `corner` shot, every effect takes a `heading`.
 
 In a `text`, `\n` starts a new row and `*asterisks*` mark the emphasis. Keep effect labels brief and check their size in the frame. The [caption rules](../../captions/SKILL.md) govern the timed lines in the script.
 
@@ -109,15 +111,15 @@ In a `text`, `\n` starts a new row and `*asterisks*` mark the emphasis. Keep eff
 | Name | What it does | Main settings |
 |---|---|---|
 | `list` | a list that lights up point by point as they say it | `items`, `heading`, `style` 0 to 3 |
-| `count` | a number that runs up | `value` such as `92°`, `$500` or `30 seconds`, `label` |
+| `count` | a number that runs up | `value` such as `$500` or `30 seconds`, `label` |
 | `versus` | two sides compared | `left`, `right`, `win`: `left` or `right`, `heads`, `say` |
 | `steps` | a timeline | `items`: `{"when": "2017", "text": "first shop", "say": "2017"}` |
 | `bars` | a bar chart | `items`: `{"text": "Taiwan", "value": 62, "show": "62%", "main": true}` |
 | `tag` | a name tag | `text`, `note` |
-| `icons` | symbols | `items`: `{"icon": "coffee", "text": "coffee", "say": "coffee"}`. Find them with `lereels icons WORD` |
+| `icons` | symbols | `items`: `{"icon": "camera", "text": "camera", "say": "camera"}`. Find them with `lereels icons WORD` |
 | `photo` | a picture from the person | `file`, `caption`, `mark` for a circle around something: `[x, y, width, height]` from 0 to 1 |
 
-In lists, an item can be written as `"Water at 92°@degrees"`. After the `@` come the words at which it appears.
+In lists, an item can be written as `"Focus lock@focus"`. After the `@` come the words at which it appears.
 
 **The person** (only in shots that show the speaker)
 
@@ -139,7 +141,7 @@ In lists, an item can be written as `"Water at 92°@degrees"`. After the `@` com
 ## Effects of your own
 
 ```json
-{"made": "Thermometer bursts", "why": "They talk about boiling water: a thermometer shoots to the top and cracks", "layers": [...], "moves": [...], "sounds": [...], "hush": [...]}
+{"made": "Lens opens", "why": "On the word focus the lens turns and locks", "layers": [...], "moves": [...], "sounds": [...], "hush": [...]}
 ```
 
 How to find ideas: [effects](../../effects/SKILL.md). How to write layers: [the layer language](../../effects/references/layers.md).
