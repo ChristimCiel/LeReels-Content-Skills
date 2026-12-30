@@ -14,22 +14,24 @@ Apply the [source check](../../AGENTS.md#source-of-every-edit). Compare the actu
 
 ## A video made with this plugin
 
-Run `lereels proofread FOLDER --json` on the selected script. For a story, check the main evidence and essential qualifications with `--anchors`. Check the recording for changes to attribution, certainty and meaning. For captions alone, skip narrative and effect requirements.
+Run `lereels proofread FOLDER --json` on the selected script. For a story, check the main evidence and essential qualifications with `--anchors`. Check the recording for changes to attribution, certainty and meaning. For quiet or captions-only edits, skip narrative and effect requirements.
 
 1. `lereels check FOLDER`: do the captions, figures and names match the recording? Are the hook, the rehooks and the ending there? Does an effect cover the face, the captions or another effect? Is there a stretch where nothing new happens?
 2. `lereels receipt FOLDER`: which words on the screen did the person never say? Show them `receipt.jpg`, and let them read that part before they post.
-3. For an existing export, inspect it without rewriting it. Run `lereels render FOLDER` only if the person approves a new export and any replacement. The engine watches and listens to the result. It reports black pictures, frozen pictures, fast flashing, loudness, long pauses, captions that are too short to read, and words lost at a cut.
+3. For an existing export, inspect it without rewriting it. For a new export or replacement get explicit approval and follow the [strict revision check](../reel/SKILL.md#8-export-only-the-approved-revision). The engine performs technical checks. It reports black pictures, frozen pictures, fast flashing, loudness, long pauses, captions that are too short to read, and words lost at a cut.
 4. Open `reel-cover.jpg`. Then take one picture for every second of `reel.mp4`, put them on one sheet, and look at the whole video yourself.
 
 ## Automated checks
 
-Run `lereels check FOLDER --json` on the selected version. Only a complete schema 1 report with status `pass` and exit code 0 may proceed. Stop for `needs_review`, `blocked`, `error` or an unknown result. Show the receipt and confirm proposed wording with the speaker. Do not copy the revision into a command automatically. With explicit permission, use the reviewed revision and `render --strict` as described in [editing and review](../../docs/review.md). Keep reports local.
+Run `lereels check FOLDER --json` on the selected version. Only a complete schema 1 report with status `pass` and exit code 0 may proceed. Stop for `needs_review`, `blocked`, `error` or an unknown result. Show the receipt and confirm proposed wording with the speaker. Do not copy the revision into a command automatically. With explicit approval for that exact version and export, require `lereels check FOLDER --json --reviewed REVISION` to return pass (0) with the same revision and `reviewed: true` before using `lereels render FOLDER --strict --reviewed REVISION` as described in [editing and review](../../docs/review.md). Keep reports local.
 
 ## A video made with something else
 
 Transcribe it with `lereels listen FILE --out PRIVATE/FRESH.reel` with an unused private path outside the installation, and compare it with the captions on the screen, sentence by sentence. The engine can't read text in a picture, so take pictures and look: one every half second for the first three seconds, then one every two seconds.
 
 ## What to look for
+
+Follow the chosen style. For quiet edits, preserve intentional holds, plain captions and original sound. Evaluate the payoff in their own words. Skip expectations for camera changes, extra sounds and new hooks.
 
 | When | Ask yourself |
 |---|---|
@@ -51,4 +53,4 @@ First say whether the edit is ready for the creator's review, then list the prob
 - **Should fix**: odd line breaks, lines that are too long, a slow opening, no rehook in the middle, effects that have nothing to do with the topic
 - **Please confirm**: facts that only the speaker can know
 
-Say plainly what you did not check. You can't hear whether a sound effect is pleasant, for example, and you can't tell whether they have the rights to a piece of music.
+Say plainly what you could inspect. Distinguish actual playback, measured timings and technical reports. Only the creator can confirm permissions for supplied music.

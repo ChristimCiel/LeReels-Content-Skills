@@ -7,13 +7,14 @@ import hashlib
 import json
 import re
 from collections import defaultdict
+from pathlib import Path
 from shlex import quote
 
 import numpy as np
 
 from . import Problem, listen, media, script
 from .context import contextual_copy, sound_hints
-from .project import Project
+from .project import Project, recording_digest
 from .text import is_han, likeness, negations, units
 
 
@@ -133,7 +134,20 @@ def _evidence(source, lines, keys):
     return result
 
 
-def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors=None, context=None):
+def _delivery(source, language):
+    """Measure gaps in the original speech, independent of script edits or the creator's identity."""
+    rows = list(source.values())
+    if not rows or rows[-1]["end"] <= rows[0]["start"]:
+        return {}
+    span = rows[-1]["end"] - rows[0]["start"]
+    count = sum(len(units(row["text"])) for row in rows)
+    gaps = [{"after": a["id"], "seconds": round(b["start"] - a["end"], 2)}
+            for a, b in zip(rows, rows[1:]) if b["start"] - a["end"] >= 0.25]
+    rate = "han_per_minute" if language == "zh" else "words_per_minute"
+    return {rate: round(count * 60 / span), "pauses": sorted(gaps, key=lambda gap: -gap["seconds"])[:3]}
+
+
+def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors=None, context=None, original=None):
     project = Project.open(folder, name)
     if not project.script.is_file():
         raise Problem(f"Missing script: {project.script.name}. Choose a version with a script.")
@@ -142,6 +156,13 @@ def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors
     if expect is not None and revision != expect:
         raise Problem("The transcript or script changed. Read the current version before making a copy.")
     take, text = json.loads(data), raw.decode("utf-8")
+    if original is not None:
+        from .preflight import primary
+
+        if not take.get("recording_sha256"):
+            raise Problem("This older project has no source fingerprint. Check the working copy with the speaker or listen into a fresh folder.")
+        if recording_digest(primary(original)) != take["recording_sha256"]:
+            raise Problem("Different recording. Stop here and select its matching project or listen into a fresh folder.")
     source = _source(take)
     lines = script.parse(text)
     if any(k not in source for line in lines for k in line.ids):
@@ -160,6 +181,7 @@ def inspect(folder, name=None, relisten=None, save_as=None, expect=None, anchors
     report = {
         "schema": 1, "revision": revision, "version": name, "language": take["language"],
         "status": "missing" if any(r["status"] == "missing" for r in evidence) else "review",
+        "source_verified": True if original is not None else None, "delivery": _delivery(source, take["language"]),
         "recording": take.get("recording"), "recording_seconds": take.get("seconds"),
         "source": list(source.values()), "terms": take.get("terms", []),
         "term_hints": _terms(take.get("terms", []), source),
@@ -180,6 +202,14 @@ def summary(report):
     rows = ["Check the recording and topic against the request. Keep one supported takeaway and its qualifications."]
     if report.get("recording"):
         rows.append(f"Recording: {report['recording']!r} ({report['recording_seconds']} s)")
+    if report.get("source_verified"):
+        rows.append("The selected recording matches this project's original file.")
+    delivery = report.get("delivery", {})
+    for field, unit in (("words_per_minute", "words"), ("han_per_minute", "characters or mixed words")):
+        if field in delivery:
+            rows.append(f"Approx. {delivery[field]} {unit}/min in this take, including internal pauses.")
+    for gap in delivery.get("pauses", []):
+        rows.append(f"  {gap['seconds']} s gap after {gap['after']}. Check the timing against the speaker's intent.")
     for item in report["source"]:
         rows.append(f'{item["id"]}  {item["start"]:.1f}s  {item["text"]}')
         for alt in item["alternatives"]:

@@ -24,7 +24,7 @@ usage: engine/lereels <command>
 
   listen FILE [--out DIR] [--terms A,B] [--lang en|zh] [--photo FACE.jpg]
                               read a video or a sound recording once and write DIR/script.txt
-  proofread DIR [--json] [--relisten 001,003 | --save-as NEW | --anchors 001,003] [--context]
+  proofread DIR [--source FILE] [--json] [--relisten 001,003 | --save-as NEW | --anchors 001,003] [--context]
                               inspect the whole take, hear a passage again or make a separate working script
   looks DIR [--feel bold|clean|story|tech] [--hook "FIRST ROW|SECOND ROW"] [--count 4] [--again N]
                               draw new looks on the person's own picture: DIR/looks.jpg
@@ -32,6 +32,7 @@ usage: engine/lereels <command>
                               the first complete storyboard: DIR/board.json
   plan DIR --captions [--pace original|calm|normal|tight] [--look A]
                               only captions on the full picture, no effects
+  plan DIR --quiet            keep speech and pauses, use still captions and omit added effects and sounds
   plan DIR --framing fit|crop  landscape defaults to fit. Choose crop for a closer view.
   check DIR [--json]          check the edit, or return a structured review and revision
   variant DIR --name NEW [--from SOURCE]
@@ -181,7 +182,7 @@ def _proofread(args) -> int:
             if args.anchors is not None or args.relisten is not None:
                 raise Problem("Use --context on its own or with --save-as, after reviewing the source.")
             context = read_proposal(sys.stdin)
-        result = inspect(args.folder, args.video, args.relisten, args.save_as, args.expect, args.anchors, context)
+        result = inspect(args.folder, args.video, args.relisten, args.save_as, args.expect, args.anchors, context, args.source)
     except (Problem, OSError, ValueError, KeyError, TypeError, IndexError, EOFError, AttributeError) as error:
         if not args.json:
             raise
@@ -266,6 +267,9 @@ def _plan(args) -> int:
     from .plan import openings, quick_board, sentence_ends
     from .project import Project, cut_script, kept, remember
 
+    if args.quiet and (args.hook is not None or args.goal not in (None, "remember")):
+        raise Problem("--quiet keeps the spoken opening and ending. Omit --hook and use --goal remember or omit --goal.")
+    captions = args.captions or args.quiet
     project = Project.open(args.folder, args.video)
     if project.board.exists() and not args.force:
         raise Problem(f"{project.board} already exists. Edit it, or add --force to start the storyboard again.")
@@ -299,25 +303,27 @@ def _plan(args) -> int:
     if not isinstance(raw, dict) or not isinstance(raw.get("direction"), str) or "scenes" in raw:
         raise Problem(f"Choose a valid look from {_next(args, 'looks')}.")
     look = Look(raw)
-    pace = args.pace or ("original" if args.captions else {"high": "tight"}.get(args.energy, "normal"))
-    _, review, plan = cut_script(project, take, Path(args.script) if args.script else project.script, pace, 1.2)
+    pace = args.pace or ("original" if captions else {"high": "tight"}.get(args.energy, "normal"))
+    _, review, plan = cut_script(project, take, Path(args.script) if args.script else project.script, pace, 0.0 if captions else 1.2)
     if not plan.cues:
         raise Problem("No caption matches the recording: " + "; ".join(review.stop[:3]))
     fit = _fit(take, args.framing)
-    if args.captions:
+    if captions:
         board = {"rules": "captions", "pace": pace, "safe_area": True, "scenes": []}
+        if args.quiet:
+            board.update(quiet=True, energy="calm", goal="remember", meter="none", sound=0, decor=False)
     else:
         ids = {x["id"]: x for x in take["lines"]}
-        board = quick_board(plan.cues, take["words"], ids, look, args.energy, args.goal, project.reel() is not None, 1.2, not fit and take.get("cut", True), args.hook)
+        board = quick_board(plan.cues, take["words"], ids, look, args.energy, args.goal or "comment", project.reel() is not None, 1.2, not fit and take.get("cut", True), args.hook)
         board["pace"] = pace
     if fit:
         board["framing"] = "fit"
-    text = json.dumps(board, ensure_ascii=False, indent=1) + "\n" if args.captions else dump(board)
+    text = json.dumps(board, ensure_ascii=False, indent=1) + "\n" if captions else dump(board)
     project.save_plan(text, raw, args.force)
     if fit:
         print("Full frame in picture windows. Check edge detail and text size in the preview. For a closer view, ask before using --framing crop on a new edit.")
     remember(raw["direction"])
-    if args.captions:
+    if captions:
         print(f"{project.board}: captions only, {len(plan.cues)} of them, {plan.seconds - plan.tail / FPS:.0f} s, look {raw['direction']}, pace {pace}")
         print(f"NEXT: {_next(args, 'check')}, then {_next(args, 'preview')}")
         return 0
@@ -423,25 +429,22 @@ def _preview(args) -> int:
     _tell(review, opened.plan)
     out = _output(opened.project, args, opened.project.file("preview.jpg"))
     slip = opened.project.file("receipt.jpg")
-    with_slip = not review.stop
-    # A custom preview may live on a different filesystem from its receipt.
-    together = with_slip and out.parent.resolve() == slip.parent.resolve()
-    if with_slip:
-        opened.project.output(slip)
+    if review.stop:
+        print("STOP: Fix the issues above. No new preview or receipt was published.")
+        return 1
+    # Stage both before publishing a custom preview, even when it lives on another drive.
+    opened.project.output(slip)
+    together = out.parent.resolve() == slip.parent.resolve()
     with opened.project.render_target(out, *([slip] if together else [])) as staged:
         for note in storyboard(opened.stage, staged):
             print(note)
         if together:
             items, _ = _slip(opened, staged.with_name(slip.name))
-    if review.stop:
-        print(f"NEXT: {out} is only for you. Fix the lines above before the person sees it")
-        return 1
-    if with_slip:
-        if not together:
-            with opened.project.render_target(slip) as staged:
-                items, _ = _slip(opened, staged)
-        print(f"{slip}: {_summary(items)}")
-    print(f"NEXT: look at {out} yourself first. When it is good, show it with the receipt and let the person choose: render, another look, or change one scene")
+        else:
+            with opened.project.render_target(slip) as receipt_path:
+                items, _ = _slip(opened, receipt_path)
+    print(f"{slip}: {_summary(items)}")
+    print(f"NEXT: check {out} against the recording. Show it with the receipt, ask for a change or approval of this version, then use check --json before exporting")
     return 0
 
 
@@ -515,16 +518,16 @@ def _render(args) -> int:
                 print(_summary(items))
                 if _first_interactive_export(project.folder, out):
                     suggest = strict or not questions(opened, review, items, changes)
-            checks = verify.video(staged, opened.plan, stage, opened.take["language"], light)
-            for title, notes in (("ok      ", checks.good), ("LOOK    ", checks.look), ("FAILED  ", checks.bad)):
-                for note in notes:
-                    print(f"{title} {note}")
-            if checks.bad:
-                raise Problem("Verification failed. No previous output was replaced.")
+        checks = verify.video(staged, opened.plan, stage, opened.take["language"], light, draft=args.draft)
+        for title, notes in (("ok      ", checks.good), ("LOOK    ", checks.look), ("FAILED  ", checks.bad)):
+            for note in notes:
+                print(f"{title} {note}")
+        if checks.bad:
+            raise Problem("Verification failed. No previous output was replaced.")
         if strict and report(*_open(args, 0.3), args.reviewed)["revision"] != result["revision"]:
             raise Problem("Inputs changed during rendering. Check the latest edit again.")
     if args.draft:
-        print(f"{out}: a small draft in {time.time() - clock:.0f} s. Watch it with the person, then {_next(args, 'render')}")
+        print(f"{out}: draft in {time.time() - clock:.0f} s. Review the playback. Ask before exporting the exact full edit.")
     else:
         print(f"{out}: rendered in {time.time() - clock:.0f} s, with {', '.join(p.name for p in extras)}")
         if suggest and not checks.look:
@@ -667,6 +670,7 @@ def main(argv: list[str] | None = None) -> int:
     hear.add_argument("--photo")
     proof = commands.add_parser("proofread", help="Review speech in context before planning. No account or network required.")
     proof.add_argument("folder")
+    proof.add_argument("--source", metavar="FILE", help="Check the original local recording against this project.")
     proof.add_argument("--name", dest="video", help="Read this version instead of the original script.")
     proof.add_argument("--json", action="store_true", help="Include every source row, current cue and local spelling hint.")
     proof.add_argument("--context", action="store_true", help="Check the assistant's JSON on stdin against this transcript. Add --save-as NEW to apply safe homophones on a copy.")
@@ -701,9 +705,10 @@ def main(argv: list[str] | None = None) -> int:
         if name == "plan":
             sub.add_argument("--framing", choices=["fit", "crop"], help="Fit the picture inside its window or crop to fill it.")
             sub.add_argument("--energy", choices=list(ENERGY), default="normal", type=lambda v: ENERGIES.get(v, v))
-            sub.add_argument("--goal", choices=list(_ASKS), default="comment")
+            sub.add_argument("--goal", choices=list(_ASKS))
             sub.add_argument("--hook")
             sub.add_argument("--captions", action="store_true")
+            sub.add_argument("--quiet", action="store_true", help="Use still captions without decorative effects, sound cues or added calls to action. Keep pauses unless --pace is chosen.")
             sub.add_argument("--pace", choices=["tight", "normal", "calm", "original"])
             sub.add_argument("--force", action="store_true")
         if name == "check":

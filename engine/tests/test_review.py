@@ -184,3 +184,20 @@ class ReviewFlow(unittest.TestCase):
         with mock.patch("lereels_kit.render.receipt", side_effect=OSError("disk full")):
             self.assertEqual(self.call("preview")[0], 2)
         self.assertEqual(preview.read_bytes(), b"old")
+
+    def test_external_preview_waits_for_its_matching_receipt(self):
+        self.call("plan", "--energy", "calm")
+        root = self.folder.parent / "outside" / "frame.jpg"
+        with mock.patch("lereels_kit.render.receipt", side_effect=OSError("disk full")):
+            self.assertEqual(self.call("preview", "--out", str(root))[0], 2)
+        self.assertFalse(root.exists())
+        self.assertFalse((self.folder / "receipt.jpg").exists())
+
+    def test_blocked_preview_preserves_the_previous_pair(self):
+        self.call("plan", "--energy", "calm")
+        self.change_title("567891")
+        for path in ("preview.jpg", "receipt.jpg"):
+            (self.folder / path).write_bytes(b"old")
+        self.assertEqual(self.call("preview")[0], 1)
+        for path in ("preview.jpg", "receipt.jpg"):
+            self.assertEqual((self.folder / path).read_bytes(), b"old")

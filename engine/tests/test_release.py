@@ -18,6 +18,17 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Release(unittest.TestCase):
+    def test_empty_invocation_needs_no_setup_or_local_media(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp) / "unused"
+            start = ROOT / "engine/lereels"
+            run = subprocess.run([start], cwd=temp, env={"HOME": temp, "LEREELS_HOME": str(home)},
+                                 capture_output=True, text=True, check=True)
+            self.assertIn("brief blank", run.stdout)
+            self.assertIn("提示詞", run.stdout)
+            self.assertFalse(home.exists())
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
     def test_only_the_reviewed_font_matches_the_recorded_update(self):
         guard = runpy.run_path(str(ROOT / ".github/check_paths.py"))
         font = (ROOT / guard["PIXEL"]).read_bytes()
@@ -95,12 +106,19 @@ class Release(unittest.TestCase):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
         market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text("utf-8"))
         project = tomllib.loads((ROOT / "engine/pyproject.toml").read_text("utf-8"))
+        lock = tomllib.loads((ROOT / "engine/uv.lock").read_text("utf-8"))
+        local = [package["version"] for package in lock["package"] if package["name"] == project["project"]["name"]]
+        self.assertEqual(local, [__version__])
         found = {plugin["version"], market["metadata"]["version"], project["project"]["version"], __version__}
         self.assertEqual(found, {__version__})
         self.assertIn(f"## {__version__}", (ROOT / "CHANGELOG.md").read_text("utf-8"))
         recovery = (ROOT / "skills/reel/references/install.md").read_text("utf-8")
         self.assertIn(f"**{__version__}**", recovery)
-        self.assertIn(f'--branch main --single-branch {plugin["repository"]}.git', recovery)
+        self.assertIn(f'repo={plugin["repository"]}.git', recovery)
+        self.assertIn(f"ref=v{__version__}-preview.1", recovery)
+        self.assertIn('git ls-remote --exit-code --refs "$repo" "refs/tags/$ref"', recovery)
+        self.assertIn('ref=main', recovery)
+        self.assertIn('git clone --depth 1 --branch "$ref" --single-branch "$repo" "$kit"', recovery)
 
     def test_the_apps_can_install_it(self):
         self.assertFalse((ROOT / "bin").exists(), "the Claude app refuses a plugin with a top-level bin folder")

@@ -50,13 +50,15 @@ Only regroup an uninterrupted phrase with resolved readings. Keep every word in 
 
 ## The engine's notes
 
-- `? this / that`: the two listenings heard different words. Check the surrounding speech and re-listen. Include unresolved names, figures and other material differences in one short question. Remove only resolved notes.
+- `? this / that`: the recognition windows returned different words. Review the surrounding lines and replay locally if possible. Include unresolved names, figures and other material differences in one short question. Remove only resolved notes.
 - `? “…” may be missing before “…”`: the first listening may have skipped a word, often a brand or a name.
 - `? “…” may not have been said`: only one of them heard it.
 - `= said again in 014`: the same words come again later. Usually only the last take stays, because that is the one the speaker was happy with. If the first one has more life, keep that one instead.
 - `~ um`: a filler. Remove it only when the person wants a cut.
 
 ## For an edited video
+
+For a quiet full take, keep every line, pause and correction in order. Preserve the spoken opening and ending. Apply proofreading and cue breaks only, then skip the story-cut and emphasis advice below. If a separate cut is requested, honor the chosen scope.
 
 1. **Read it all once** and trace the main point to the source IDs supporting and qualifying it. If the recording leaves the answer uncertain, preserve that uncertainty.
 2. **Trim within the agreed scope.** Keep deliberate repetition, objections and corrections. Check the speaker and meaning on both sides of every cut.

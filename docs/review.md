@@ -6,6 +6,18 @@ Pick one English or Mandarin recording with audible speech. For a folder or mult
 
 **Quick** lets your assistant choose a first cut and show a small storyboard. Choose this when the goal is already clear. **Director** gives you a choice of looks, openings and scene details before that preview. Both routes require permission to download tools, use material, replace work and render the final video.
 
+## Resume the right take
+
+For a new take use a new project outside the kit. To resume with the original file, run `engine/lereels proofread FOLDER --json --source FILE` before editing a copy. Inspect the language, duration and a distinctive source phrase with its timestamp. A match checks the contents even when the file has been renamed. A same-name replacement stops before copying anything. The local recording fingerprint stays inside the project. Anyone given the project can read the working media, transcript and that fingerprint. Keep it private.
+
+A normal read without `--source` leaves `source_verified` unset (JSON null). It makes no claim about the original. If an older project has no fingerprint, review its local working files with the creator or ask to start the selected take in an unused directory. Never assign a fingerprint after the fact. Check optional photos independently. Recording identity, style approval and permission to deliver are separate.
+
+Use the timing in `delivery` to investigate pace and gaps. Word and character counts are estimates across this take. The three longest gaps between caption cues of at least a quarter second may include recognition boundaries. Only actual playback can establish an audible breath or emphasis.
+
+## Compare one motion choice
+
+Use the [local comparison guide](../skills/reel/references/motion.md) to review a single phrase. Both drafts need permission. Each version must have its own check and receipt. Preserve original audio, framing and edit timing when comparing type. When a preview fails or is blocked, stop. Earlier outputs on disk can belong to another revision. Check the version and revision before presenting the new pair. Drafts are decoded for frame, audio and duration checks. Check speech in the full export too.
+
 ## Review captions and timing
 
 Use `listen --terms` for spelling hints only. A matching term does not confirm a new name or amount on screen. Check it against the recording. Only mark an exception as confirmed after the creator approves that wording.

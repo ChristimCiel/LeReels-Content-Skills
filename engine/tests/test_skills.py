@@ -49,6 +49,31 @@ class Texts(unittest.TestCase):
         for key in _KNOWN - {"by", "gap", "colors", "count", "form", "focus", "fit", "inner", "points", "sides", "solid", "smooth", "tint", "detail", "size", "name", "note", "latin", "from"}:
             self.assertIn(key, LAYERS, key)
 
+    def test_reel_starts_from_the_creators_take(self):
+        reel = TEXTS["skills/reel/SKILL.md"]
+        entry = reel.split("---", 2)[1]
+        self.assertRegex(entry, r"(?i)(without a prompt|no prompt)")
+        self.assertRegex(entry, r"(?i)(file|attachment)")
+        self.assertNotRegex(reel, r"frames \S+ \d+")
+        for marker in ("File only", "Quick", "Director", "--json --source FILE",
+                       "source_verified", "delivery.pauses", "--quiet", "--goal remember"):
+            self.assertIn(marker, reel)
+        for page in ("questions.md", "questions.zh-TW.md"):
+            guide = TEXTS[f"skills/reel/references/{page}"]
+            for marker in ("Quick", "delivery.pauses", "--quiet", "--goal remember"):
+                self.assertIn(marker, guide, page)
+            self.assertNotRegex(guide, r"frames \S+ \d+")
+
+    def test_assisted_export_rechecks_the_approved_edit(self):
+        for skill in ("reel", "rough-cut", "captions", "check"):
+            text = TEXTS[f"skills/{skill}/SKILL.md"]
+            with self.subTest(skill=skill):
+                checked = re.search(r"lereels check [^\n`]+--json --reviewed REVISION", text)
+                rendered = re.search(r"lereels render [^\n`]+--strict --reviewed REVISION", text)
+                self.assertIsNotNone(checked)
+                self.assertIsNotNone(rendered)
+                self.assertLess(checked.start(), rendered.start())
+
     def test_the_questions_match_the_engine(self):
         for language, page in ((ENGLISH, "questions.md"), (CHINESE, "questions.zh-TW.md")):
             text = TEXTS[f"skills/reel/references/{page}"]

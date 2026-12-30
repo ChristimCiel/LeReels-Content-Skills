@@ -111,6 +111,7 @@ skills/effects/references/layers.md
 skills/publish/SKILL.md
 skills/reel/SKILL.md
 skills/reel/references/install.md
+skills/reel/references/motion.md
 skills/reel/references/questions.md
 skills/reel/references/questions.zh-TW.md
 skills/reel/references/script.md

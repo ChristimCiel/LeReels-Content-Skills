@@ -45,6 +45,36 @@ class Proofread(unittest.TestCase):
         self.assertEqual(result["schema"], 1)
         return result
 
+    def test_source_match_happens_before_writing_and_works_across_renames(self):
+        from lereels_kit.project import recording_digest
+
+        original = self.folder.parent / "voice.wav"
+        original.write_bytes(b"first word - one - last word")
+        self.take.update(recording=original.name, recording_sha256=recording_digest(original))
+        self.save()
+        moved = original.rename(self.folder.parent / "renamed.wav")
+        good = self.call("--source", str(moved))
+        self.assertTrue(good["source_verified"])
+        self.assertNotIn(self.take["recording_sha256"], json.dumps(good))
+        self.assertNotIn(str(moved), json.dumps(good))
+        moved.write_bytes(b"first word - two - last word")
+        error = self.call("--source", str(moved), "--save-as", "proof", code=2)
+        self.assertIn("Different recording", error["error"])
+        self.assertFalse(self.proof.exists())
+
+    def test_unverified_legacy_script_still_opens(self):
+        self.assertIsNone(self.call()["source_verified"])
+        self.assertIn("older project", self.call("--source", "absent.wav", code=2)["error"])
+
+    def test_delivery_uses_original_evidence_without_guessing_a_personality(self):
+        self.take["words"][3]["a"] = 1.94
+        self.save()
+        data = self.call()["delivery"]
+        self.assertEqual(data["pauses"], [{"after": "001", "seconds": 0.64}])
+        self.assertEqual(data["words_per_minute"], round(8 * 60 / 3.8))
+        self.assertEqual(proofread._delivery({}, "en"), {})
+        self.assertEqual(proofread._delivery({"001": {"start": 1, "end": 3, "text": "好慢啊"}}, "zh")["han_per_minute"], 90)
+
     def test_resume_identifies_the_take_alongside_its_words(self):
         self.take.update(recording="first take.wav", seconds=4.2)
         self.save()

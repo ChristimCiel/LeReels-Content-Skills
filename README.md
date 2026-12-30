@@ -34,27 +34,29 @@ claude plugin install lereels --marketplace ChristimCiel/LeReels-Content-Skills
 codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin add lereels@lereels-content-skills
 ```
 
-**Start a new session** with `claude` or `codex` in the folder with your recording. Replace the filename and language in this message.
+Transcription and rendering run locally. Your AI app may send transcripts, drafts or frames, or attached recordings to its provider. For sensitive material, use [manual setup](#set-it-up) and keep files out of chat.
+
+**Open a new session, select LeReels and attach one recording.** Send the file on its own if your chat allows it. For a particular mood, add a few words or label a style reference.
+
+**If your chat needs text**, attach the file, copy the line below and send it. In a terminal, start `claude` or `codex` in the recording folder, then paste this line and add your file path, such as `my-take.mp4`. If the assistant misses LeReels, choose `reel` from the enabled skills.
 
 ```text
-Use LeReels to edit my English recording my-take.mp4. If you cannot read it, ask me for the file. Quote a line and describe my timing and flag any uncertainty about tone. Offer two ways to edit that moment with different pacing, captions and motion. Let me choose or describe my own style. Keep my wording and show me the storyboard and any new text before export.
+LeReels
 ```
 
 Start with **one English or Mandarin recording** (MP4, MOV, M4A, MP3 or WAV). For photos, record a voice-over first.
 
 On first use, the assistant asks before downloading tools and speech models (about 400 MB for one language). Once you agree, it handles setup and checks that the language is ready. **No ZIP needed.**
 
-Transcription and rendering run locally. Your AI app may send transcripts, preview frames or attached recordings to its provider. For sensitive material, use [manual setup](#set-it-up) and keep files out of chat.
-
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.4.svg" alt="Version 0.5.4"></a>
+  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.5.svg" alt="Version 0.5.5"></a>
   <a href="LICENSE.md"><img src="docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
 </p>
 
 | I want to… | Start here |
 |---|---|
-| Edit my own recording | [Ask for Quick or Director](#use-an-ai-assistant). Review the storyboard and any new wording before export. |
+| Edit my own recording | [Choose your edit](#use-an-ai-assistant). Review the storyboard and any new wording before export. |
 | Get subtitles only | [Choose a separate SRT or a captioned MP4](#captions-and-framing). |
 | Improve a caption break | [Show the expected split](#contribute) with an invented sentence. |
 
@@ -66,7 +68,7 @@ Your assistant [directs the cut, writes titles and checks captions](skills/capti
 
 The manual CLI keeps the raw transcript. With an assistant, [contextual proofreading](skills/captions/references/editorial.md#apply-supported-spellings-once) adds a spelling check before the cut. Review the copy before export, especially names, quantities and limits.
 
-Choose **Quick** to delegate the details after settling on a direction. Choose **Director** to shape the pace, look and opening yourself. Both pause for review before export. For captions alone, keep every passage in order.
+**Director** starts with your own words and offers a choice of pace, captions and motion. Say **Quick** to delegate those decisions. To see the difference, ask for [two short local drafts](skills/reel/references/motion.md) of the same moment. Both routes wait for your approval before final export.
 
 **Keep recordings and projects outside the plugin and source folders.** Plugin managers can copy the entire source into a cache.
 
@@ -78,7 +80,7 @@ Choose **Quick** to delegate the details after settling on a direction. Choose *
 
 | Skill | When to use it |
 |---|---|
-| [reel](skills/reel/SKILL.md) | Request a first cut with Quick or make [three rounds of choices](skills/reel/references/questions.md) in Director. |
+| [reel](skills/reel/SKILL.md) | Request a first cut with Quick or choose between [two treatments of your own line](skills/reel/references/questions.md) in Director. |
 | [rough-cut](skills/rough-cut/SKILL.md) | Remove pauses, restarts and filler words. Keep captions and skip visual effects. |
 | [captions](skills/captions/SKILL.md) | Export an SRT or burn in English or [Traditional Chinese captions](skills/captions/references/traditional-chinese.md). |
 | [storyboard](skills/storyboard/SKILL.md) | Plan the opening, scene order, timing and ending in [board.json](skills/storyboard/references/board.md). |
@@ -91,14 +93,14 @@ The engine includes 14 art directions, 37 effects and 31 sounds.
 ## Plugin help
 
 - **Missing command or skill?** Check `claude plugin list` or `codex plugin list` for an enabled `lereels@lereels-content-skills`. If your CLI lacks the command or flag, update it or use [manual setup](#set-it-up).
-- **Already ran `npx skills add`?** It can copy the skills without the engine. Give your assistant the [recovery guide](skills/reel/references/install.md). It checks for a matching local copy first and asks before downloading the kit outside your project. You can skip the plugin install.
+- **Used `npx skills add`?** An old skill can keep loading an earlier edit guide or reject the new engine. Give your assistant [this release’s recovery guide](skills/reel/references/install.md) and ask it to use the complete kit for this edit. It checks locally first and asks before downloading. For future sessions, update the skills together or switch to the plugin and disable the older copies.
 - **Switching from a local copy?** In Claude Code, stop using `--plugin-dir`. In Codex, check `codex plugin marketplace list --json`. Only if `lereels-content-skills` points to your old local copy, remove that plugin with `codex plugin remove lereels@lereels-content-skills`, then its source with `codex plugin marketplace remove lereels-content-skills`. Run the [install line](#install-the-plugin) once.
 - **Setup stopped?** Ask LeReels to run `doctor` for the recording language. Check disk space, network access and write permission for `~/.lereels`. If a language model is missing, install just that language. If a Python package is broken, back up only the `env` folder before rebuilding it. Keep models and projects in place.
 
 <details>
 <summary><b>Update a GitHub installation or remove the plugin</b></summary>
 
-Run only the update for your assistant, then open a fresh session.
+Finish active edits first. Run only the update for your assistant, then open a fresh session. Ask it to read the version in the active `.claude-plugin/plugin.json` and `engine/pyproject.toml` before launching. Both should say **0.5.5**. If they differ or the assistant still suggests a bundled video, stop and check for a second installation. Keep your recordings, projects and downloaded models.
 
 **Claude Code**
 
@@ -137,7 +139,7 @@ If FFmpeg is missing or lacks H.264 encoding, add `--ffmpeg` to the setup comman
 
 ## Edit your recording
 
-Replace `../my-take.wav` with the path to your own recording. Choose a new project folder outside this checkout for each take. Use the same project throughout. The manual commands create a first draft. For creative choices, use the assistant prompt above.
+Replace `../my-take.wav` with the path to your own recording. Choose a new project folder outside this checkout for each take. Use the same project throughout. The manual commands create a first draft. For creative choices, attach your recording in a new assistant session.
 
 **1. Transcribe one take.** Make sure `../my.reel` does not already exist. Run only the command for the language you installed.
 
@@ -152,7 +154,7 @@ Check the opening, names, numbers and ending against the recording. Keep pauses 
 
 For another reading, use `engine/lereels proofread ../my.reel --name proof --relisten 001,003 --json` with IDs from your report. Clear only resolved notes. If a `?` note remains on a retained line, ask the speaker before proceeding. Never add `confirmed` to bypass a check.
 
-**Resume** only after matching the filename, duration and a distinctive phrase to the selected recording. Continue with `engine/lereels proofread ../my.reel --name proof --json`. Review the edited lines or ask your assistant to continue from this copy. If `proof.json` already exists, skip planning and resume at `check`.
+**Resume an edit.** Run `engine/lereels proofread ../my.reel --name proof --json --source ../my-take.wav`. Check for `source_verified` set to `true` and listen for a distinctive phrase. Stop on a mismatch. For an older project without a fingerprint, confirm the working copy with the speaker or transcribe into a fresh folder. If `proof.json` already exists, skip planning and resume at `check`.
 
 **3. Make a storyboard.** This uses a clean look and ends on your point. Change `calm` to `normal` or `high` for more energy. Compare each keyword, graphic and transition with the spoken line. Remove effects that change the meaning or interrupt a pause.
 
@@ -255,4 +257,4 @@ Open an issue first. Please use only invented material. Keep recordings, transcr
 
 ## Project details
 
-**Version:** 0.5.4 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
+**Version:** 0.5.5 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)

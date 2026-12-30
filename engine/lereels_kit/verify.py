@@ -15,6 +15,7 @@ from .cut import Cue, Plan
 from .media import FPS
 from .paint import HEIGHT, WIDTH
 from .script import length
+from .stage import Still
 from .text import align, is_han, likeness, mostly_english
 
 
@@ -28,24 +29,39 @@ class Report:
         (self.good if passed else self.bad).append(right if passed else wrong)
 
 
-def video(out: Path, plan: Plan, stage, language: str = "en", light: np.ndarray | None = None) -> Report:
+def video(out: Path, plan: Plan, stage, language: str = "en", light: np.ndarray | None = None, *, draft: bool = False) -> Report:
     report, sound = Report(), Report()
     with ThreadPoolExecutor(1) as beside:
-        listening = beside.submit(_sound, out, plan, sound, language, stage.board.raw.get("pace", ""))
-        _picture(out, plan, report)
+        if draft:
+            listening = beside.submit(_draft_sound, out, plan, sound)
+        else:
+            listening = beside.submit(_sound, out, plan, sound, language, stage.board.raw.get("pace", ""))
+        still = stage.board.raw.get("quiet") and (stage.reel is None or isinstance(stage.reel, Still))
+        _picture(out, plan, report, draft=draft, allow_still=still)
         listening.result()
     if light is not None:
         where = flashes(light)
         report.test(not where, "no fast flashing", "fast flashing at " + ", ".join(f"{t:.1f} s" for t in where[:5]) + ". It can cause a seizure: take out a flash, rays or a glitch there.")
     report.good, report.bad, report.look = report.good + sound.good, report.bad + sound.bad, report.look + sound.look
-    _captions(plan.cues, report)
-    _face(stage, report)
+    if not draft:
+        _captions(plan.cues, report)
+        _face(stage, report)
     return report
 
 
-def _picture(out: Path, plan: Plan, report: Report) -> None:
+def _draft_sound(out: Path, plan: Plan, report: Report) -> None:
+    """Decode the audio track, including its end. Never run speech recognition on a draft."""
+    sound = media.read_sound(out, 16_000)
+    seconds = len(sound) / 16_000
+    report.test(abs(seconds - plan.seconds) <= 0.1, "audio matches the edit length", f"audio lasts {seconds:.2f} s instead of {plan.seconds:.2f} s")
+    report.test(np.any(np.abs(sound) > 1e-5), "audible signal present", "the draft is silent")
+
+
+def _picture(out: Path, plan: Plan, report: Report, *, draft: bool = False, allow_still: bool = False) -> None:
     reel = cv2.VideoCapture(str(out), cv2.CAP_FFMPEG)
     size = (int(reel.get(cv2.CAP_PROP_FRAME_WIDTH)), int(reel.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+    expected = (WIDTH // 2, HEIGHT // 2) if draft else (WIDTH, HEIGHT)
+    fps = reel.get(cv2.CAP_PROP_FPS)
     count, dark, black, still, longest, before = 0, 0, 0, 0, 0, None
     while reel.grab():
         if count % 6 == 0:
@@ -57,12 +73,13 @@ def _picture(out: Path, plan: Plan, report: Report) -> None:
         count += 1
     reel.release()
     report.test(
-        size == (WIDTH, HEIGHT) and abs(count - plan.frames) <= 1,
-        f"{WIDTH}x{HEIGHT}, {FPS} fps, {count / FPS:.1f} s",
-        f"the file is {size[0]}x{size[1]} with {count} frames instead of {plan.frames}",
+        size == expected and abs(count - plan.frames) <= 1 and abs(fps - FPS) < 0.1,
+        f"{size[0]}x{size[1]}, {FPS} fps, {count / FPS:.1f} s",
+        f"the file is {size[0]}x{size[1]} at {fps:.2f} fps with {count} frames; expected {expected[0]}x{expected[1]} at {FPS} fps with {plan.frames} frames",
     )
     report.test(black < 3, "no black stretch", f"the picture stays black for {black * 6 / FPS:.1f} s")
-    report.test(longest * 6 < 1.5 * FPS, "the picture never freezes", f"the picture stands still for {longest * 6 / FPS:.1f} s")
+    if not allow_still:
+        report.test(longest * 6 < 1.5 * FPS, "the picture never freezes", f"the picture stands still for {longest * 6 / FPS:.1f} s")
 
 
 def _sound(out: Path, plan: Plan, report: Report, language: str, pace: str) -> None:

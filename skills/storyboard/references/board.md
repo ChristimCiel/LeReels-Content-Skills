@@ -24,9 +24,11 @@ This syntax illustration belongs to an imaginary shoot. Never copy the board, li
 
 ## The whole video
 
+For a quiet full take use `lereels plan FOLDER --quiet` on the working version. Keep its captions rules and empty scenes. Preserve its original pace unless a different cut was requested. Original source sound remains. Skip the scene and effect instructions below for that plan.
+
 | Field | What it holds |
 |---|---|
-| `energy` | `high`, `normal` or `calm`, from the first round of questions |
+| `energy` | `high`, `normal` or `calm`, from the brief for a styled edit |
 | `goal` | `comment`, `save`, `follow`, `share`, `link` or `remember`. Decides the symbol and the usual words of the ending |
 | `safe_area` | New plans set this to `true`. Earlier boards without the field keep their previous layout. To try the new layout, set it on a copy and review the result. |
 | `tail` | how many seconds the picture stays after the last word. 1.2 if you leave it out |

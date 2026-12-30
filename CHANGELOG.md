@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.5 · Public preview · 2026-12-31
+
+- Start with one take and no written brief. When the editing skill opens, it explains what to send. After permission, it uses the speaker's words, cue timing and preferences to recommend a cut and offer an alternative. The creator can mix choices or delegate.
+- Check the original file on resume with `proofread --source FILE`. Show the pace and gaps in this recording. Keep previous projects readable and ask before reusing them.
+- Use `plan --quiet` to preserve pauses and add still captions without extra sound cues or moving graphics. Compare an optional pair of local direction drafts using named variants. Review the full edit separately before export.
+- Update the plugin and standalone skill recovery instructions together. Start a new conversation after updating.
+- Check the decoded draft picture, timing, flashes and audio before replacing a previous draft. A blocked storyboard stops before publishing a new preview.
+
 ## 0.5.4 · Public preview · 2026-12-31
 
 - Start from the creator's own recording. Remove bundled videos, project files and gallery previews from the source download. Existing installations should update and open a fresh session.

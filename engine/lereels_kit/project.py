@@ -26,7 +26,7 @@ from .receipt import Item, Recording, corrected, trace
 from .script import Review
 from .stage import Reel, Stage, Still
 from .text import joined
-from .versions import Version
+from .versions import Version, _state
 
 
 class Project(Version):
@@ -146,6 +146,12 @@ def remember(direction: str) -> None:
 # ---------------------------------------------------------------- reading a recording
 
 
+def recording_digest(path: Path) -> str:
+    """Identify a local take without storing its path or sharing a fingerprint."""
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def start(recording: str | Path | list[str], folder: str | Path | None, terms: list[str], language: str, photo: str | None = None, say=print) -> Project:
     """Check one recording, then prepare its working copy, words, faces and first script together."""
     from . import preflight
@@ -153,6 +159,8 @@ def start(recording: str | Path | list[str], folder: str | Path | None, terms: l
     recording = preflight.primary(recording)
     target = Path(folder).expanduser() if folder else recording.with_suffix(".reel")
     info = preflight.inspect(recording, target, photo)
+    original = _state([recording])
+    digest = recording_digest(recording)
     clock, filmed = time.time(), info.width > 0
     clear = media.read_sound(recording, 16_000)
     if language == "auto":
@@ -178,7 +186,10 @@ def start(recording: str | Path | list[str], folder: str | Path | None, terms: l
             found = faces.find(project.picture, size)
         elif photo:
             size, found = _portrait(Path(photo).expanduser(), project.photo)
+        if _state([recording]) != original:
+            raise Problem("The recording changed while listening. Choose a stable local file and listen again.")
         take = {
+            "recording_sha256": digest,
             "kit": __version__,
             "recording": recording.name,
             "seconds": round(len(sound) / media.RATE, 3),

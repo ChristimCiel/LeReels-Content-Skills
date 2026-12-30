@@ -10,6 +10,10 @@ Ask before any download, including dependencies on first launch. Skip setup for 
 
 Follow the [source rule](../../AGENTS.md#source-of-every-edit) before opening any media. Guide text illustrates structure only. Derive every title, word trigger and graphic from this project.
 
+## Follow the brief
+
+For a quiet edit use `lereels plan FOLDER --name proof --quiet` with the actual working name. Keep the original phrasing and agreed pauses. Skip invented hooks, scene quotas, extra sounds, title treatments, rehooks, effects and calls to action. Review caption timing, framing and the full meaning. The story and rhythm guidance below applies to styled edits.
+
 ## Write one sentence first
 
 Reuse the [editorial workflow](../captions/references/editorial.md) from the cut. For a recording, keep the main point and supporting source IDs in view. Test each scene against that point, including what might disprove or qualify it. Preserve necessary context. For a topic alone, label the proposed angle as a draft and never invent a source ID.
@@ -31,7 +35,7 @@ Reuse the [editorial workflow](../captions/references/editorial.md) from the cut
 
 ## The opening
 
-For a title, try two short rows and put asterisks around the one that carries the point. Check the lettering at phone size. These rows appear together, while [spoken captions](../captions/SKILL.md) appear one cue at a time. For Quick, select one opening yourself. For Director, offer three approaches to the same point with your recommendation first. Only use a hook the recording can support.
+For a title, try two short rows and put asterisks around the one that carries the point. Check the lettering at phone size. These rows appear together, while [spoken captions](../captions/SKILL.md) appear one cue at a time. Use the requested opening. If direction is missing, use the [source-based choice](../reel/references/questions.md) or select one supported opening when delegated. Only use a hook the recording can support.
 
 | Way | Example | Good for |
 |---|---|---|
@@ -66,7 +70,7 @@ Make every one look different. `rehook` has five kinds of `style`: 0 everything 
 - For `remember`, stop on the answer. If the creator wants an action, choose one concrete request such as "Save it for your next trip" and put new wording on the receipt.
 - If the last line leads back into the first one, the video loops nicely.
 
-## Rhythm
+## Rhythm for styled edits
 
 | | Strong `high` | Medium `normal` | Calm `calm` |
 |---|---|---|---|
@@ -98,7 +102,7 @@ The format, the shots, the cuts and the 37 built-in effects are in the [board.js
 
 **They have a recording**: follow steps 1 to 7 of [reel](../reel/SKILL.md) and hand over the selected preview and receipt (for example `proof-preview.jpg` and `proof-receipt.jpg`). Nothing has to be rendered. Explain in plain words why every scene is the way it is.
 
-**They only have a script or a topic**: you don't need the tool. Use the stated goal and tone. When delegated, choose a single opening. In Director, offer three approaches. Then hand over a table covering second, job, what they say, picture, effects, sounds. Add a short note for the shoot: say the opening line first, pause for a second between passages, and pronounce names clearly. That makes the edit much faster.
+**They only have a script or a topic**: you don't need the tool. Use the stated goal and tone. Honor any supplied opening. When creative direction is open, offer two approaches in one question. When delegated, choose one. Then hand over a table covering second, job, what they say, picture, effects, sounds. Add a short note for the shoot: say the opening line first, pause for a second between passages, and pronounce names clearly. That makes the edit much faster.
 
 ## Ask yourself six questions when you are done
 

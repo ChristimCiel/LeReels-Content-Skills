@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Six local editing skills and an optional guide to publishing your finished video.",
-    "version": "0.5.4"
+    "version": "0.5.5"
   },
   "plugins": [
     {
       "name": "lereels",
       "source": "./",
-      "description": "Edit a spoken recording into a vertical video. Review cuts, captions, a storyboard and timed effects, then render and verify the result locally. Supports English and Mandarin. Guide a separate, optional publishing step for Instagram Reels, YouTube or Threads.",
+      "description": "Start with one English or Mandarin voice note or video. Choose LeReels and attach your take. If the chat needs text, send “LeReels”. Compare pacing, captions and motion from your words, review the edit, then export locally. Publishing is optional.",
       "category": "media",
       "tags": [
         "video",

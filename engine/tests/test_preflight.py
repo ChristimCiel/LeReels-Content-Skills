@@ -106,6 +106,21 @@ class Inputs(unittest.TestCase):
             code = cli.main(["listen", str(self.file), *map(str, options), "--out", str(self.out)])
         return code, log.getvalue()
 
+    def test_replacing_the_source_while_listening_leaves_no_project(self):
+        result = self.transcribe.return_value
+
+        def switch_take(*args):
+            replacement = self.file.with_suffix(".other")
+            replacement.write_bytes(b"different")
+            replacement.replace(self.file)
+            return result
+
+        self.transcribe.side_effect = switch_take
+        code, message = self.run_cli("--lang", "en")
+        self.assertEqual(code, 2, message)
+        self.assertIn("changed", message)
+        self.assertFalse(self.out.exists())
+
     def test_one_primary_only(self):
         code, message = self.run_cli(self.file)
         self.assertEqual(code, 2, message)

@@ -182,6 +182,11 @@ class Stage:
     """Everything needed to draw any frame of the finished video, at full size or smaller."""
 
     def __init__(self, take: dict, plan: Plan, board, look: Look, reel, level: np.ndarray, scale: float = 1.0):
+        # Keep the selected type and colours. A quiet edit must not change a saved look for another version.
+        self.quiet = board.raw.get("quiet", False)
+        if self.quiet:
+            caption = {**look.raw["caption"], "mode": "plain", "still": True}
+            look = Look({**look.raw, "caption": caption, "ground": "flat", "texture": {}, "grade": "plain"})
         self.take, self.plan, self.board, self.look, self.reel, self.scale = take, plan, board, look, reel, scale
         self.cuts = bool(take.get("cut", True))  # the speaker can be cut out of the picture cleanly
         self.w, self.h = int(round(WIDTH * scale)), int(round(HEIGHT * scale))
@@ -278,7 +283,7 @@ class Stage:
             here = faces.between(self.take["faces"], piece.src0, piece.src1) or home
             moved = max(abs(here[0] + here[2] / 2 - home[0] - home[2] / 2), abs(here[1] + here[3] / 2 - home[1] - home[3] / 2))
             x, y, fw, fh = here if moved > 0.07 else home
-            if piece.jump and piece.out0 / FPS - since > 1.8:  # a closer view hides the jump in the picture
+            if piece.jump and not self.quiet and piece.out0 / FPS - since > 1.8:  # a closer view hides the jump in the picture
                 zoom, since = (PUNCH if zoom == 1.0 else 1.0), piece.out0 / FPS
             zooms.append(zoom * near)
             places.append(((x + fw / 2) * w, (y + fh / 2) * h, fh * h))
@@ -446,7 +451,7 @@ class Stage:
             if len(self._grounds) > 3:
                 self._grounds.pop(next(iter(self._grounds)))
             self._grounds[key] = grounds.paint_ground(scene.look, kind, scene.ground_seed, self.scale, picture)
-        grounds.move(self._grounds[key], kind, scene.t0 * 0.3 + t, self.scale, self.frame, self.look["motion"].get("stepped", False))
+        grounds.move(self._grounds[key], kind, 0 if self.quiet else scene.t0 * 0.3 + t, self.scale, self.frame, self.look["motion"].get("stepped", False))
 
     def _texture(self) -> None:
         spec, (w, h) = self.look.raw.get("texture", {}), (self.w, self.h)

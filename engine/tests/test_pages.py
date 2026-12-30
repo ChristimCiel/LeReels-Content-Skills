@@ -99,7 +99,7 @@ class Pages(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertEqual(re.findall(r"[\u2e80-\u9fff]+", text), [])
 
-    def test_native_install_commands_and_first_prompt(self):
+    def test_native_install_commands_and_short_start(self):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
         marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text("utf-8"))
         repo = plugin["repository"].removeprefix("https://github.com/")
@@ -114,8 +114,12 @@ class Pages(unittest.TestCase):
                 ])
                 kind, prompt = blocks[2]
                 self.assertEqual(kind, "text")
-                self.assertIn("my-take.mp4", prompt)
-                self.assertIn("LeReels", prompt)
+                self.assertEqual(prompt.strip(), "LeReels")
+                self.assertEqual(plugin["description"], marketplace["plugins"][0]["description"])
+                self.assertIn(prompt.strip(), plugin["description"])
+                self.assertIn("my-take.mp4", text[:text.index(prompt)])
+                self.assertIn("engine/lereels proofread ../my.reel --name proof --json --source ../my-take.wav", text)
+                self.assertIn("source_verified", text)
                 archive = f'{plugin["repository"]}/archive/refs/heads/main.zip'
                 self.assertIn(archive, links(text))
                 self.assertLess(text.index(prompt), text.index(archive))
@@ -136,6 +140,7 @@ class Pages(unittest.TestCase):
             text = TEXTS[page]
             self.assertEqual(set(re.findall(r"\b\d+\.\d+\.\d+\b", re.search(r"badge/version-\S+.*", text)[0])), {__version__}, page)
             self.assertRegex(text, rf"\*\*(Version:\*\* |版本\*\*：){re.escape(__version__)}\D", page)
+            self.assertIn(f"**{__version__}**", text.split("plugin.json", 1)[1].split("```sh", 1)[0], page)
             for count, words in ((len(effects.EFFECTS), r" (effects|種特效)"), (len(sounds.LEVEL), r" (sounds|種音效)"), (len(DIRECTIONS), r" (art directions|個風格方向)")):
                 self.assertRegex(text, rf"\b{count}{words}", page)
 

@@ -8,6 +8,8 @@ description: Invents effects that belong to one talking-head video only. Looks f
 If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
 Ask before any download, including dependencies on first launch. Skip setup for text-only work.
 
+Follow the creator's direction. For a quiet cut without added effects, use [the quiet route](../reel/SKILL.md#4-storyboard) and skip all effect requirements. If only one scene needs work, isolate that scene in a variant. Preserve the approved motion elsewhere.
+
 Use the [selected source](../../AGENTS.md#source-of-every-edit) and the agreed tone. In each scene, identify the exact word and the visual change it motivates. Use the 37 built-in effects and custom layers as tools. Keep the creator’s voice in front. For an intimate passage, let a phrase settle on the breath. For a comparison, hold one side steady while the other changes on the second term.
 
 What makes people stop, watch twice and save a video is **a picture that only this video could have**. Someone talks about an antique pocket watch, and one swings down from the top of the screen. They say "and turn it into something you can wear", the chain falls off, a strap snaps on, and it is a wristwatch. No template has that, because nobody has said those words before.
@@ -78,10 +80,10 @@ Write it into the `effects` of its scene in the selected board.
 ### 7. Look, complain, make it again
 
 ```
-lereels frames FOLDER 6 --name proof
+lereels frames FOLDER SCENE --name proof
 ```
 
-Substitute the actual version name or omit `--name proof` for an unnamed board. Open the ten stills and be a difficult viewer:
+Use the actual one-based scene number from this board for SCENE. Substitute the actual version name or omit `--name proof` for an unnamed board. Open the ten stills and be a difficult viewer:
 
 - Which one could be the cover? If none, the composition is flat. Make the main thing bigger, change the angle.
 - Does the movement have weight? Or does it slide in like a presentation?
@@ -90,7 +92,7 @@ Substitute the actual version name or omit `--name proof` for an unnamed board. 
 - Do edges, line widths and corners look as if the same person drew them all?
 - Does it cover the face or the captions? Do important details stay in the [safe area](references/layers.md#where) as they move?
 
-**Make every effect of your own at least twice.** The first version usually only works. The second one looks good.
+**Review and refine.** Check the cue before and after the main change. If the meaning is clear, the timing precise and the text legible, keep the approved work. Otherwise change the responsible layer and check the same beat again.
 
 ## What makes it look professional
 
@@ -105,7 +107,7 @@ Substitute the actual version name or omit `--name proof` for an unnamed board. 
 - **Leave time to look.** Hold for half a second or more before it leaves.
 - **Quiet makes loud.** Before the biggest effect, take the captions away with `hush` and leave half a second empty.
 
-## The floor
+## Minimums for styled edits for styled edits
 
 - Invent at least one effect for calm edits or clips up to 20 seconds. Longer edits with strong or medium energy need at least two.
 - Use up to four effects in a scene. Give the main action room to read before adding a second or third. The others support it (a push, a shake, confetti).

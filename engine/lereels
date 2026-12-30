@@ -2,6 +2,21 @@
 # Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
 # Runs the engine in its own Python environment (~/.lereels), which is created on first use.
 # Nothing is installed into the system's Python, and nothing else on the computer is changed.
+# An empty first visit should cost nothing and must not read the creator's files.
+if [ "$#" -eq 0 ]; then
+  cat <<'WELCOME'
+Welcome to LeReels. In your AI editor, open the reel skill and attach one
+English or Mandarin recording or video. You can leave the brief blank.
+After you agree, it will suggest two cuts of your own words. Tell it any
+style or pauses to keep, choose a mix, or let it decide.
+For manual editing run engine/lereels --help. Ask before downloading tools or models.
+
+歡迎使用 LeReels。在 AI 助理開啟 reel 技能，附上一段華語或英文錄音、影片就能開始。
+不必先寫提示詞。同意處理後，助理會從你的原話提出兩種剪法。
+你可以指定偏好的節奏、想保留的停頓，混搭兩版，或交給助理決定。
+WELCOME
+  exit 0
+fi
 set -e
 umask 077
 here="$(cd "$(dirname "$0")" && pwd)"

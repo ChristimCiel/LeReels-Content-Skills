@@ -34,27 +34,29 @@ claude plugin install lereels --marketplace ChristimCiel/LeReels-Content-Skills
 codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin add lereels@lereels-content-skills
 ```
 
-在素材所在的資料夾執行 `claude` 或 `codex`，**開啟新對話**。把下方訊息的檔名和語言換成你的，再貼給助理。
+語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽短片、畫面或上傳的影音檔傳給服務供應商。處理敏感素材時，可選擇[手動安裝](#本機安裝)，全程使用本機指令。
+
+**開新對話，選 LeReels，附上一段錄音或影片就能開始。** 聊天室允許只傳檔案時，直接送出即可。想指定風格，可以補一句感覺，或附上參考畫面，說明想借用的節奏或配色。
+
+**需要輸入文字時**，附檔後按一下下方程式碼區塊的複製鍵，貼到對話框送出。終端機使用者可在素材資料夾啟動 `claude` 或 `codex`，貼上這一行並加上檔案路徑，例如 `my-take.mp4`。助理若沒啟動 LeReels，請從已啟用的技能清單選 `reel`。
 
 ```text
-用 LeReels 剪我的華語口播 my-take.mp4。讀不到就先跟我要檔案。請引用一句原話，從停頓與重音說明你對語氣的判斷，有疑問就問我，再用這一句提出兩種剪法，讓我比較節奏、字幕和動態。我可以選一種，也可以說自己的想法。保留我的說法，輸出前先給我看分鏡，標出新增文案。
+LeReels
 ```
 
 請準備**一段華語或英語口播**，可用 MP4、MOV、M4A、MP3 或 WAV。只有照片時，先錄一段旁白。
 
 首次使用時，助理會先徵求同意，再自動下載本機工具與語音模型（單一語言合計約 400 MB），並確認該語言的模型可用。**無須另下載 ZIP。**
 
-語音辨識和影片輸出都在本機進行。AI 應用程式可能會把逐字稿、預覽畫面或上傳的影音檔傳給服務供應商。處理敏感素材時，可選擇[手動安裝](#本機安裝)，全程使用本機指令。
-
 <p align="center">
-  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.4.svg" alt="Version 0.5.4"></a>
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.5.svg" alt="Version 0.5.5"></a>
   <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
 
 | 想做什麼 | 從哪裡開始 |
 |---|---|
-| 剪自己的口播 | [請助理用 Quick 或 Director](#搭配-ai-助理)，輸出前先看分鏡，核對新增文案。 |
+| 剪自己的口播 | [選擇剪法](#搭配-ai-助理)，輸出前先看分鏡，核對新增文案。 |
 | 只做字幕 | [選擇獨立 SRT 或內嵌字幕的 MP4](#字幕與構圖)。 |
 | 改善字幕斷句 | 用虛構例句[標出理想斷點](#參與貢獻)。 |
 
@@ -66,7 +68,7 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 
 單獨執行 CLI 會保留原始辨識結果。搭配 AI 助理時，剪輯前會多做一次[上下文校字](../../skills/captions/references/editorial.md#apply-supported-spellings-once)。輸出前請核對副本，特別留意姓名、數量和限定條件。
 
-選 **Quick**，定好方向後交給助理處理細節。選 **Director**，自己決定節奏、畫風和開場。兩種流程都會在輸出前請你確認。只加字幕時，保留每段原話和順序。
+**Director** 會從你錄音裡的一句話出發，讓你選節奏、字幕和動態。回覆 **Quick**，就交給助理決定。想直接看差異，可以請它用同一段在本機剪出[兩個短版預覽](../../skills/reel/references/motion.md)。兩種流程都會等你核准才輸出成片。
 
 **原始素材與專案請放在外掛和原始碼資料夾以外。** 外掛管理器可能把安裝來源整份複製到快取。
 
@@ -78,7 +80,7 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 
 | 技能 | 適用情境 |
 |---|---|
-| [reel](../../skills/reel/SKILL.md) | 用 Quick 先看初剪，或用 Director 透過[三輪選擇](../../skills/reel/references/questions.zh-TW.md)決定細節。 |
+| [reel](../../skills/reel/SKILL.md) | 用 Quick 先看初剪，或用 Director 比較[同一句話的兩種剪法](../../skills/reel/references/questions.zh-TW.md)決定細節。 |
 | [rough-cut](../../skills/rough-cut/SKILL.md) | 剪掉停頓、重講和贅詞，保留字幕，不加視覺特效。 |
 | [captions](../../skills/captions/SKILL.md) | 匯出 SRT，或將英文、[繁體中文字幕](../../skills/captions/references/traditional-chinese.md)直接嵌入畫面。 |
 | [storyboard](../../skills/storyboard/SKILL.md) | 在 [board.json](../../skills/storyboard/references/board.md) 規劃開場、場景順序、時間與結尾。 |
@@ -91,14 +93,14 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 ## 外掛支援
 
 - **找不到指令或技能？** 用 `claude plugin list` 或 `codex plugin list` 確認 `lereels@lereels-content-skills` 已啟用。如果 CLI 不支援安裝指令或選項，請更新 CLI 或改用[手動安裝](#本機安裝)。
-- **用過 `npx skills add`？** 這種方式可能只複製技能，缺少剪輯引擎。把[修復指南](../../skills/reel/references/install.md)交給助理，它會先找版本相符的本機副本，找不到才徵求同意，將完整套件下載到專案以外的資料夾。無須另裝外掛。
+- **用過 `npx skills add`？** 舊技能可能仍讀取先前的剪輯指南，或拒絕搭配新引擎。請把[這一版的修復指南](../../skills/reel/references/install.md)交給助理，指定本次剪輯使用同一份完整套件。它會先找本機副本，下載前會徵求同意。往後請一次更新整套技能，或改用外掛並停用舊副本。
 - **從本機副本切換？** Claude Code 啟動時請移除 `--plugin-dir` 參數。Codex 請先用 `codex plugin marketplace list --json` 檢查來源。僅在 `lereels-content-skills` 指向原本的本機副本時，才執行 `codex plugin remove lereels@lereels-content-skills` 移除舊外掛，再用 `codex plugin marketplace remove lereels-content-skills` 移除舊來源。接著執行一次[安裝指令](#安裝外掛)。
 - **安裝中斷？** 請 LeReels 依口播語言執行 `doctor`，檢查硬碟空間、網路連線與 `~/.lereels` 的寫入權限。缺少語音模型時，只需補裝該語言。若 Python 套件損毀，請先將 `env` 資料夾更名備份再重建，保留原有模型與專案。
 
 <details>
 <summary><b>更新從 GitHub 安裝的外掛，或移除外掛</b></summary>
 
-只執行所用助理的更新指令，完成後開啟新對話。
+等目前的剪輯完成，再執行所用助理的更新指令，開啟新對話。請助理在啟動前先讀取本次載入的 `.claude-plugin/plugin.json` 和 `engine/pyproject.toml`，兩者都應標示 **0.5.5**。如果版本不同，或助理仍建議使用套件內的影片，請先停下來檢查是否同時載入了舊版。保留錄音、專案和已下載的模型。
 
 **Claude Code**
 
@@ -137,7 +139,7 @@ Windows 請使用 WSL。剪輯前請先檢查錄音語言的辨識工具。
 
 ## 剪輯自己的錄音
 
-請把 `../my-take.wav` 換成自己的錄音路徑。每段錄音都在安裝目錄外建立獨立專案，下方指令都使用同一份專案。手動指令會產生初稿。想討論剪法時，可用上方提示詞。
+請把 `../my-take.wav` 換成自己的錄音路徑。每段錄音都在安裝目錄外建立獨立專案，下方指令都使用同一份專案。手動指令會產生初稿。想討論剪法時，請在新的助理對話中附上錄音。
 
 **1. 辨識一段口播。** 確認目前資料夾內還沒有 `../my.reel`，再依已安裝的語言執行其中一條指令。
 
@@ -152,7 +154,7 @@ Windows 請使用 WSL。剪輯前請先檢查錄音語言的辨識工具。
 
 要重聽可用 `engine/lereels proofread ../my.reel --name proof --relisten 001,003 --json`，請換成報告裡的來源編號。只刪已釐清的備註。保留的行若仍有 `?` 備註，先向講者確認，切勿填入 `confirmed` 跳過檢查。
 
-先用檔名、秒數與一句有辨識度的原話核對素材。**接續校稿**時，執行 `engine/lereels proofread ../my.reel --name proof --json` 核對修改，或請助理接手這份副本。若已有 `proof.json`，跳過建立分鏡，從 `check` 繼續。
+**接續剪輯時**，先執行 `engine/lereels proofread ../my.reel --name proof --json --source ../my-take.wav`，確認 `source_verified` 為 `true`，再核對一句原話。若檔案不符，請停下來找對應的專案。舊版專案缺少檔案指紋時，請和講者核對工作副本，或將原音重新辨識到新資料夾。若已有 `proof.json`，跳過建立分鏡，從 `check` 繼續。
 
 **3. 建立分鏡。** 這裡選用簡潔畫風，讓重點留在結尾。依照口播，將 `calm` 換成 `normal` 或 `high` 可增加動態。預覽時對照原音，逐一檢查關鍵字、圖像與轉場；刪掉改變原意或破壞停頓的特效。
 
@@ -255,4 +257,4 @@ engine/lereels publish ../my.reel/proof.mp4 --platform youtube --rehearse
 
 ## 專案資訊
 
-**版本**：0.5.4 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.5.5 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)

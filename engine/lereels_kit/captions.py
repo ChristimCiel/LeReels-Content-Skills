@@ -126,7 +126,7 @@ class Caption:
     # ------------------------------------------------------------ the ways to set a caption
 
     def as_plain(self, canvas, t, age, over):
-        a = ease("out", age / 0.12)
+        a = 1.0 if self.look.raw["caption"].get("still") else ease("out", age / 0.12)
         canvas.translate(0, (1 - a) * 14)
         ink, strong = self._colors(over)
         self._shade(canvas, over, a)

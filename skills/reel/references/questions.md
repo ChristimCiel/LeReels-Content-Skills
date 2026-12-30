@@ -1,71 +1,44 @@
-# Three rounds of questions
+# One decision from this recording
 
-Use Director unless the creator explicitly delegates. Ask only for gaps. In Quick, make the creative choices yourself. Start in either route with the [one-sentence introduction](../../captions/references/editorial.md) in the creator's language. Leave room for their own words on every question.
+[繁體中文](questions.zh-TW.md)
 
-- **In Claude**, use the question tool (`AskUserQuestion` or a similar one) to show a card with four questions at most. The tool adds "Other" by itself, so don't add it as an option.
-- **In Codex, or without such a tool**, number the questions, letter the options A B C D, and end with: "Just answer 1A 2B 3C, or say it in your own words."
+Use the person's language. Make this a conversation. Choose only the branch you need. Never paste examples, labels or placeholders into a user's edit.
 
-Use whatever they said in their first message ("make it go wild", "it's for our brand account") and don't ask it again. Use only preferences approved for this project.
+## Start with the smallest missing piece
 
-They write in Chinese? Use the [Traditional Chinese wording](questions.zh-TW.md). In any other language, translate these.
+- **New session, no file.** When the skill is invoked with no brief, welcome them and give one concrete next step. “Send one English or Mandarin voice recording or video. I can suggest two ways to edit a line from it, or you can give me a direction.” Skip the welcome if they already supplied the brief or recording.
+- **File alone.** Acknowledge the selected filename. “Would you like me to read this take locally and suggest two ways to cut it, make subtitles only, or do something else?” Wait for the intended task and processing permission. Confirm the main take for multiple files. Use the existing setup consent in [reel](../SKILL.md) if needed. If processing is unavailable, state the blocker and ask for the missing input.
+- **A clear request.** Start authorized source work first. Use directions already given in the conversation or saved with permission in this project. The latest request wins. Keep any specified words, visual identity, silences, audience and exclusions. Never browse other creators' folders for taste.
+- **Quick.** When asked to decide, choose and explain one concrete edit from this take. Skip creative questions. Delegation covers only creative gaps.
 
-## Round 1: when the recording is selected
+## One creative question when direction is open
 
-If the direction is open, ask one short question and wait. Adapt this to their audience and language. Pick two or three options that fit the request. Let them combine directions or name a reference and what they love or want to avoid.
+After source and context checks, pick a distinctive, unambiguous line. Quote it briefly with its real time. Name one observable trait of the delivery. If you have cue durations alone, describe the spacing as measured and say that you have timing only. Keep the treatment tentative. Use the actual `source` cue start and end. Inspect `delivery.pauses` with its `after` and `seconds`. A gap between transcript rows can reflect recognition timing. Respect the creator's requests on phrasing, fillers and natural pauses. Claim a breath, laughter, stress or tone only after hearing it.
 
-> How should this feel to your viewers? A · Intimate, with natural pauses and quiet type. B · Clear and practical, with a diagram building as you speak. C · Playful, with brisk cuts and punchlines landing on your words. D · You choose after listening. Your own direction is welcome.
+Use the speaker's own phrasing, timing and personal taste to recommend one direction. Offer two genuinely different treatments of this moment. Tie motion, a pause and caption emphasis to what the speaker means. For voice alone, describe a specific composition using their words or approved images. Include a restrained choice where appropriate. Ask once in plain language. Fill every slot from this take before speaking.
 
-Use the rows below to translate their answer into settings. Ask only about missing choices that change the edit. Bundle permissions and the audio visual choice where possible. If a tool limits options, group related answers or use plain text. Never preselect consent.
+Phrase the first recommendation as a guess they can correct. Personal taste can include how much of their natural delivery to keep, how they like their footage cut, what should move and how the type should look. A fast delivery can call for a quiet edit. For an interview, honor the commissioning creator's taste while keeping each speaker's words intact. If they haven't shared any taste yet, ask which treatment feels like them and what they would avoid in this cut. Make it easy to point to a word, a beat or an approved reference. A creator can simply answer with a letter.
 
-| Question | Options | What you do with it |
+Treat both options as suggestions about this cut. Keep identities, relationships, feelings and events exactly as supported. Avoid guessing gender from a voice. A creator's silence is not consent. If they gave a constraint, demonstrate how each option honors it. Word the question in their language. Include a way to say what feels wrong, even if they have no editing vocabulary.
+
+> At [time] you say “[short phrase]”. [Timing observation and what you recommend.] Should I A [hold or reveal something on a specific word] or B [show the same point through a different visual action]? You can mix them, give your own direction, or leave it to me.
+
+If they specified one dimension, hold it constant across both options. Avoid asking for a second style decision. Wait for the answer. Preserve choices they combine. If the person delegates now, switch to Quick. If they specify the treatment, move directly to the board. Ask separately for missing approvals and unresolved meaning. Offer [a still comparison](../SKILL.md#3-director-only-decide-the-missing-detail) on request.
+
+## Translate the answer privately
+
+| Setting | Creative range | Engine |
 |---|---|---|
-| How strong should the effects be? | **Strong**: two or three effects in every scene, always something new<br>**Medium**: half effects, half talking<br>**Calm**: room to talk, effects only on the main points | `--energy high`, `normal`, `calm` |
-| Which feeling do you like? | **Bold**: bold type, comic, sticker<br>**Clean**: clean, glass, poster, news flash<br>**Story**: cinema, notebook, retro, magazine<br>**Tech**: neon, pixel, interface | `--feel bold`, `clean`, `story`, `tech` |
-| What should viewers do at the end? | **Comment**, **save**, **follow**, **send it to a friend**, **just remember the point** | `--goal comment`, `save`, `follow`, `share` (there are also `link` for a link in the bio and `remember` to end on the answer) |
-| Anything you want in the picture? | **No, go ahead**<br>**Pictures or screenshots**<br>**A logo**<br>**My own music** | ask for the files and put them into the project folder |
+| Energy | **Strong** for frequent accents, **Medium** for alternating focus, **Calm** for isolated emphasis | `--energy high`, `normal`, `calm` |
+| Look | **Bold**: bold type, comic, sticker<br>**Clean**: clean, glass, poster, news flash<br>**Story**: cinema, notebook, retro, magazine<br>**Tech**: neon, pixel, interface  |  `--feel bold`, `clean`, `story`, `tech` |
+| Ending | **Comment**, **save**, **follow**, **send it to a friend**, **just remember the point**  |  `--goal comment`, `save`, `follow`, `share` (there are also `link` for a link in the bio and `remember` to end on the answer) |
 
-If setup is needed, reserve a slot for permission:
+For a styled plan use `--goal remember` unless they ask for an action. Preserve meaningful pauses with `--pace original`. For speech with simple captions and no added effects choose `--quiet`. Existing room sound remains. Omit `--hook`, `--energy` and `--goal` on this route. Use only material authorized for this project. A first setup needs explicit permission for tools and models. Say where they will go and what the assistant can see. Keep processing local and ask separately before sharing.
 
-> Setup downloads about 400 MB of tools and speech models. Editing runs locally. Your AI app can see files you share with it, including scripts and previews. May I download the tools?
-> **Yes, download** / **Not now**
+## Review and small changes
 
-For a **sound recording**, replace the materials question with this choice. If they delegate, use moving type. Confirm any portrait before listening.
+Show their storyboard and receipt together. State how the chosen treatment serves the quoted line. Ask for approval to export this exact cut, including new lines and corrections, or for the one detail to adjust. A request to change a scene pauses export.
 
-> There is no picture yet. What should people see?
-> **Animate key phrases in my voice** / **Use my portrait** / **Cut to my pictures at key words** / **Design a diagram from what I say**
+Use a [variant](../SKILL.md#several-videos-from-one-recording) with a new name. Locate the real scene by quote or timestamp. For a smaller accent, change that layer's size. For fewer sounds reduce that hit. Keep approved timing, framing and copy. A global replan can erase hand edits and needs separate permission. Changing energy alone leaves the existing effects in place. Compare, inspect the changed scene and adjacent cut, then review the new revision. Ask before saving a look within this project.
 
-## Round 2: after listening, together with the style sheet
-
-Give the point in their words and recommend one treatment. Explain which spoken detail will move, when it happens and why. Include this with the choices, so they can correct the interpretation before you build.
-
-1. **Which style?** A, B, C, D, with one sentence each about how it looks. If they like none of them, draw four more with `--again 1`. Don't try to talk them into one.
-2. **Which opening line?** Offer three approaches to the same point ([how](../../storyboard/SKILL.md)). Put the one you recommend first. It is the one already drawn on the sheet.
-3. **Only if meaning is still unclear.** Re-listen first, then group unresolved items into one question with times and options. For example, “At 0:14, was the shop **Harbor**, **Harper** or something else?” If an ambiguity blocks the style sheet, ask it earlier and skip it here.
-
-## Round 3: together with the storyboard
-
-> Does this look right?
-> **Yes, render it** / **Another style** / **Change one scene** / **More or fewer effects**
-
-If the receipt lists lines they did not say, ask this on the same card. Quote three at most, the boldest first, and point to the receipt for the others:
-
-> Do you stand behind this new wording? (Quote their actual receipt here.)
-> **Yes, keep them** / **Use my own words** / **Change some of them**
-
-For each change, run `lereels variant FOLDER --from proof --name b` with an unused name and edit only the copy. Replace `proof` with the active version. Omit `--from proof` in both variant and compare for an unnamed source.
-
-- **Another style**. Run `lereels looks FOLDER --name b --again 1 --hook "the opening they chose"`. With permission, replan the copy using the selected `--look` and `--name b --force`.
-- **Change one scene**. Ask which one and how. Show the edit with `lereels frames FOLDER 6 --name b` for scene six.
-- **More or fewer effects**. Changing `energy` alone leaves existing effects in place. Ask before replacing the copied storyboard. For more effects with a recall goal and normal pace, run `lereels plan FOLDER --name b --energy high --goal remember --pace normal --force`. For fewer, try `--energy calm`. Use the actual goal, pace, framing and opening. After replanning, restore chosen wording and custom effects.
-- **Use my own words**. Shorten the closest spoken line on the receipt without changing its meaning.
-
-Run `lereels compare FOLDER --from proof --name b` and verify the requested change. Check and preview with `--name b`, then show the storyboard and receipt again. Export that version only after approval.
-
-After three rounds, decide the remaining style details. Still ask for any missing permissions, content decisions or approval to replace work or export.
-
-## Only if they want to reuse the look
-
-> Save this look for other versions of this recording?
-> **Yes, keep it** / **No, draw a new one every time**
-
-If yes, `lereels keep FOLDER --name proof` for the selected version. The next style sheet in this project shows it first, next to three new ones. Don't ask again when they made this video with the look they kept.
+Follow the [approval workflow](../SKILL.md#8-export-only-the-approved-revision) with `lereels check FOLDER --name proof --json`. Once the speaker explicitly approves the exact version and export, require `lereels check FOLDER --name proof --json --reviewed REVISION` to return a complete schema 1 `pass` (0) with the same revision and `reviewed` true. Only then run `lereels render FOLDER --name proof --strict --reviewed REVISION`. Missing data, questions or changes pause export. Replacement and publishing require separate approval.

@@ -1,6 +1,6 @@
 [project]
 name = "lereels-kit"
-version = "0.5.4"
+version = "0.5.5"
 description = "Local video editing engine for LeReels Content Skills."
 requires-python = ">=3.11,<3.15"
 license = "LicenseRef-FSL-1.1-ALv2"
