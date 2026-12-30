@@ -1,7 +1,7 @@
 # Copyright 2026 LeReels. SPDX-License-Identifier: LicenseRef-FSL-1.1-ALv2
 """Local editing engine for LeReels Content Skills."""
 
-__version__ = "0.5.5"
+__version__ = "0.5.6"
 
 
 class Problem(Exception):

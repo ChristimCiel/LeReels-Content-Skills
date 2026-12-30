@@ -16,6 +16,8 @@ Ask which platform, which finished file or version, and whether they want a draf
 
 If they only want copy, stop after the draft. If they have only a recording, use [reel](../reel/SKILL.md) first. Check that they watched the final MP4, resolved editorial concerns and have permission to share the footage, people and audio. Never send a transcript, project folder or raw take as an attachment.
 
+Check the matching review and confirm the intended use before preparing a post. Any online B-roll makes the whole edit **non-commercial only** under LeReels policy. Keep required credits and platform limits. Stop for ads, sponsored, monetized or promotional use, or unclear provenance. Offer a new edit with those clips removed or replaced by cleared creator footage and repeat review before sharing.
+
 ## 2. Prepare a short review
 
 Show the file and version, platform, intended audience, exact text and settings. Do not invent claims or tags. Offer a correction or cancellation before continuing.

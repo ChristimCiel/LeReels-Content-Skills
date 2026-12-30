@@ -10,6 +10,12 @@ Ask before any download, including dependencies on first launch. Skip setup for 
 
 Follow the [source rule](../../AGENTS.md#source-of-every-edit) before opening any media. Guide text illustrates structure only. Derive every title, word trigger and graphic from this project.
 
+## Placing clips
+
+For a full edit, settle [B-roll](../reel/references/questions.md) first. Use one approved silent cutaway per selected scene. Copy the clip into the project with a fresh simple filename. Prefer a steady vertical MP4 or MOV. Inspect the approved clip at entry, midpoint, action peak and exit. Match the actual person, property, product or event, including the model and surroundings. Ask if identity is ambiguous. Set the scene's `broll` to that filename, `broll_in` to the start in seconds (default zero) and `broll_source` to `creator` for rights-confirmed originals. For stock sourced online, even when supplied as a local file, apply the non-commercial rule and set `broll_source` to a public HTTPS asset page without credentials, query or fragment and `broll_terms` to the license, attribution and usage limits. Keep these fields on variants. Keep private details and credentials out of all source fields. For illustrative stock, make the distinction visible to the viewer and keep the label on the receipt.
+
+Match scene lines to the spoken cue. Default to `broll_fit` set to `contain` for the whole picture. Use `cover` for a centered crop only after checking key details at phone size. If the insert is too short, shift the in-point earlier, use a shorter range of lines or return to the main picture. Check phone footage against the original timing, especially with a variable frame rate. Use a clean cut and readable captions, clear competing effects and check edges, embedded words and transitions. Split at a line boundary to return to the speaker. Clip audio is ignored. Never place URLs in the filename field.
+
 ## Follow the brief
 
 For a quiet edit use `lereels plan FOLDER --name proof --quiet` with the actual working name. Keep the original phrasing and agreed pauses. Skip invented hooks, scene quotas, extra sounds, title treatments, rehooks, effects and calls to action. Review caption timing, framing and the full meaning. The story and rhythm guidance below applies to styled edits.

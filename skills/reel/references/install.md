@@ -8,7 +8,7 @@
 
 ```sh
 repo=https://github.com/ChristimCiel/LeReels-Content-Skills.git
-ref=v0.5.5-preview.1
+ref=v0.5.6-preview.1
 git ls-remote --exit-code --refs "$repo" "refs/tags/$ref" >/dev/null || {
   [ "$?" -eq 2 ] || exit 1
   ref=main
@@ -18,6 +18,6 @@ git clone --depth 1 --branch "$ref" --single-branch "$repo" "$kit" &&
 printf '%s\n' "$kit"
 ```
 
-**Validate before use.** Read files as text, without launching or importing the engine. Require `.claude-plugin/plugin.json` to name `lereels` and the repository `https://github.com/ChristimCiel/LeReels-Content-Skills`. Its version, the project version in `engine/pyproject.toml` and `__version__` in `engine/lereels_kit/__init__.py` must all equal **0.5.5**. Check for `AGENTS.md`, `engine/lereels`, `engine/assets`, `docs/review.md` and all seven skill folders with their guides. Reject any incomplete or mismatched copy. If `main` has moved on, offer a matching local kit or ask to update all skills together and start a fresh session. Never combine versions.
+**Validate before use.** Read files as text, without launching or importing the engine. Require `.claude-plugin/plugin.json` to name `lereels` and the repository `https://github.com/ChristimCiel/LeReels-Content-Skills`. Its version, the project version in `engine/pyproject.toml` and `__version__` in `engine/lereels_kit/__init__.py` must all equal **0.5.6**. Check for `AGENTS.md`, `engine/lereels`, `engine/assets`, `docs/review.md` and all seven skill folders with their guides. Reject any incomplete or mismatched copy. If `main` has moved on, offer a matching local kit or ask to update all skills together and start a fresh session. Never combine versions.
 
 **Resume the original task.** Read `AGENTS.md` and the matching `skills/<name>/SKILL.md` in that verified root. Resolve all references and the quoted absolute path to `engine/lereels` from this copy. Keep media and projects outside it. Follow the [first-use checks](../SKILL.md#1-confirm-the-recording-and-setup) before starting the engine. Source download permission covers only this kit. Ask separately before downloading dependencies or speech models, replacing files, rendering or publishing.

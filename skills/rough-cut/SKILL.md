@@ -1,9 +1,11 @@
 ---
 name: rough-cut
-description: Rough cut only. Takes the pauses, filler words, retakes and detours out of a talking-head video, an interview, a lesson or a podcast recording, adds no effects, and hands back a video that flows. Use it for "remove silences and retakes", "cut out the ums", "tighten this up", "rough cut this", 「幫我粗剪」「剪掉空白和 NG」「把停頓拿掉」. For a finished short video with effects and sound, use reel.
+description: Use only for an explicit rough cut or removal of pauses and retakes. Route a bare filename, “LeReels” with a take, or a request for a first Reel draft to the reel skill. Takes the pauses, filler words, retakes and detours out of a talking-head video, an interview, a lesson or a podcast recording, adds no effects, and hands back a video that flows. Use it for "remove silences and retakes", "cut out the ums", "tighten this up", "rough cut this", 「幫我粗剪」「剪掉空白和 NG」「把停頓拿掉」. For a finished short video with effects and sound, use reel.
 ---
 
 # Rough cut
+
+If the creator only invoked LeReels with a file or asked to try a Reel, start with [reel](../reel/SKILL.md). Reserve this route for an explicit dialogue trim.
 
 If a needed guide or `../../engine/lereels` is missing, follow [installation recovery](../reel/references/install.md). If that file is missing too, ask before fetching https://github.com/ChristimCiel/LeReels-Content-Skills/blob/main/skills/reel/references/install.md
 Ask before any download, including dependencies on first launch. Skip setup for text-only work.

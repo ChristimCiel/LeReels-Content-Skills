@@ -5,6 +5,8 @@ import json
 import unittest
 from unittest import mock
 
+import cv2
+import numpy as np
 import test_project
 
 from lereels_kit.versions import referenced_assets
@@ -96,6 +98,91 @@ class ReviewFlow(unittest.TestCase):
         self.status(3, "needs_review", "--reviewed", rev)
         data = {"scenes": [{"effects": [{"use": "photo", "file": "still.png"}, {"layers": [{"image": "drawing.png"}]}]}], "music": "audio.wav"}
         self.assertEqual(set(referenced_assets(data)), {"still.png", "drawing.png", "audio.wav"})
+
+    def test_cutaway_review_and_pixels(self):
+        from lereels_kit.project import open_stage
+        from lereels_kit.render import Job
+
+        self.call("plan", "--captions")
+        raw = json.loads(self.board.read_text())
+        clip = self.folder / "door.mp4"
+        scene = {"lines": "001", "effects": []}
+        raw["scenes"] = [scene]
+        scene.update(broll=clip.name, broll_in=0.5)
+        self.board.write_text(json.dumps(raw))
+        self.status(2, "error")
+        scene["broll_source"] = "https://example.org/door"
+        self.board.write_text(json.dumps(raw))
+        self.status(2, "error")
+        scene["broll_terms"] = "Credit camera operator"
+        self.board.write_text(json.dumps(raw))
+        self.status(2, "error")
+
+        def write_clip(color):
+            writer = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"mp4v"), 10, (128, 64))
+            for n in range(300):
+                frame = np.zeros((64, 128, 3), np.uint8)
+                if n >= 5:
+                    frame[:] = color
+                    frame[:, :24] = (0, 230, 0)
+                writer.write(frame)
+            writer.release()
+
+        write_clip((0, 0, 240))
+        data = self.status(3, "needs_review")
+        self.assertIn("NON-COMMERCIAL ONLY", str(data["review"]))
+        self.status(0, "pass", "--reviewed", data["revision"])
+        stage = open_stage(Job(str(self.folder), None, None, None, None, 0.2)).stage
+        frame = stage.draw(3)
+        self.assertGreater(frame[192, 108, 0], 180)
+        self.assertGreater(frame[192, 12, 1], 180)  # subject at the far left survives landscape fitting
+        scene["broll_fit"] = "cover"
+        self.board.write_text(json.dumps(raw))
+        cropped = open_stage(Job(str(self.folder), None, None, None, None, 0.2)).stage
+        self.assertGreater(cropped.draw(3)[20, 20, 0], 180)
+        # A silent insert must keep white text readable even when the main take is audio only.
+        first = cropped.captions[0]
+        with mock.patch.object(first, "draw", wraps=first.draw) as draw:
+            cropped.draw(round(first.cue.t0 * 30) + 1)
+            self.assertTrue(draw.call_args.args[3])
+        scene["broll_fit"] = "invalid"
+        self.board.write_text(json.dumps(raw))
+        self.status(2, "error")
+        scene.pop("broll_fit")
+        self.board.write_text(json.dumps(raw))
+        write_clip((240, 0, 0))
+        self.status(3, "needs_review", "--reviewed", data["revision"])
+        scene.update(broll_source="creator", broll_in=31)
+        self.board.write_text(json.dumps(raw))
+        self.status(2, "error")
+        scene.update(broll_in=0, broll="../door.mp4")
+        self.board.write_text(json.dumps(raw))
+        self.status(2, "error")
+
+    def test_cutaway_phone_timing_and_working_copy(self):
+        from types import SimpleNamespace
+
+        from lereels_kit import media
+        from lereels_kit.stage import Cutaway
+
+        # Red for one second at 30 fps, blue for two at 10 fps. The average
+        # rate would hold the first colour long after the actual cut.
+        original = self.folder / "phone.mov"
+        media.run(
+            "-f", "lavfi", "-i", "color=red:s=96x64:r=30:d=1",
+            "-f", "lavfi", "-i", "color=blue:s=96x64:r=10:d=2",
+            "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0", "-fps_mode", "vfr", "-c:v", "libx264", original,
+        )
+        scene = SimpleNamespace(raw={"broll": original.name, "broll_in": 0.8}, t0=3.0, t1=4.0, index=2)
+        with mock.patch.object(media, "working_copy", wraps=media.working_copy) as prepare:
+            clip = Cutaway(self.folder, scene)
+            self.assertEqual(clip.file.parent, self.folder / ".work")
+            frame = np.empty((160, 90, 4), np.uint8)
+            for t, channel in ((0.2, 2), (0.2 - 1 / media.FPS, 0), (0.25, 2)):
+                clip.paint(frame, t)
+                self.assertGreater(frame[80, 45, channel], 180)
+            self.assertEqual(Cutaway(self.folder, scene).file, clip.file)
+            prepare.assert_called_once()
 
     def test_verification_failure_preserves_previous_delivery(self):
         self.call("plan", "--captions")

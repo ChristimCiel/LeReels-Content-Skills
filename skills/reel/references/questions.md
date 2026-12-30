@@ -11,6 +11,22 @@ Use the person's language. Make this a conversation. Choose only the branch you 
 - **A clear request.** Start authorized source work first. Use directions already given in the conversation or saved with permission in this project. The latest request wins. Keep any specified words, visual identity, silences, audience and exclusions. Never browse other creators' folders for taste.
 - **Quick.** When asked to decide, choose and explain one concrete edit from this take. Skip creative questions. Delegation covers only creative gaps.
 
+## B-roll for a full edit
+
+After authorized transcription, before planning, settle any open footage choice once in both Director and Quick. Skip captions-only and rough cuts. In Director combine this with the style turn. Use names for footage choices and reserve letters for style. Tie one or two practical shots to a real quote or action. Name a moment to keep on the original speaker. Replace the examples with this recording's details.
+
+> You say “room for a desk” as you reach the window. I'd keep the walk to the window and cut to the view on “desk”. Do you have a wide shot from the door or a close-up of the desk? You can send your own raw clips or say “use what’s here”.
+
+For a listing, promotion, client, sponsored or monetized edit, offer only cleared originals and existing material. Otherwise, when browsing is available, add this option in the same turn:
+
+> I can also look for illustrative stock online with your permission. Using any online B-roll makes the entire cut **non-commercial only** under LeReels policy. That rules out ads, sponsorships and monetization. Would you like a search only, or do you also approve downloading permitted clips under that restriction?
+
+If they have no footage, offer a short shot list or use the existing material. If they delegate the footage decision, answer only the style part or decline, stay local. Keep going after permission to edit. If waiting for promised clips, ask whether to proceed with what is available. For supplied files confirm the main take, the approved clips and usage rights. Inspect only those files. Preserve signature actions and explain where to return to the speaker.
+
+Ask before searching. Search-only permission covers candidate pages only. Show the sources. Require explicit permission to download and acceptance of the non-commercial condition for the entire edit before fetching any clip. Both actions may be approved in one clear reply. Use generic visual terms. Keep quotes, addresses, files and private details out of queries. Use authorized stock sources, inspect each asset's editing, credit and distribution terms and skip unclear rights, music, social media rips and login walls. Ask which candidates to include. Label illustrations and never imply they show the actual place, person or event. If access or permission is missing, use cleared local clips or the current material.
+
+Carry source, credit and use limits through review, handoff and sharing. Count only clips in the current cut. A change to commercial use or withdrawal pauses use of affected clips. Offer a variant that omits or replaces online footage with cleared originals. Recheck sources and obtain fresh approval before export.
+
 ## One creative question when direction is open
 
 After source and context checks, pick a distinctive, unambiguous line. Quote it briefly with its real time. Name one observable trait of the delivery. If you have cue durations alone, describe the spacing as measured and say that you have timing only. Keep the treatment tentative. Use the actual `source` cue start and end. Inspect `delivery.pauses` with its `after` and `seconds`. A gap between transcript rows can reflect recognition timing. Respect the creator's requests on phrasing, fillers and natural pauses. Claim a breath, laughter, stress or tone only after hearing it.
@@ -23,7 +39,7 @@ Treat both options as suggestions about this cut. Keep identities, relationships
 
 > At [time] you say “[short phrase]”. [Timing observation and what you recommend.] Should I A [hold or reveal something on a specific word] or B [show the same point through a different visual action]? You can mix them, give your own direction, or leave it to me.
 
-If they specified one dimension, hold it constant across both options. Avoid asking for a second style decision. Wait for the answer. Preserve choices they combine. If the person delegates now, switch to Quick. If they specify the treatment, move directly to the board. Ask separately for missing approvals and unresolved meaning. Offer [a still comparison](../SKILL.md#3-director-only-decide-the-missing-detail) on request.
+If they specified one dimension, hold it constant across both options. Avoid asking for a second style decision. Wait for the answer. Preserve choices they combine. If the person delegates now, switch to Quick. After they choose the treatment, use the agreed footage or local fallback and move to the board. Ask separately for missing approvals and unresolved meaning. Offer [a still comparison](../SKILL.md#3-director-only-decide-the-missing-detail) on request.
 
 ## Translate the answer privately
 

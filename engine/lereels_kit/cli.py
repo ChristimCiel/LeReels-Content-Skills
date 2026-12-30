@@ -481,19 +481,20 @@ def _render(args) -> int:
 
     from . import cut, render, verify
     from .project import judge
-    from .review import questions
+    from .review import CODES, broll_header, broll_notes, questions, report, save_broll_notes
 
     job, opened = _open(args, 0.5 if args.draft else 1.0)
     review = judge(opened)
     _tell(review, opened.plan)
     if review.stop:
         return 1
+    inserts = list(broll_notes(opened))
+    for note in inserts:
+        print(note)
     strict = args.strict or args.reviewed is not None
-    if strict:
-        from .review import CODES, report
-
+    if strict or inserts:
         result = report(job, opened, args.reviewed)
-        if result["status"] != "pass":
+        if strict and result["status"] != "pass":
             print(f"STOP: {result['status']}. Read `check --json` and review the current revision with the speaker.")
             return CODES[result["status"]]
     project, stage = opened.project, opened.stage
@@ -505,7 +506,17 @@ def _render(args) -> int:
         extras = [out.with_suffix(".srt"), out.with_name(out.stem + "-cover.jpg")]
         if not captions:
             extras.append(out.with_name(out.stem + "-receipt.jpg"))
+    manifest = out.with_suffix(".broll.txt")
+    if inserts:
+        extras.append(manifest)
     _output(project, args, default, *extras)
+    if manifest.exists() or manifest.is_symlink():
+        # Keep a stray file untouched, including when a new cut removes all inserts.
+        if not inserts or not out.is_file() or manifest.is_symlink():
+            raise Problem(f"Existing {manifest.name}. Choose a fresh --out for this edit.")
+        with manifest.open("rb") as stream:
+            if stream.readline(160) != (broll_header(out) + "\n").encode():
+                raise Problem(f"{manifest.name} does not match this video. Choose a fresh --out.")
     suggest = False
     clock = time.time()
     with project.render_target(out, *extras) as staged:
@@ -524,9 +535,13 @@ def _render(args) -> int:
                 print(f"{title} {note}")
         if checks.bad:
             raise Problem("Verification failed. No previous output was replaced.")
-        if strict and report(*_open(args, 0.3), args.reviewed)["revision"] != result["revision"]:
+        if (strict or inserts) and report(*_open(args, 0.3), args.reviewed)["revision"] != result["revision"]:
             raise Problem("Inputs changed during rendering. Check the latest edit again.")
+        if inserts:
+            save_broll_notes(staged, inserts, result["revision"], result["reviewed"])
     if args.draft:
+        if inserts:
+            print(f"B-roll sources and usage: {manifest.name}")
         print(f"{out}: draft in {time.time() - clock:.0f} s. Review the playback. Ask before exporting the exact full edit.")
     else:
         print(f"{out}: rendered in {time.time() - clock:.0f} s, with {', '.join(p.name for p in extras)}")

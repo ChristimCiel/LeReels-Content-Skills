@@ -38,7 +38,7 @@ codex plugin marketplace add ChristimCiel/LeReels-Content-Skills && codex plugin
 
 **開新對話，選 LeReels，附上一段錄音或影片就能開始。** 聊天室允許只傳檔案時，直接送出即可。想指定風格，可以補一句感覺，或附上參考畫面，說明想借用的節奏或配色。
 
-**需要輸入文字時**，附檔後按一下下方程式碼區塊的複製鍵，貼到對話框送出。終端機使用者可在素材資料夾啟動 `claude` 或 `codex`，貼上這一行並加上檔案路徑，例如 `my-take.mp4`。助理若沒啟動 LeReels，請從已啟用的技能清單選 `reel`。
+**只傳檔案，助理卻只問一般用途，或對話框需要文字時**，請選擇已啟用的 `reel` 技能，附上檔案，再送出下面這行。終端機使用者可在素材資料夾啟動 `claude` 或 `codex`，輸入 `LeReels my-take.mp4`，把檔名換成自己的路徑。
 
 ```text
 LeReels
@@ -46,10 +46,12 @@ LeReels
 
 請準備**一段華語或英語口播**，可用 MP4、MOV、M4A、MP3 或 WAV。只有照片時，先錄一段旁白。
 
+剪完整短影音時，助理會根據口白建議一兩個鏡頭。可以提供自己的原始影片（B-roll），也能先用現有素材剪。私人創作還可以同意搜尋網路示意影片。只同意搜尋時，先看候選連結。你可以另外同意下載，也可以一次同意兩項。**只要用了網路 B-roll，整支影片限非商用。** 客戶案、廣告或營利影片請提供自己有權使用的原始素材。
+
 首次使用時，助理會先徵求同意，再自動下載本機工具與語音模型（單一語言合計約 400 MB），並確認該語言的模型可用。**無須另下載 ZIP。**
 
 <p align="center">
-  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.5.svg" alt="Version 0.5.5"></a>
+  <a href="../../CHANGELOG.md"><img src="../../docs/images/badge/version-0.5.6.svg" alt="Version 0.5.6"></a>
   <a href="../../LICENSE.md"><img src="../../docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="../../CONTRIBUTING.md"><img src="../../docs/images/badge/contributing.svg" alt="從 Issue 開始貢獻"></a>
 </p>
@@ -100,7 +102,7 @@ LeReels
 <details>
 <summary><b>更新從 GitHub 安裝的外掛，或移除外掛</b></summary>
 
-等目前的剪輯完成，再執行所用助理的更新指令，開啟新對話。請助理在啟動前先讀取本次載入的 `.claude-plugin/plugin.json` 和 `engine/pyproject.toml`，兩者都應標示 **0.5.5**。如果版本不同，或助理仍建議使用套件內的影片，請先停下來檢查是否同時載入了舊版。保留錄音、專案和已下載的模型。
+等目前的剪輯完成，再執行所用助理的更新指令，開啟新對話。請助理在啟動前先讀取本次載入的 `.claude-plugin/plugin.json` 和 `engine/pyproject.toml`，兩者都應標示 **0.5.6**。如果版本不同，或助理仍建議使用套件內的影片，請先停下來檢查是否同時載入了舊版。保留錄音、專案和已下載的模型。
 
 **Claude Code**
 
@@ -257,4 +259,4 @@ engine/lereels publish ../my.reel/proof.mp4 --platform youtube --rehearse
 
 ## 專案資訊
 
-**版本**：0.5.5 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)
+**版本**：0.5.6 · 原始碼可供檢視（source-available），授權條款見 [FSL-1.1-ALv2](../../LICENSE.md) · [第三方聲明](../../THIRD_PARTY.md) · [商標](../../TRADEMARKS.md)

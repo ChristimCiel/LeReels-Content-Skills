@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -12,7 +14,7 @@ import cv2
 import numpy as np
 import skia
 
-from . import Problem, faces, grounds, layout, paint, person
+from . import Problem, faces, grounds, layout, media, paint, person
 from .captions import Caption
 from .color import mix
 from .cut import Plan
@@ -141,6 +143,8 @@ def _grade(name: str) -> tuple[np.ndarray | None, np.ndarray | None]:
 class Reel:
     """Reads frames of the working copy in any order."""
 
+    strict = False
+
     def __init__(self, file: Path):
         self.reel, self.at = cv2.VideoCapture(str(file), cv2.CAP_FFMPEG), 0
         if not self.reel.isOpened():
@@ -152,17 +156,88 @@ class Reel:
         if n == self.shown:
             return self.last
         if not 0 <= n - self.at <= 40:
-            self.reel.set(cv2.CAP_PROP_POS_FRAMES, n)
+            if not self.reel.set(cv2.CAP_PROP_POS_FRAMES, n) and self.strict:
+                raise Problem(f"Cannot seek to B-roll frame {n}. Check the selected clip.")
             self.at = n
         while self.at < n:
-            self.reel.grab()
+            if not self.reel.grab() and self.strict:
+                raise Problem(f"Cannot read B-roll frame {self.at}. Check the selected clip.")
             self.at += 1
         good, image = self.reel.read()
         self.at += 1
+        if not good and self.strict:
+            raise Problem(f"Cannot decode B-roll frame {n}. Check the selected clip.")
         if good:
             self.last = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         self.shown = n
         return self.last
+
+
+class Cutaway(Reel):
+    """Silent, scene-length insert from a local clip. The main recording supplies the sound."""
+
+    strict = True
+
+    def __init__(self, folder: Path, scene):
+        name = scene.raw["broll"]
+        if not isinstance(name, str) or Path(name).name != name or Path(name).suffix.lower() not in (".mp4", ".mov"):
+            raise Problem("Use a local MP4 or MOV filename for broll.")
+        path = folder / name
+        if path.is_symlink() or not path.is_file():
+            raise Problem(f"Provide a regular B-roll file in the project: {name}")
+        with path.open("rb") as stream:
+            if stream.read(8)[4:] not in (b"ftyp", b"moov", b"mdat", b"wide", b"free"):
+                raise Problem(f"Expected an MP4 or MOV clip: {name}")
+        start = scene.raw.get("broll_in", 0)
+        if type(start) not in (int, float) or not math.isfinite(start) or start < 0:
+            raise Problem("broll_in must be a non-negative time in seconds.")
+        try:
+            super().__init__(path)
+        except Problem:
+            raise Problem(f"Cannot open B-roll {name}. Provide a readable MP4 or MOV.") from None
+        self.file = path
+        self.rate = self.reel.get(cv2.CAP_PROP_FPS)
+        info = media.probe(path)
+        if not info.width:
+            raise Problem(f"Expected a video track in {name}.")
+        # A phone's average fps does not give the time of each frame. Share the
+        # main video's upright SDR conversion across checks and render workers.
+        if not self.rate.is_integer() or info.transfer != "sdr" or self.reel.get(cv2.CAP_PROP_ORIENTATION_META):
+            self.reel.release()
+            with path.open("rb") as stream:
+                key = hashlib.file_digest(stream, "sha256").hexdigest()
+            self.file = folder / ".work" / f"broll-{key}.mp4"
+            if self.file.is_symlink():
+                raise Problem("Use a local B-roll working copy without links.")
+            if not self.file.exists():
+                with tempfile.TemporaryDirectory(dir=self.file.parent) as temp:
+                    copy = Path(temp) / "clip.mp4"
+                    media.working_copy(path, copy, info)
+                    copy.replace(self.file)
+            super().__init__(self.file)
+            self.rate = FPS
+        self.contain = scene.raw.get("broll_fit", "contain") == "contain"
+        self.start = start
+        frames = self.reel.get(cv2.CAP_PROP_FRAME_COUNT)
+        if not 0 < self.rate <= 1000 or not math.isfinite(frames) or (start + scene.t1 - scene.t0) * self.rate > frames + 1e-5:
+            raise Problem(f"Choose a longer B-roll clip or an earlier in-point for scene {scene.index + 1}: {name}")
+
+    def paint(self, frame: np.ndarray, seconds: float) -> None:
+        picture = self.frame(math.floor((self.start + seconds) * self.rate + 1e-6))
+        h, w = frame.shape[:2]
+        rows, cols = picture.shape[:2]
+        if self.contain:
+            box = Window(w=w, h=h).fit((cols, rows))
+            x, y = round(box.x), round(box.y)
+            w, h = max(1, round(box.w)), max(1, round(box.h))
+            frame[:] = (0, 0, 0, 255)
+            frame = frame[y:y+h, x:x+w]
+        else:
+            scale = max(w / cols, h / rows)
+            cw, ch = max(1, round(w / scale)), max(1, round(h / scale))
+            x, y = (cols - cw) // 2, (rows - ch) // 2
+            picture = picture[y:y+ch, x:x+cw]
+        cv2.cvtColor(cv2.resize(picture, (w, h), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2RGBA, dst=frame)
 
 
 class Still:
@@ -188,6 +263,12 @@ class Stage:
             caption = {**look.raw["caption"], "mode": "plain", "still": True}
             look = Look({**look.raw, "caption": caption, "ground": "flat", "texture": {}, "grade": "plain"})
         self.take, self.plan, self.board, self.look, self.reel, self.scale = take, plan, board, look, reel, scale
+        self.cutaways = {}
+        for scene in board.scenes:
+            if "broll" in scene.raw:
+                self.cutaways[scene.index] = Cutaway(board.folder, scene)
+            elif any(key in scene.raw for key in ("broll_in", "broll_source", "broll_terms", "broll_fit")):
+                raise Problem("Specify a B-roll clip for this scene.")
         self.cuts = bool(take.get("cut", True))  # the speaker can be cut out of the picture cleanly
         self.w, self.h = int(round(WIDTH * scale)), int(round(HEIGHT * scale))
         self.size = tuple(take["size"]) if reel else (WIDTH, HEIGHT)
@@ -563,6 +644,12 @@ class Stage:
 
     def _scene(self, scene, n: int, t: float) -> None:
         window, frame, env = self._window(scene, t), self.frame, self._env(scene, t)
+        if scene.index in self.cutaways:
+            self.cutaways[scene.index].paint(frame, t)
+            if not self.room:
+                self._layers(scene, t, "front", env)
+                self._layers(scene, t, "over", env)
+            return
         if window.show and self.reel is not None:
             at, picture = self._source(scene, n)
         focus = next((m for m in scene.moves if m["move"] == "focus" and m["at"] <= t < m["at"] + m.get("for", 99)), None)
@@ -739,7 +826,10 @@ class Stage:
                 window = scene.window
                 y = scene.caption_y or window.caption
                 flood = any(x.z == "over" and x.kind == "rect" and x.alive(inside) for x in scene.layers)
-                over = flood or window.full or window.cut or scene.shot == "side" or (window.show and window.x <= 0 and window.y <= y <= window.y + window.h and window.w >= 640)
+                over = (
+                    scene.index in self.cutaways or flood or window.full or window.cut or scene.shot == "side"
+                    or (window.show and window.x <= 0 and window.y <= y <= window.y + window.h and window.w >= 640)
+                )
                 split = scene.shot == "side" and window.show
                 if self.room:
                     layout.caption(self.canvas, self.room, self.captions[cue], t, y, over, split)

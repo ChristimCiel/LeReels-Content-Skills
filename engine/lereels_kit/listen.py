@@ -455,7 +455,11 @@ def _threads() -> int:
 
 _OTHER = {"Japanese": re.compile("[\u3040-\u30ff]"), "Korean": re.compile("[\uac00-\ud7af]")}
 _OTHER_TAGS = {"ja": "Japanese", "ko": "Korean", "yue": "Cantonese", "fr": "French"}
-_NO_SPEECH = "NO SPEECH. Choose a recording with clear, audible speech or ask the speaker for a clearer take."
+_NO_SPEECH = (
+    "NO SPEECH. Check the first audio track for speech, especially under music. "
+    "Keep the original. Try a short, voice-forward excerpt in a new project with the known language "
+    "(--lang zh or --lang en), or provide the matching voice track or timed captions for review."
+)
 _UNCERTAIN = (
     "LANGUAGE UNCERTAIN. Ask the speaker to confirm English (`--lang en`) or Mandarin (`--lang zh`) before retrying. "
     "For other languages, ask for a transcript for manual review."

@@ -271,6 +271,16 @@ class Board:
         for k, (a, b, wish) in enumerate(ranges):
             t0 = 0.0 if k == 0 else cues[a].t0
             t1 = cues[ranges[k + 1][0]].t0 if k + 1 < len(ranges) else seconds
+            if "broll" in wish:
+                if wish.get("broll_fit", "contain") not in ("contain", "cover"):
+                    raise Problem(f"scene {k + 1}: use contain or cover for broll_fit.")
+                source = wish.get("broll_source")
+                terms = wish.get("broll_terms")
+                if source != "creator" and not (
+                    isinstance(source, str) and source.startswith("https://") and source[8:].strip()
+                    and isinstance(terms, str) and terms.strip()
+                ):
+                    raise Problem("B-roll needs broll_source set to creator or an HTTPS source with broll_terms.")
             role = wish.get("role") or ("hook" if k == 0 else "closing" if k == len(ranges) - 1 else "point")
             if role not in ROLES:
                 raise Problem(f"scene {k + 1}: `role` is one of {', '.join(ROLES)}, not {role}")
@@ -487,7 +497,7 @@ def _sight(board: Board, stage, need: list[str], out: Review) -> None:
             out.tips.append(f"scene {s.index + 1}: check mouth and caption placement in frames. Set caption_y in free space if needed.")
         if s.t1 - s.t0 < 0.9 and any(e.get("use") in ("typed", "rehook") for e in s.raw.get("effects", [])):
             out.tips.append(f"scene {s.index + 1}: short animation. Check the last frame for incomplete text or use static lettering.")
-        if s.shot in ("top", "bottom", "corner", "side", "none"):
+        if "broll" not in s.raw and s.shot in ("top", "bottom", "corner", "side", "none"):
             empty = _bare(s, stage)
             if empty > 1.2:
                 where, instead = ("the screen shows nothing but its background", "") if s.shot == "none" else ("the space beside the speaker stays empty", ", or use the shot full, close or cutout")
@@ -532,7 +542,7 @@ def _sight(board: Board, stage, need: list[str], out: Review) -> None:
                     left, right = x.x + x.anchor[0] + x.words.wide * -0.5 * _k(x), x.x + x.anchor[0] + x.words.wide * 0.5 * _k(x)
                     if left < -6 or right > WIDTH + 6:
                         outside.append(str(x.spec["text"])[:12].replace("\n", " "))
-            if s.window.show and (s.window.full or board.safe_area and stage.take.get("faces") and any(stage.take["faces"])):
+            if "broll" not in s.raw and s.window.show and (s.window.full or board.safe_area and stage.take.get("faces") and any(stage.take["faces"])):
                 fx, fy, tall = stage.face(s, t)
                 box = alpha[max(0, int((fy - tall * 0.40) * k)) : int((fy + tall * 0.42) * k), max(0, int((fx - tall * 0.30) * k)) + 40 : int((fx + tall * 0.30) * k) + 40]
                 faces += box.size > 0 and float((box > 150).mean()) > 0.34

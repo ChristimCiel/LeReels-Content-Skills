@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6 · Public preview · 2026-12-31
+
+- Ask for specific raw shots before storyboarding. Creators can stay with their take or opt into permitted online B-roll for a non-commercial edit.
+- Cut to silent local MP4 or MOV footage while keeping the main voice and subtitles. Review clip sources, timing and usage restrictions with the edit. Changing the clip requires a fresh review.
+- Preserve full frames by default, allow inspected close crops and normalize phone inserts. Deliver a matching .broll.txt source record. Give a local recovery step for mixed audio.
+
 ## 0.5.5 · Public preview · 2026-12-31
 
 - Start with one take and no written brief. When the editing skill opens, it explains what to send. After permission, it uses the speaker's words, cue timing and preferences to recommend a cut and offer an alternative. The creator can mix choices or delegate.

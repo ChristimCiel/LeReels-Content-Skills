@@ -1,7 +1,7 @@
 {
   "name": "lereels",
   "displayName": "LeReels Content Skills",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "Start with one English or Mandarin voice note or video. Choose LeReels and attach your take. If the chat needs text, send “LeReels”. Compare pacing, captions and motion from your words, review the edit, then export locally. Publishing is optional.",
   "author": {
     "name": "LeReels"

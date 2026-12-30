@@ -7,12 +7,13 @@ import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import cv2
 
 from . import Problem, __version__, script
 from .receipt import shown
-from .project import Opened, account, judge
+from .project import Opened, account, judge, recording_digest
 from .versions import referenced_assets
 
 CODES = {"pass": 0, "blocked": 1, "error": 2, "needs_review": 3}
@@ -27,15 +28,47 @@ def revision(opened: Opened, job, receipt: list[dict], corrections: list) -> str
             files.append(path)
     for name in sorted(set(referenced_assets(opened.board.raw))):
         files.append(project.folder / Path(name).expanduser())
+    # Phone clips may use a normalized working copy. Review what the renderer actually opens too.
+    files.extend(sorted({clip.file for clip in opened.stage.cutaways.values() if clip.file.parent != project.folder}))
     state = [__version__, project.name, opened.board.raw, opened.look.raw, receipt, corrections]
     # A new line break or timing changes what the viewer sees, even with an unchanged source file.
     state.append([(cue.id, cue.text, cue.t0, cue.t1) for cue in opened.plan.cues])
     for file in files:
         if not file.is_file():
             raise Problem(f"Missing input: {file.name}")
-        with file.open("rb") as stream:
-            state.append(hashlib.file_digest(stream, "sha256").hexdigest())
+        state.append(recording_digest(file))
     return hashlib.sha256(json.dumps(state, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def broll_notes(opened: Opened):
+    """Repeat the same source and usage limits at review and render time."""
+    for scene in opened.board.scenes:
+        if "broll" in scene.raw:
+            source = scene.raw["broll_source"]
+            clip = scene.raw["broll"]
+            terms = scene.raw.get("broll_terms", "")
+            if not isinstance(terms, str) or "/" in clip or any(
+                not field.isprintable() or "\\" in field or field.startswith(("/", "~/")) for field in (clip, source, terms)
+            ):
+                raise Problem("Use a local clip name and single-line public B-roll credits.")
+            if source != "creator":
+                url = urlsplit(source)
+                if not url.hostname or url.username is not None or url.query or url.fragment:
+                    raise Problem("Use a public HTTPS asset page without credentials, query or fragment.")
+            usage = "creator footage" if source == "creator" else f"NON-COMMERCIAL ONLY · {source}"
+            if terms:
+                usage += f" · {terms}"
+            yield f"Review B-roll {scene.t0:.2f}–{scene.t1:.2f}s: {clip} · {usage}"
+
+
+def broll_header(video: Path) -> str:
+    return f"LeReels B-roll · video SHA-256 {recording_digest(video)}"
+
+
+def save_broll_notes(video: Path, notes: list[str], revision_id: str, approved: bool) -> None:
+    status = "reviewed" if approved else "pending review"
+    lines = [broll_header(video), f"Edit {revision_id} · {status}", *notes]
+    video.with_suffix(".broll.txt").write_text("\n".join(lines) + "\n", "utf-8")
 
 
 def questions(opened: Opened, findings, items, corrections) -> list[str]:
@@ -45,6 +78,7 @@ def questions(opened: Opened, findings, items, corrections) -> list[str]:
         effect.get("confirmed") for scene in opened.board.scenes for effect in scene.raw.get("effects", [])
     ):
         reasons.append("Read the unspoken or manually confirmed text with the speaker.")
+    reasons.extend(broll_notes(opened))
     manual = list(dict.fromkeys(line.id for line in opened.lines if script._confirmed(line)))
     if manual:
         reasons.append(f"Review manually confirmed script lines: {', '.join(manual)}.")

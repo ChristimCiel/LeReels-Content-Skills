@@ -26,7 +26,7 @@ def referenced_assets(value):
     """Local source media used by effects, layers and the soundtrack."""
     if isinstance(value, dict):
         for key, child in value.items():
-            if isinstance(child, str) and (key in ("image", "music") or (key == "file" and value.get("use") == "photo")):
+            if isinstance(child, str) and (key in ("image", "music", "broll") or (key == "file" and value.get("use") == "photo")):
                 yield child
             else:
                 yield from referenced_assets(child)
@@ -43,7 +43,8 @@ def _key(text: str) -> str:
 def _outputs(name: str | None) -> set[str]:
     prefix = f"{name}-" if name else ""
     sheets = {prefix + end for end in ("looks.jpg", "preview.jpg", "receipt.jpg", "frames.jpg", "captions.srt", "draft.mp4")}
-    return sheets | {(name or "reel") + end for end in (".mp4", ".srt", "-cover.jpg", "-receipt.jpg")}
+    sheets.add(prefix + "draft.broll.txt")
+    return sheets | {(name or "reel") + end for end in (".mp4", ".srt", "-cover.jpg", "-receipt.jpg", ".broll.txt")}
 
 
 def _regular(path: Path) -> None:
@@ -237,7 +238,7 @@ class Version:
                 raise Problem(f"{self.board} already exists. Edit it, or add --force to start the storyboard again.")
             if not self.board.exists():
                 # A custom --out can leave a video behind without an edit of that name.
-                for ending in (".mp4", ".srt", "-cover.jpg", "-receipt.jpg"):
+                for ending in (".mp4", ".srt", "-cover.jpg", "-receipt.jpg", ".broll.txt"):
                     prior = self.folder / ((self.name or "reel") + ending)
                     if prior.exists() or prior.is_symlink():
                         raise Problem(f"{prior.name} already exists without its storyboard. Choose another --name.")

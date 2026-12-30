@@ -38,7 +38,7 @@ Transcription and rendering run locally. Your AI app may send transcripts, draft
 
 **Open a new session, select LeReels and attach one recording.** Send the file on its own if your chat allows it. For a particular mood, add a few words or label a style reference.
 
-**If your chat needs text**, attach the file, copy the line below and send it. In a terminal, start `claude` or `codex` in the recording folder, then paste this line and add your file path, such as `my-take.mp4`. If the assistant misses LeReels, choose `reel` from the enabled skills.
+**If the file alone gets a generic reply**, select the enabled `reel` skill and send the line below with the attachment. In a terminal, start `claude` or `codex` in the recording folder and send `LeReels my-take.mp4` using your actual path.
 
 ```text
 LeReels
@@ -46,10 +46,12 @@ LeReels
 
 Start with **one English or Mandarin recording** (MP4, MOV, M4A, MP3 or WAV). For photos, record a voice-over first.
 
+For a full Reel, the assistant suggests one or two shots from your words. Send your own raw clips (B-roll) or start with what you have. For a personal edit, you can also approve an online search for illustrative stock. Search permission lets you review links. Approve downloads separately or authorize both in one reply. **Any edit using online B-roll is non-commercial only.** For client work, ads or monetized posts, use your own cleared footage.
+
 On first use, the assistant asks before downloading tools and speech models (about 400 MB for one language). Once you agree, it handles setup and checks that the language is ready. **No ZIP needed.**
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.5.svg" alt="Version 0.5.5"></a>
+  <a href="CHANGELOG.md"><img src="docs/images/badge/version-0.5.6.svg" alt="Version 0.5.6"></a>
   <a href="LICENSE.md"><img src="docs/images/badge/license.svg" alt="FSL-1.1-ALv2"></a>
   <a href="CONTRIBUTING.md"><img src="docs/images/badge/contributing.svg" alt="Contributions start with an issue"></a>
 </p>
@@ -100,7 +102,7 @@ The engine includes 14 art directions, 37 effects and 31 sounds.
 <details>
 <summary><b>Update a GitHub installation or remove the plugin</b></summary>
 
-Finish active edits first. Run only the update for your assistant, then open a fresh session. Ask it to read the version in the active `.claude-plugin/plugin.json` and `engine/pyproject.toml` before launching. Both should say **0.5.5**. If they differ or the assistant still suggests a bundled video, stop and check for a second installation. Keep your recordings, projects and downloaded models.
+Finish active edits first. Run only the update for your assistant, then open a fresh session. Ask it to read the version in the active `.claude-plugin/plugin.json` and `engine/pyproject.toml` before launching. Both should say **0.5.6**. If they differ or the assistant still suggests a bundled video, stop and check for a second installation. Keep your recordings, projects and downloaded models.
 
 **Claude Code**
 
@@ -257,4 +259,4 @@ Open an issue first. Please use only invented material. Keep recordings, transcr
 
 ## Project details
 
-**Version:** 0.5.5 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
+**Version:** 0.5.6 · Source-available under [FSL-1.1-ALv2](LICENSE.md) · [Third-party notices](THIRD_PARTY.md) · [Trademarks](TRADEMARKS.md)
